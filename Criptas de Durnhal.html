@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v118</title>
+<title>Criptas de Durnhal v119</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -1142,7 +1142,7 @@ body.lobby #qt13{display:none}
   <details class="ctlw"><summary>Controlos</summary>
   <div class="ctl">
     <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>andar. O personagem olha para o cursor e só vê o que está à frente dele.</span>
-    <span>Botão esquerdo</span><span>toque curto: ataque normal. Manter até encher: ataque carregado, com uma forma diferente em cada arma e até +80% de dano.</span>
+    <span>Botão esquerdo</span><span>toque curto: ataque normal. Manter até encher: ataque carregado, com uma forma e um efeito próprios em cada arma. Vermelho no chão: o Bloqueio não trava esse golpe.</span>
     <span>Botão direito</span><span>golpe próprio da arma (recarga de 4,5 s): Estocada, Troca de lugar, Arremesso, Gancho, Quebra-armadura, Tiro de recuo ou Virote cravado. Com um escudo na mão, mantém premido para bloquear.</span>
     <span>Ataque no ar</span><span>+25% de dano, parte a defesa e deixa-te parado 0,5 s. Igual em todas as armas.</span>
     <span>Ataque depois da esquiva</span><span>+20% de alcance durante 0,5 s. Igual em todas as armas.</span>
@@ -1367,7 +1367,6 @@ const K116 = {
 };
 const list116 = (who, k, start, f) => { let v = start; for (const id in K116[k]) if (has114(id, who)) v = f(v, K116[k][id]); return v; };
 const mul116 = (who, k) => list116(who, k, 1, (a, b) => a * b), sum116 = (who, k) => list116(who, k, 0, (a, b) => a + b);
-const chgT114=()=>V9.chgMin+(V9.chgFull-V9.chgMin)*(has114('carga')?TREE114.charge:1);
 const def90=it=>it && WP34[it.key];
 const has90=(it,tag)=>!!(it&&!it.broken&&def90(it)?.tags?.includes(tag));
 const hands90=(actor=P)=>actor===P?[P.weaponItem,P.offhand41]:[actor.useR53?actor.V?.inv53?.ranged:actor.V?.inv53?.melee,actor.useR53||def90(actor.V?.inv53?.melee)?.hands===2?null:actor.V?.inv53?.off];
@@ -1468,7 +1467,7 @@ function variant90(id,hands=hands90(),actor=P){
     b.dur*=1+rank('control')*.03;
   }
   if(id==='charge'){
-    const shield=first('Shield'), heavy=first('Heavy')||(actor===P?P.guardArmor:actor.V?.inv53?.gear)?.chest;
+    const shield=first('Shield'), heavy=first('Heavy')||(set119(actor)==='placas'?(actor===P?P.guardArmor:actor.V.inv53.gear).chest:null);
     b.gear90=[...new Set([shield,heavy].filter(Boolean))];
     b.alc=(5.6+1.4*rank('advance'))*(heavy?.8:1)*(rank('dash2')?.75:1);
     b.push=shield?3.5:1.55;b.area=shield?1.25:1.08;b.dmg=shield?35:28;b.ter=100;b.brk=0;
@@ -1480,7 +1479,7 @@ function variant90(id,hands=hands90(),actor=P){
     const shield=has90(it,'Shield');
     b.guard=it?(shield?.8:.63):.4;
     b.arc90=(shield?135:it?105:85)+rank('angle')*25;
-    b.projectile=has90(it,'ProjectileBlock');
+    b.projectile=has90(it,'ProjectileBlock')||it?.rare119==='escudo';
     b.gear90=it?[it]:[];b.icon=it?it.key:'bloqueio';
     b.label=it?(b.projectile?'Antimotim':it.key==='tabuleiro'?'Tabuleiro':shield?'Escudo':'Guarda'):'Braços';
   }
@@ -1639,11 +1638,11 @@ function melee90(p,it,k=0){
   const F=FAM114[p.id],W=window.WF41[p.id],form=p.rmb114?F.r:k>=1&&F?F.c:null,c={...W,...form};
   // O golpe carregado só muda de forma com a carga completa. Antes disso é o normal com mais dano.
   const area=p.area*(form?.reach?form.reach/W.reach:1),bonus=it&&it.key===p.id?it.dmgBonus||0:0;
-  const hitDmg=(p.dmg+bonus)*(p.rmb114?F.r.mul||1:1+k*ARM114.charge)*(p.rmb114?1:chgK116(k));
+  const hitDmg=(p.dmg+bonus)*(p.rmb114?F.r.mul||1:1+k*(F?.c?.more??ARM114.charge))*(p.rmb114?1:chgK116(k));
   const hits=form?.twice?2:1;
   if(k)c.ct=Math.min(c.ct,.15);
   const blows=Array.from({length:hits},(_,j)=>hitDmg*(form?.twice?.5:j?.38:1));
-  return {...p,dmg:hitDmg,area,alc:area,pace:c.combo,blows,profile90:c,strong90:k,brk114:k>=1||!!F?.heavy,nb41:true,basicWeapon39:true,gear90:it?[it]:[]};
+  return {...p,dmg:hitDmg,area,alc:area,pace:c.combo,blows,profile90:c,strong90:k,brk114:!!F?.heavy||k>=1&&!!F?.c?.brk,nb41:true,basicWeapon39:true,gear90:it?[it]:[]};
 }
 function attack90(p,k=0){
   const h=hands90(),left=!!p.off41;
@@ -1662,12 +1661,12 @@ function guardHit90(victim,amount,sx,sz,projectile,src){
   if(Math.abs(sx-victim.x)+Math.abs(sz-victim.z)<.00001)return amount;
   const a=Math.atan2(sx-victim.x,sz-victim.z);
   if(angD(a,victim.face)>(B.arc90+(has114('firme',victim)?K116.arc:0))*Math.PI/360)return amount;
-  if(G.break114){victim.block41=null;num(victim.x,2.7,victim.z,'Defesa quebrada','crit');SFX.erupt();return amount}
+  const sharp=has114('reflexo',victim),timed=known90('timed',victim)&&G.now-B.t0<=(sharp?K116.perfect:.25),stun=sharp?K116.perfectStun:.55;
+  if(G.break114&&!timed){victim.block41=null;num(victim.x,2.7,victim.z,'Defesa quebrada','crit');SFX.erupt();return amount}
   if(B.hold99){
     B.stopped103=true;B.flash103=G.now+.12;
     emit(victim.x+Math.sin(a)*.75,1.05,victim.z+Math.cos(a)*.75,9,[0xbbefff,0xf2ffff],{sp:2.5,up:2,life:.17,sz:.06});
   }
-  const sharp=has114('reflexo',victim),timed=known90('timed',victim)&&G.now-B.t0<=(sharp?K116.perfect:.25),stun=sharp?K116.perfectStun:.55;
   if(timed)victim.duel116=G.now+K116.duelT;
   if(timed&&src===P&&!projectile)stunP23(stun);
   if(timed&&src&&src!==P&&!src.boss&&!projectile)src.stun=Math.max(src.stun||0,stun);
@@ -1998,7 +1997,7 @@ const POI = {
   fonte: { n: 'Fonte', d: 'Bebe da fonte: recuperas a vida toda.', c: '#6dc8ff', act: 'Beber da fonte' },
   biblioteca: { n: 'Biblioteca', d: 'Um tratado de combate: ganhas 1 ponto de talento.', c: '#f3d58a', act: 'Ler o tratado' }
 };
-Object.assign(POI,{"jantar": {"n": "Salão de jantar", "d": "Mesas de banquete, pão e talheres.", "c": "#efb269", "sign": "J", "pool": ["goblin", "skeleton"]}, "enfermaria": {"n": "Enfermaria", "d": "Camas, poções e provisões.", "c": "#b0e9ce", "sign": "✚", "pool": ["goblin", "cultist"]}, "quartel": {"n": "Caserna", "d": "Beliches, armas e escudos da guarda.", "c": "#e08876", "sign": "⚔", "pool": ["skeleton", "shaman", "brute"]}, "corredor": {"n": "Corredor", "d": "Galeria comprida de patrulha.", "c": "#9eafcd", "sign": "↔", "pool": ["archer", "goblin"]}, "banhos": {"n": "Casas de banho", "d": "Lavatórios, cabines e baldes.", "c": "#74cfea", "sign": "≈", "pool": ["goblin", "wraith"]}, "capitao": {"n": "Gabinete do capitão", "d": "Secretária, moedas e equipamento de oficial.", "c": "#efc865", "sign": "♜", "pool": ["necro", "shaman"]}, "armazem": {"n": "Armazém", "d": "Caixotes, cordame, sacolas e munições.", "c": "#d6ae81", "sign": "▦", "pool": ["skeleton", "archer"]}});
+Object.assign(POI,{"jantar": {"n": "Salão de jantar", "d": "Mesas de banquete, pão e talheres.", "c": "#efb269", "sign": "J", "pool": ["goblin", "skeleton"]}, "enfermaria": {"n": "Enfermaria", "d": "Camas, poções e provisões.", "c": "#b0e9ce", "sign": "✚", "pool": ["goblin", "cultist"]}, "quartel": {"n": "Caserna", "d": "Beliches, armas e escudos da guarda.", "c": "#e08876", "sign": "⚔", "pool": ["skeleton", "shaman", "brute"]}, "corredor": {"n": "Corredor", "d": "Galeria comprida de patrulha.", "c": "#9eafcd", "sign": "↔", "pool": ["archer", "goblin"]}, "banhos": {"n": "Casas de banho", "d": "Lavatórios, cabines e baldes.", "c": "#74cfea", "sign": "≈", "pool": ["goblin", "wraith"]}, "capitao": {"n": "Sala do capitão", "d": "Trancada. O guarda da porta vende o passe por 20 moedas. Lá dentro há uma arma rara.", "c": "#efc865", "sign": "♜", "pool": ["necro", "shaman"]}, "armazem": {"n": "Armazém", "d": "Caixotes, cordame, sacolas e munições.", "c": "#d6ae81", "sign": "▦", "pool": ["skeleton", "archer"]}});
 const V11 = { cells: 10, rivals: 9, rvWait0: .65, rvWait1: 3.6, rvFeud: 20, lvlSpot: 12, lvlSpd: 6, afterLvl: 3, surfDoors: 3, reinfT: 22, reinfN: 2, reinfMax: 6, reinfElite: 25, rvAlarmR: 14, houses: 9, hideouts: 3, civMin: 1, civMax: 3, civView: 8, civSpot: 1.6, civAlert: 12, civCd: 14, civCall: 22, tomeGuards: 9, pickR: 1.7, pickAng: 95, backNear: 1, pickAw: 22 };
 const LOBBY = { hw: 12, hd: 8, fuseLegPct: 60, potIn: 3, potUp: 20, potTome: 40, potRune: 35, potEq: 25, potPas: 15, potAtk: 10 };
 const V10 = { rBraz: 6, rTorch: 5, rVela: 3.5, lightSee: 18, darkVis: 70, litSpot: 135, darkSpot: 65, snuffNoise: 3, relight: 6, candles: 2, ursoHp: 60, ursoArm: 25, ursoMs: -10, loboMs: 35, loboAs: 40, loboSpot: 70, corvoMs: 70, corvoSpot: 35, formLvl: 10, parryStun: 1.4, reflMult: 150, jumpT: .55, jumpH: 1.1, jumpNoise: 3, barr: 2, rvGuardDmg: 30, rvEscCd: 14, allyR: 9, allyHear: 3.5, coverArea: 55, coverMax: 4, dashDist: 2.75, dashT: .15, dashInv: .35, dashCd: 7, dashNoise: 4, dashPick: 12, dashSlots: 2, routePct: 65, routeLen: 3, zoomMin: 60, zoomMax: 140, pAccel: 16, pDecel: 16, stealAlert: 50, stealNoise: 8 };
@@ -2297,6 +2296,16 @@ addEventListener('pointerdown',e=>{
  if(b&&P.gearRunePending34==null){e.stopImmediatePropagation();e.preventDefault();if(has90(P.offhand41,'Shield'))take90('L',false);else toast('Equipa um escudo com o botão direito no inventário.');}
 },true);
 
+// v119 · tabelas que o desenho do inventário já usa ao carregar
+const SETIC119 = {
+  farda: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M4 2h8l3 3-2 3-1-1v7H4V7L3 8 1 5z" fill="#8f3b33"/><path d="M4 9h8v2H4z" fill="#f0dfae"/><path d="M7 2h2v3H7z" fill="#e8c9a4"/></svg>',
+  placas: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M1 3h4l1 1h4l1-1h4v4h-3v4l-4 3-4-3V7H1z" fill="#aab3bd"/><path d="M7 5h2v7H7z" fill="#e4e9ee"/><path d="M1 6h3v1H1zM12 6h3v1h-3z" fill="#68717b"/></svg>'
+};
+const SET119 = {
+  farda: { n: 'Farda de guarda', def: 5, col: 0x8f3b33, spot: .5, blown: 15, near: 6, slowV: 3.4, d: 'Os guardas demoram o dobro a detetar-te enquanto andas devagar (Furtivo) ou estás parado. Tira 5% do dano. Falha se atacares (15 s), correres ou levares a chave. Capitães e elites reconhecem-te a menos de 6 m.' },
+  placas: { n: 'Placas', def: 25, col: 0xa8b0ba, slow: 8, step: 1.5, d: 'Tira 25% do dano; espada e adaga fazem-te ainda menos, o machado mais. Corres 8% mais devagar e os teus passos ouvem-se 50% mais longe.' }
+};
+const CAP119 = { pedra: 5, seta: 12, corda: 2 };
 const SLOTS = [null, null, null, null], EQUIP = [null,null,null], BAG = [];
 let ATK = { id: 'dardo', lvl: 1, mods: [] };
 const KEYS = ['Q', 'E', 'R', 'C'];
@@ -2936,6 +2945,7 @@ function rigTick(m, dt, st) {
 }
 function enemyPose(e) {
   if(e.block41?.end>G.now)return {guard:1}; if(e.prep90)return {wind:.8};
+  if (e.chg117) return { wind: clamp((G.now - e.chg117.t0) / (e.chg117.at - e.chg117.t0), .3, 1) };
   if (e.sw) return { wind: clamp(1 - e.sw.t / Math.max(.2, AIV.swing), .2, 1) };
   if (e.wind && e.wind.t != null) return { wind: clamp(e.wind.t / .85, 0, 1) };
   if (e.casting > 0) return e.melee || e.d.ai === 'melee' ? { wind: 1 } : { cast: 1 };
@@ -2945,7 +2955,7 @@ function enemyPose(e) {
   return null;
 }
 function updRigs(dt) {
-  if (P.model && P.model.rig) rigTick(P.model, dt, P.parry ? { guard: 1 } : P.cw ? { cast: 1 } : P.stroke93 ? {strike93:P.stroke93} : P.aw ? { wind: clamp(1 - P.aw.t / .35, .2, 1) } : P.chg && P.chg.t > .2 ? { wind: clamp(P.chg.t / V9.chgFull, .3, 1) } : P.swing > 0 ? { hit: clamp(1 - P.swing / .25, 0, 1) } : null);
+  if (P.model && P.model.rig) rigTick(P.model, dt, P.parry ? { guard: 1 } : P.cw ? { cast: 1 } : P.stroke93 ? {strike93:P.stroke93} : P.aw ? { wind: clamp(1 - P.aw.t / .35, .2, 1) } : P.chg && P.chg.t > .2 ? { wind: clamp(P.chg.t / chargeT114(), .3, 1) } : P.swing > 0 ? { hit: clamp(1 - P.swing / .25, 0, 1) } : null);
   const rig90=P.model?.rig;
   if(rig90){
     if(rig90.chair109){
@@ -3154,14 +3164,14 @@ function genMap(F) {
   const free = []; for (let y = -FORT.gridY; y <= FORT.gridY; y++) for (let x = -FORT.gridX; x <= FORT.gridX; x++) { if (rooms.has(key(x, y))) continue; const ns = Object.keys(DIRS).map(d => rooms.get(key(x + DIRS[d][0], y + DIRS[d][1]))).filter(n => n && n.type !== 'boss'); if (ns.length) free.push({ x, y, n: ns.length + Math.random() }); }
   free.sort((a, b) => b.n - a.n).slice(0,F===1?Math.max(1,PROG.secretRooms):PROG.secretRooms+(F>=3?1:0)).forEach(c => {
     const r = { x: c.x, y: c.y, type: 'secret', doors: {}, cracks: {}, gates: [], dist: 99 }; rooms.set(key(c.x, c.y), r); all.push(r);
-    for (const d in DIRS) { const n = rooms.get(key(c.x + DIRS[d][0], c.y + DIRS[d][1])); if (n && n !== r && n.type !== 'boss' && n.type !== 'secret') { r.cracks[d] = { broken: false }; n.cracks[OPP[d]] = { broken: false }; r.dist = Math.min(r.dist, (n.dist || 0) + 1); } }
+    for (const d in DIRS) { const n = rooms.get(key(c.x + DIRS[d][0], c.y + DIRS[d][1])); if (n && n !== r && n.type !== 'boss' && n.type !== 'secret' && !n.capt119) { r.cracks[d] = { broken: false }; n.cracks[OPP[d]] = { broken: false }; r.dist = Math.min(r.dist, (n.dist || 0) + 1); } }
   });
   const known = k => SLOTS.some(s => s && s.id === k), trialAbs = shuffle(activeDrops93.filter(k => !known(k))), trialPas = shuffle(rewards93.filter(k => isPas(k)&&!known(k)));
   const vaults114 = shuffle(tools93.slice());
   const archive97 = F===1 ? pick(all.filter(r=>r.type==='trial')) : null;
   const pitP = PROG.pitChance + PROG.pitPerFloor * (F - 1);
   all.forEach((r, i) => {
-    const t = r.type, small = t === 'start' || t === 'treasure' || t === 'forge' || t === 'runeforge'; r.id = i;
+    const t = r.type, small = r.capt119 || t === 'start' || t === 'treasure' || t === 'forge' || t === 'runeforge'; r.id = i;
     r.hw = small ? RI(7, 8) : t === 'secret' ? 6 : t === 'boss' ? 13 : t === 'trial' ? 10 : RI(8, 12);
     r.hd = small ? RI(6, 7) : t === 'secret' ? 5 : t === 'boss' ? 10 : t === 'trial' ? 8 : RI(6, 9);
     if (t === 'cell') { r.hw = r.hd = 2.5; }
@@ -3178,7 +3188,7 @@ function genMap(F) {
       const roll = Math.random(); r.trialChargeBonusD = roll < .18 ? -1 : roll > .82 ? 1 : 0;
       r.trialEliteN = r.trialStyle === 'sentinelas' ? 2 : r.trialStyle === 'evocacao' ? 1 : 1;
     }
-    r.pits = t === 'normal' && r.dist >= 1 && Math.random() * 100 < pitP; r.edgePits = r.pits && Math.random() < .55;
+    r.pits = t === 'normal' && !r.capt119 && r.dist >= 1 && Math.random() * 100 < pitP; r.edgePits = r.pits && Math.random() < .55;
     r.mask = genMask(r); r.cleared = t !== 'normal' && t !== 'boss';
   });
   return { rooms, key, list: all, byId: all.slice(), start: st, boss };
@@ -3733,7 +3743,7 @@ function retarget(e, dt) {
   if ((seeV && (!seeP || dV < dP - 2) && (e.lost || !seeP)) || (G.alarm > 0 && G.alarmTo === 'rival' && !seeP && !hidden99(e,V) && dV < V11B.alarmKnow)) setFoe(e, V);
 }
 /* ---------- portões: guardas e rival abrem-nos ao fim de uns segundos ---------- */
-function gateNear(x, z, rad) { let b = null, bd = rad; for (const g of GATES) { if (g.open) continue; const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; b = g; } } return b; }
+function gateNear(x, z, rad) { let b = null, bd = rad; for (const g of GATES) { if (g.open || g.pass119) continue; const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; b = g; } } return b; }
 function npcOpen(gt, e) {if(gt.shut114)return;if(e&&e.fogHide)sound114('porta',gt.x,gt.z);if(e?.rv)reveal114(e);if(!e?.rv){gt.locked=false;if(LOCK.on&&LOCK.o===gt)lockEnd(false,'Um guarda abriu o portão.');}
   setGate(gt, true); gateLook(gt); const near = fowSeen(gt.x, gt.z) || Math.hypot(gt.x - P.x, gt.z - P.z) < 12;
   if (near) { SFX.door(); if (!G.doorHint || G.now - G.doorHint > 25) { G.doorHint = G.now; toast(e && e.rv ? `${e.name} abriu um portão.` : 'Um guarda abriu o portão.'); } }
@@ -3782,6 +3792,7 @@ function patrolStep(e, dt, sp, i) {
 // devolve true enquanto o monstro continua calmo (a fazer a ronda ou a investigar)
 // devolve true enquanto o monstro continua calmo (a fazer a ronda ou a investigar); também repara no prisioneiro rival
 function guardSeesAt(e, x, z, rival) {
+  if(calm119(e)||rival?.veil119>G.now)return false;
   if(hidden99(e,rival||G.rivals?.find(v=>v.e?.x===x&&v.e?.z===z)?.e||{x,z}))return false;
   const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz);
   if (d > STEALTH.view * (e.elite ? 1.15 : 1) * (rival ? mul116(rival, 'seen') : 1)) return false;
@@ -3802,7 +3813,7 @@ function calmAI(e, dt, i) {
     if (T === P && G.cloakT > 0) rate /= V9.cloakMult / 100;
     if (T === P) rate *= spotMul();
     if (T !== P) rate /= V9.rvSpot / 100;
-    rate *= rate116(T);
+    rate *= rate116(T) * farda119(T, e);
     if (e.aw < .05 && !e.fogHide) num(e.x, 2.4, e.z, '?', 'miss');
     e.aw = Math.min(1, e.aw + rate * dt); e.invX = T.x; e.invZ = T.z; e.invT = STEALTH.search; e.stuck = 0; e.ret = false;
     turnTo(e, Math.atan2(T.x - e.x, T.z - e.z), dt * 4);
@@ -3908,7 +3919,7 @@ function mkCone() {
 function updCones(dt) {
   G.coneT = (G.coneT || 0) - dt; if (G.coneT > 0) return; G.coneT = .05;
   const on = G.run && !G.over, d2 = e => (e.x - P.x) ** 2 + (e.z - P.z) ** 2;
-  const near = on ? EN_L.filter(e => !e.dead && !e.tied && !e.fogHide && !e.rv && e.st !== 'rise' && (e.sleep || e.foe === P && !(e.stun > 0)) && Math.abs(e.x - P.x) < 22 && Math.abs(e.z - P.z) < 17).sort((a, b) => d2(a) - d2(b)) : [];
+  const near = on ? EN_L.filter(e => !e.dead && !e.tied && !e.fogHide && !e.rv && !calm119(e) && e.st !== 'rise' && (e.sleep || e.foe === P && !(e.stun > 0)) && Math.abs(e.x - P.x) < 22 && Math.abs(e.z - P.z) < 17).sort((a, b) => d2(a) - d2(b)) : [];
   const list = [...near.filter(e => e.sleep).slice(0, 10), ...near.filter(e => !e.sleep).slice(0, 3)];
   while (CONES.length < list.length) CONES.push(mkCone());
   CONES.forEach((m, n) => {
@@ -4164,13 +4175,14 @@ function furnish(r) {
 }
 /* ================= v9: salas com pontos de interesse (vantagens para o assalto) e cofres das habilidades ================= */
 function assignPois(all, st, F) {
-  const cand = shuffle(all.filter(r => r.type === 'normal' && !r.exit114 && r !== st && r.dist >= 1)), types = shuffle(Object.keys(POI).filter(k=>!POI[k].pool&&!(F===1&&['runas','mudanca'].includes(k)))), n = Math.min(cand.length - 2, F===1 ? 7 : Math.min(types.length,V9.pois + (F >= 3 ? 1 : 0)));
+  const cand = shuffle(all.filter(r => r.type === 'normal' && !r.exit114 && r !== st && r.dist >= 1)), types = shuffle(Object.keys(POI).filter(k=>!POI[k].pool&&k!=='capitao'&&!(F===1&&['runas','mudanca'].includes(k)))), n = Math.min(cand.length - 2, F===1 ? 7 : Math.min(types.length,V9.pois + (F >= 3 ? 1 : 0)));
   if(F===1){
+    const capt=captRoom119(all);if(capt){capt.poi='capitao';capt.capt119=true;cand.splice(cand.indexOf(capt),1);}
     const fixed=['arsenal','capela','biblioteca','cozinha'];
     const order=[...types.filter(k=>fixed.includes(k)),...types.filter(k=>!fixed.includes(k))];
     for(let i=0;i<Math.max(fixed.length,n);i++)cand[i].poi=order[i];
     const open99=cand.filter(r=>!r.poi).slice(2);
-    for(const id of Object.keys(POI))if(POI[id].pool&&open99.length&&R(0,1)<.47)open99.pop().poi=id;
+    for(const id of Object.keys(POI))if(POI[id].pool&&id!=='capitao'&&open99.length&&R(0,1)<.47)open99.pop().poi=id;
     return;
   }
   for (let k = 0; k < n; k++) cand[k].poi = types[k % types.length];
@@ -4570,7 +4582,7 @@ function landArrow110(pr){
   pr.arrow110=null;
   if(pr.lance114){spawnLoot(pr.lance114,a.x,a.z,true);noiseAt(a.x,a.z,6);return}
   // A perda de 5% só se aplica às setas comuns que falham o alvo.
-  if(!a.piercing&&!pr.hit?.size&&Math.random()<.05)return;
+  if(!a.piercing&&!pr.hit?.size&&!has119(P,'arco')&&Math.random()<.05)return;
   dropArrows110(a.x,a.z,1);
 }
 function lineShot(x, z, ang, p, kind, mul = 1) {
@@ -4586,7 +4598,7 @@ function lineShot(x, z, ang, p, kind, mul = 1) {
   g.position.set(x, kind === 'rocha' ? .62 : 1.1, z); g.rotation.y = ang; scene.add(g);
   const atk = isAtk(p.id);
   const aim105=kind!=='rocha'&&!G.hoverInt?.box99?align104(x,z,ang,p.alc||8,2*S[2])?.e:null;
-  const pierce=p.id==='besta'||kind==='pierce'?99:(bow103(p.id)?0:S[1])+(p.pierce111||0);
+  const pierce=p.id==='besta'?(p.full119?1:0):kind==='pierce'?99:(bow103(p.id)?0:S[1])+(p.pierce111||0);
   const realArrow=!p.echo103&&(bow103(p.id)||p.id==='pierce'||p.id==='impacto'||p.id==='flecha')&&['flecha','impacto','pierce'].includes(kind);
   const arrow110=realArrow?{x,z,piercing:pierce>0}:null;
   PPROJ.push({ k: 'line', aim105, arrow110, g, x, z, vx: Math.sin(ang) * S[0], vz: Math.cos(ang) * S[0], life: bow103(p.id)?(p.alc-.5)/S[0]+.001:(p.alc || 8) / S[0] + (atk ? .04 : .15), p, dmg: p.dmg * mul, pierce, r: S[2], hit: new Set(), col: S[3], big: kind === 'pierce' || kind === 'impacto' || kind === 'rocha', push: kind === 'impacto' || kind === 'rocha' ? p.push : 0, ric: p.ric || 0, roll: kind === 'rocha', y: kind === 'rocha' ? .62 : 1.1 });
@@ -5080,7 +5092,7 @@ function beginAir103(p,tx,tz,aspd){
  if(shoot)m.area=q.alc;else m.area=q.area;
  const profile={...q.profile90,...m,near:0,inner:0};
  // v117 · O bónus no ar (+25%) e o do golpe carregado não se somam: conta só o maior.
- const charged117=1+(p.strong90||0)*(shoot?FAM114[id]?.more||0:ARM114.charge),air117=Math.max(m.mul,charged117)/charged117;
+ const charged117=1+(p.strong90||0)*(shoot?FAM114[id]?.more||0:FAM114[id]?.c?.more??ARM114.charge),air117=Math.max(m.mul,charged117)/charged117;
  const a=J.attack103={...m,off,face:P.face,start:J.t,profile,it,hit:new Set(),p:{...q,dmg:q.dmg*air117,area:shoot?q.area:m.area,alc:m.area,profile90:profile,plunge103:true}};
  if(shoot){a.released=true;launch104(a,tx,tz);}
  return true
@@ -6258,7 +6270,7 @@ function rivalBuild(fl) {
   const maxHp = Math.round(PROG.guardHp * RIVAL.hpMult * fHp() + items.reduce((s, it) => s + (it.st.hp || 0) * 2, 0));
   return { name, hero, atk, abs, items, maxHp, hp: maxHp, pots: 0, entered: false, enterT: RIVAL.enterDelay * R(.8, 1.3), dead: false, e: null, hintT: 6 };
 }
-const rvOk = r => r && !r.shut114 && r.type !== 'boss' && r.type !== 'cell' && r.type !== 'house' && (r.type !== 'secret' || r.visited);
+const rvOk = r => r && !r.shut114 && !r.capt119 && r.type !== 'boss' && r.type !== 'cell' && r.type !== 'house' && (r.type !== 'secret' || r.visited);
 function rvDodge(e) {
   for (const pr of PPROJ) {
     if (pr.k !== 'line' && pr.k !== 'fire' && pr.k !== 'tornado') continue;
@@ -6302,7 +6314,7 @@ function rvHideRoom(e) {
 }
 function rvWatched(e) {
   e.wT = (e.wT || 0) - .05; if (e.wT > 0) return e.wG; e.wT = .25; e.wG = null;
-  for (const o of EN_L) { if (!o.sleep || o.dead || o.ehero) continue; const d = Math.hypot(o.x - e.x, o.z - e.z); if (d > STEALTH.view + 1.5) continue; if (angD(Math.atan2(e.x - o.x, e.z - o.z), o.face) > STEALTH.fov * Math.PI / 360 + .3) continue; if (!hidden99(o,e)&&losT(o.x, o.z, e.x, e.z)) { e.wG = o; break; } }
+  for (const o of EN_L) { if (!o.sleep || o.dead || o.ehero || calm119(o)) continue; const d = Math.hypot(o.x - e.x, o.z - e.z); if (d > STEALTH.view + 1.5) continue; if (angD(Math.atan2(e.x - o.x, e.z - o.z), o.face) > STEALTH.fov * Math.PI / 360 + .3) continue; if (!hidden99(o,e)&&losT(o.x, o.z, e.x, e.z)) { e.wG = o; break; } }
   return e.wG;
 }
 function rvThreats(e) { const out = []; for (const o of EN_L) if (!o.dead && !o.sleep && o.foe === e && Math.hypot(o.x - e.x, o.z - e.z) < 7) out.push(o); return out.sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z)); }
@@ -6684,7 +6696,7 @@ function populateWorld() {
   const F = FLOORS[G.floor - 1];
   MAP.list.forEach(r => {
     if (r.type === 'trial') { vaultChamp(r); return; }
-    if (r.type !== 'normal') return;
+    if (r.type !== 'normal' || r.capt119) return;
     const area = clamp(r.hw * r.hd / 90, .75, 1.35), n = r.hall114 ? 1 : Math.min(Math.round((5 + (Math.min(r.dist, FAIR113.guardDist) ) * .9 + (G.floor - 1) * 1.5 + R(0, 2)) * area * PROG.monMult / 100 * FORT.monMult / 100), PROG.monCap);
     const el = (Math.random() * 100 < PROG.eliteBase + PROG.elitePerFloor * (G.floor - 1) ? 1 : 0) + (0);
     const pool = POI[r.poi]?.pool|| (r.dist <= 1 && true ? F.pool1 : (r.dist <= 1 ? F.pool1.concat(F.pool2) : F.pool2));
@@ -8498,8 +8510,8 @@ function rvHud() {
   const html = L.map(V => {
     const e = V.e && !V.e.dead ? V.e : null, keys = RL && RL.st === 'rival' && RL.by === e && e, hunt = e && e.huntT > 0, cell = e && e.cellT > 0;
     const st = V.wait114 ? 'recapturado, volta à cela' : V.dead ? (V.caught ? 'apanhado pelos guardas' : 'caiu') : V.escaped ? 'fugiu' : keys ? 'leva as chaves!' : hunt ? 'está a caçar-te!' : cell ? 'ainda na cela' : e?.mode95||'à solta';
-    const cls = V.dead ? 'dead' : keys ? 'keys' : hunt ? 'hunt' : cell ? 'cell' : '';
-    return `<div class="pz ${cls}" title="${esc(V.name)} · ${HEROES[V.hero].n} · ${st}${e?' · '+Math.ceil(e.hp)+'/'+e.maxHp+' PV · '+esc(WP34[e.wKey53]?.n||'Punhos'):''}"><span class="pic">${HIC[V.hero]}</span><i>${esc(V.name.split(/[ ,]/)[0])}</i></div>`;
+    const cls = V.dead ? 'dead' : keys ? 'keys' : hunt ? 'hunt' : cell ? 'cell' : '', set = e?.seenBy114 != null && set119(e);
+    return `<div class="pz ${cls}" title="${esc(V.name)} · ${HEROES[V.hero].n} · ${st}${e?' · '+Math.ceil(e.hp)+'/'+e.maxHp+' PV · '+esc(WP34[e.wKey53]?.n||'Punhos'):''}"><span class="pic">${HIC[V.hero]}</span><i>${esc(V.name.split(/[ ,]/)[0])}${set ? `<em class="set119" title="${SET119[set].n}">${SETIC119[set]}</em>` : ''}</i></div>`;
   }).join('');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const n = L.filter(V => !V.dead).length; const t = $('rvTxt'); if (t) { t.hidden = false; t.textContent = `Prisioneiros em fuga: ${n} de ${L.length}`; t.classList.toggle('here', !!(RL && RL.st === 'rival')); }
@@ -8873,7 +8885,7 @@ function updBal(dt) {
 const TIE = { r: 1.7, dur: 1.1, lowHp: 25, behind: 95, seeR: 9, darkK: 45, carrySlow: 62, alertFound: 15 };
 const ROPE = lam(0xb89a60);
 function tieOkE(e) {
-  if (e.dead || e.rv || e.boss || e.tied || e.st === 'rise' || e.fall != null || !e.m || !e.m.b) return false;
+  if (e.dead || e.rv || e.boss || e.tied || calm119(e) || e.st === 'rise' || e.fall != null || !e.m || !e.m.b) return false;
   const d = Math.hypot(e.x - P.x, e.z - P.z); if (d > TIE.r) return false;
   if (e.stun > 0 || e.hp < e.maxHp * TIE.lowHp / 100) return true; // atordoado ou quase vencido: rende-se
   if (e.elite || e.ehero) return false;
@@ -9559,7 +9571,7 @@ inCombat = function () {
 
 /* ---------- 4. moedas e inspiração ---------- */
 function coinHud() {
-  const el = $('coin13'); if (!el) return;  el.hidden = true;}
+  const el = $('coin13'); if (!el) return; el.hidden = !G.run || !!G.lobby; el.innerHTML = '<i class="cn"></i>' + (G.coins || 0) + (G.coins === 1 ? ' moeda' : ' moedas') + (P.pass119 ? ' · passe do capitão' : '');}
 function addCoins(n, x, z, why) { if (!n) return; G.coins = Math.max(0, (G.coins || 0) + n); coinHud(); if (x != null) num(x, 2.6, z, (n > 0 ? '+' : '') + n + ' moedas', 'coin'); if (n > 0) tone(1320, .06, 'square', .03, null, 0), tone(1760, .08, 'square', .03, null, .06); if (why) toast(why); }
 
 
@@ -10237,7 +10249,7 @@ chgRelease = function () {
 updCharge = (f => function (dt, ap, aspd) {
   const c = P.chg;
   if(c&&!c.charge90){c.t=0;chgVis(0);return;}
-  return f(dt, ap, aspd);
+  f(dt, ap, aspd); ownCharge119();
 })(updCharge);
 // o especial: o antigo golpe carregado ao máximo, logo ao clicar, com recarga própria
 function spcParams18() {
@@ -11251,6 +11263,7 @@ function icon34(k,c){
     pedra:`<rect x="4" y="7" width="7" height="5" fill="#88857e"/><rect x="6" y="5" width="5" height="3" fill="#b5b1a8"/><rect x="3" y="9" width="3" height="2" fill="#696760"/>`,
     corda:`<path d="M5 2C1 5 2 12 7 13s8-5 4-8-7 0-5 3" fill="none" stroke="#b68b4c" stroke-width="2.5"/><rect x="10" y="10" width="3" height="2" fill="#72502c"/>`,
     gazua:`<rect x="2" y="4" width="8" height="2" fill="#aeb8c0"/><rect x="8" y="4" width="2" height="6" fill="#aeb8c0"/><rect x="10" y="8" width="3" height="2" fill="#aeb8c0"/><rect x="2" y="3" width="3" height="4" fill="#d5dce0"/>`,
+    passe:`<rect x="2" y="4" width="12" height="8" fill="#e8d8a8"/><rect x="3" y="6" width="6" height="1" fill="#7a5a30"/><rect x="3" y="8" width="5" height="1" fill="#7a5a30"/><rect x="10" y="7" width="3" height="3" fill="#c0452e"/>`,
     seta:`<rect x="3" y="8" width="9" height="1" fill="#a98758"/><path d="M11 5l3 3-3 3z" fill="#d8dce0"/><rect x="2" y="6" width="2" height="2" fill="#b58a45"/><rect x="2" y="9" width="2" height="2" fill="#b58a45"/>`,
 
     capacete:`<path d="M3 9Q3 2 8 2t5 7z" fill="#818b98" stroke="#d5dce0"/><rect x="2" y="9" width="12" height="2" fill="#aeb8c0"/>`,
@@ -11282,7 +11295,7 @@ registerWeaponAttack34('besta','Besta',46,.45,13,.25,'seta de besta','#c8ccd8',n
 registerWeaponAttack34('varinha','Varinha arcana',30,.72,10,.25,'projétil arcano','#b88cff',null,.3);
 registerWeaponAttack34('pedrada','Pedra arremessada',27,.8,10,.25,'pedrada improvisada','#b8b5ac',null,2.8);
 const SUP34={pedra:{n:'Pedra',color:'#b8b5ac',desc:'Equipa a pedra. O esquerdo golpeia e o direito carrega o arremesso.'},corda:{n:'Corda',color:'#c49a5d',desc:'Necessária para amarrar um guarda rendido ou desprevenido. Consome uma corda por tentativa.'},gazua:{n:'Gazuas',color:'#c9cdd2',desc:'Necessárias para abrir fechaduras. Uma gazua é consumida por tentativa.'},seta:{n:'Setas',color:'#d7b47a',desc:'As setas ficam presas no alvo até ele morrer. As perfurantes caem no fim do trajeto.'}};
-Object.assign(SUP34,{mochila:{n:'Mochila',color:'#b898ff',desc:'+6 espaços nesta fuga. Uma por jogador.'},sacola:{n:'Sacola',color:'#74ddbb',desc:'+3 espaços nesta fuga. Uma por jogador.'}});
+Object.assign(SUP34,{mochila:{n:'Mochila',color:'#b898ff',desc:'+2 casas no cinto nesta fuga. Uma por jogador.'},sacola:{n:'Sacola',color:'#74ddbb',desc:'+1 casa no cinto nesta fuga. Uma por jogador.'}});
 for(const id of tools93)SUP34[id]={n:AB(id).n,color:AB(id).c,desc:AB(id).d};
 for(const id of ranged93)ABIL[id].d+=' '+rangedHint93;
 Object.defineProperty(ABIL,'pedra',{enumerable:false,value:{
@@ -11296,7 +11309,7 @@ CAST.pedra=(p,a)=>{
 };
 const GEAR34={head:{n:'Elmo de guarda',def:3,ico:'capacete',col:0x858d98},chest:{n:'Cota de guarda',def:6,ico:'armadura',col:0x737c88},hands:{n:'Manoplas de guarda',def:2,ico:'luvas',col:0x8b929c},feet:{n:'Grevas de guarda',def:3,ico:'botas',col:0x6f7782},shield:{n:'Escudo de guarda',def:5,ico:'escudo',col:0x6a4a36}};
 for(const [id,w] of Object.entries(WP34)){
-  w.hands=['alabarda','lanca','machado2','arco','arcoLongo','besta','fisga'].includes(id)?2:1;
+  w.hands=['alabarda','machado2','arco','arcoLongo','besta','fisga'].includes(id)?2:1;
   w.tags=id==='punhos'?[]:id==='escudo'?['Shield','Block']:id==='varinha'?['Magic']:['Weapon'];
   if(['espada','adaga','alabarda','lanca','machado1','machado2'].includes(id))w.tags.push('Sharp');
   if(['adaga','machado1'].includes(id))w.tags.push('Throwable');
@@ -11370,29 +11383,29 @@ for(const [id,n,color,tags,dmg,rate,range,arc,desc] of [
 }
 
 function makeWeapon34(key,rar=0){const w=WP34[key];return {uid90:++uid90,...(key==='cadeira'?{hp100:chairMax100}:{}),kind:'weapon',key,rar,name:(rar>=2?['','Afiada ','Forjada ','Relíquia de '][rar]:'')+w.n,dmgBonus:[0,8,17,28][rar]||0,desc:w.desc,color:w.color};}
-function makeGear34(slot,rar=0,colour){if(slot==='shield')return {...makeWeapon34('escudo',rar),def:5+[0,1,3,5][rar],enchants:[]};const d=GEAR34[slot];return {kind:'guardGear',slot,rar,name:(rar>=2?['','Reforçada ','Veterana ','Rúnica '][rar]:'')+d.n,def:d.def+[0,1,3,5][rar],color:colour||d.col,enchants:[]};}
+function makeGear34(slot,rar=0,colour){if(slot==='shield')return {...makeWeapon34('escudo',rar),def:5+[0,1,3,5][rar],enchants:[]};return makeSet119(slot==='placas'||slot==='farda'?slot:pick(['farda','placas']),colour);}
 function supplyCount34(id){return BAG.reduce((n,it)=>n+(it&&it.kind==='supply'&&it.id===id?(it.qty||1):0),0);}
 function addSupply34(id,qty=1,x,z){let stack=BAG.find(it=>it&&it.kind==='supply'&&it.id===id);if(stack){stack.qty=(stack.qty||1)+qty;renderInv();return true;}const i=BAG.indexOf(null);if(i>=0){BAG[i]={kind:'supply',id,qty};renderInv();return true;}if(x!=null){spawnLoot({kind:'supply',id,qty},x,z,true);return true;}return false;}
 function consumeSupply34(id,qty=1){if(supplyCount34(id)<qty)return false;let left=qty;for(let i=0;i<BAG.length&&left;i++){const it=BAG[i];if(!it||it.kind!=='supply'||it.id!==id)continue;const take=Math.min(left,it.qty||1);it.qty=(it.qty||1)-take;left-=take;if(it.qty<=0)BAG[i]=null;}renderInv();return true;}
 function bagPut34(it,x,z){const i=EQUIP.indexOf(null);if(i<0){return false;}else EQUIP[i]=it;renderInv();return true;}
 function updateWeaponVisual34(){if(!P.model||!P.model.rig||!P.model.rig.wp)return;const wp=P.model.rig.wp;wp.clear();const key=P.weaponItem&&P.weaponItem.key;if(!key)return;const metal=MET(WP34[key].color?new THREE.Color(WP34[key].color).getHex():0xc8ccd8),wood=lam(0x684528),blade=(w,h)=>mk(GEO.box,metal,[w,h,.035],[0,h*.5+.04,0]);if(model90(wp,key))return;if(key==='espada'){wp.add(mk(GEO.cyl,wood,[.035,.13,.035],[0,-0.02,0]),mk(GEO.box,M_GOLD,[.19,.035,.05],[0,.08,0]),blade(.065,.64));}else if(key==='adaga'){wp.add(mk(GEO.cyl,wood,[.025,.09,.025],[0,-0.02,0]),blade(.05,.34));}else if(key==='alabarda'||key==='lanca'||key==='machado1'||key==='machado2'){wp.add(mk(GEO.cyl,wood,[.027,key==='machado2'?1.5:1.35,.027],[0,.45,0]),mk(GEO.cone,metal,[.08,.24,.08],[0,1.22,0]));if(key==='alabarda'||key==='machado1'||key==='machado2')wp.add(mk(GEO.box,metal,key==='machado2'?[.36,.3,.08]:[.25,.22,.07],[0,1.08,.04]));}else if(key==='escudo'){wp.add(mk(GEO.box,MET(0x6a4a36),[.34,.5,.08],[0,.25,0]),mk(GEO.oct,M_GOLD,[.09,.1,.04],[0,.28,.06]));}else if(key==='arco'){wp.add(mk(GEO.torus,wood,[.35,.35,.035],[0,.25,0],[0,Math.PI/2,0]),mk(GEO.cyl,lam(0xd8d0b8),[.008,.72,.008],[0,.25,0]));}else if(key==='besta'){wp.add(mk(GEO.box,wood,[.08,.44,.07],[0,.2,0]),mk(GEO.box,metal,[.52,.045,.045],[0,.4,0]),mk(GEO.cyl,wood,[.025,.23,.025],[0,.02,0]));}else if(key==='fisga'){wp.add(mk(GEO.cyl,wood,[.04,.42,.04],[0,.15,0]),mk(GEO.box,lam(0xb68b4c),[.35,.035,.035],[0,.34,0]));}else if(key==='varinha'){wp.add(mk(GEO.cyl,wood,[.025,.75,.025],[0,.25,0]),mk(GEO.oct,bas(0xb88cff),.09,[0,.67,0]),glow(0xb88cff,.45,[0,.67,0]));}}
-function updateGuardVisual34(){if(!P.model||!P.model.rig)return;const r=P.model.rig;if(P._guardVis34){P._guardVis34.forEach(o=>{if(o.parent)o.parent.remove(o);});}P._guardVis34=[];const add=(parent,obj)=>{parent.add(obj);P._guardVis34.push(obj);};const g=P.guardArmor||{};if(g.chest&&r.tor)add(r.tor,mk(RGEO.torso,MET(g.chest.color||0x737c88),[.39,.62,.25],[0,.29,.02]));if(g.head&&r.head)add(r.head,mk(RGEO.dome,MET(g.head.color||0x858d98),[.18,.15,.18],[0,.22,0]));if(g.hands&&r.elbows){r.elbows.forEach((el)=>add(el,mk(GEO.box,MET(g.hands.color||0x8b929c),[.14,.12,.14],[0,-0.25,.02])));}if(g.shield&&r.elbows&&r.elbows[0]){const sh=new THREE.Group();sh.add(mk(GEO.box,MET(g.shield.color||0x6a4a36),[.18,.2,.08],[0,-0.08,.02]),mk(GEO.oct,M_GOLD,[.05,.05,.035],[0,-0.08,.06]));add(r.elbows[0],sh);}if(g.feet&&r.knees)r.knees.forEach(kn=>add(kn,mk(GEO.box,MET(g.feet.color||0x6f7782),[.18,.2,.22],[0,-0.24,.02])));}
+function updateGuardVisual34(){if(!P.model||!P.model.rig)return;const r=P.model.rig;if(P._guardVis34){P._guardVis34.forEach(o=>{if(o.parent)o.parent.remove(o);});}P._guardVis34=[];const add=(parent,obj)=>{parent.add(obj);P._guardVis34.push(obj);};const g=P.guardArmor||{};if(g.chest?.set119)setMesh119(r,g.chest,add);if(g.shield&&r.elbows&&r.elbows[0]){const sh=new THREE.Group();sh.add(mk(GEO.box,MET(g.shield.color||0x6a4a36),[.18,.2,.08],[0,-0.08,.02]),mk(GEO.oct,M_GOLD,[.05,.05,.035],[0,-0.08,.06]));add(r.elbows[0],sh);}}
 function showInventoryPanels34(){let wp=document.getElementById('weaponPanel34');if(!wp){wp=document.createElement('div');wp.id='weaponPanel34';const inv=$('inv');inv.parentNode.insertBefore(wp,inv.nextSibling);}
 let gp=document.getElementById('guardGear34');if(!gp){gp=document.createElement('div');gp.id='guardGear34';$('bagGrid').parentNode.insertBefore(gp,$('bagGrid').nextSibling);gp.addEventListener('click',e=>{const b=e.target.closest('[data-gslot]');if(!b)return;audio();const s=b.dataset.gslot;if(P.gearRunePending34!=null){const ri=P.gearRunePending34,it=EQUIP[ri],eq=s==='shield'?has90(P.offhand41,'Shield')?P.offhand41:null:P.guardArmor&&P.guardArmor[s];if(!it||!eq){toast('Equipa primeiro uma peça de guarda para a encantar.');return;}eq.def=(eq.def||0)+(it.def||1);eq.rar=Math.max(eq.rar||0,it.rar||0);eq.enchants=eq.enchants||[];eq.enchants.push(it.name);EQUIP[ri]=null;P.gearRunePending34=null;calcStats();updateGuardVisual34();renderInv();toast(`${eq.name} foi encantada com uma runa.`);return;}const old=P.guardArmor&&P.guardArmor[s];if(!old)return;const i=EQUIP.indexOf(null);if(i<0){toast('A mochila está cheia.');return;}EQUIP[i]=old;P.guardArmor[s]=null;calcStats();updateGuardVisual34();renderInv();});}
-const order=['head','chest','hands','feet','shield'];gp.innerHTML='<div class="gearTitle34">ARMADURA DO GUARDA</div><div class="gearSlots34">'+order.map(s=>{const it=s==='shield'?has90(P.offhand41,'Shield')?P.offhand41:null:P.guardArmor&&P.guardArmor[s],d=GEAR34[s];return `<button type="button" data-gslot="${s}" class="gearPiece34 ${it?'filled':''}" title="${it?esc(it.name+' · defesa '+(it.def||0)):d.n+' vazio'}">${it?icon34(d.ico,'#c8d0dc'):icon34(d.ico,'#625d55')}<small>${s==='shield'?(it?esc(it.name):'Escudo'):d.n}</small>${it?`<b>+${it.def||0}</b>`:''}</button>`;}).join('')+'</div>';
-let sup=document.getElementById('supplies34');if(!sup){sup=document.createElement('div');sup.id='supplies34';gp.parentNode.insertBefore(sup,gp.nextSibling);}const supplyKeys=['pedra','corda','seta'];sup.innerHTML='<div class="gearTitle34">SUPRIMENTOS</div><div class="supplyRow34">'+supplyKeys.filter(k=>supplyCount34(k)>0).map(k=>`<span>${icon34(k)} ${SUP34[k].n} <b>×${supplyCount34(k)}</b></span>`).join('')+'<em>Usa o número da pedra para ativar o arremesso. Capacidade de '+EQUIP.length+' espaços.'+(P.packs98?.sacola?' Sacola +3.':'')+(P.packs98?.mochila?' Mochila +6.':'')+'</em></div>';
+const order=['chest','shield'];gp.innerHTML='<div class="gearTitle34">ARMADURA E ESCUDO</div><div class="gearSlots34">'+order.map(s=>{const it=s==='shield'?has90(P.offhand41,'Shield')?P.offhand41:null:P.guardArmor&&P.guardArmor[s],d=GEAR34[s];return `<button type="button" data-gslot="${s}" class="gearPiece34 ${it?'filled':''}" title="${it?esc(it.name+(it.set119?' · '+SET119[it.set119].d:'')):(s==='shield'?'Escudo':'Armadura')+' · vazio'}">${it?.set119?itemIcon(it):it?icon34(d.ico,'#c8d0dc'):icon34(d.ico,'#625d55')}<small>${it?esc(it.name):s==='shield'?'Escudo':'Armadura'}</small>${it?`<b>−${it.def||0}% dano</b>`:''}</button>`;}).join('')+'</div>';
+let sup=document.getElementById('supplies34');if(!sup){sup=document.createElement('div');sup.id='supplies34';gp.parentNode.insertBefore(sup,gp.nextSibling);}const supplyKeys=Object.keys(CAP119);sup.innerHTML='<div class="gearTitle34">SUPRIMENTOS</div><div class="supplyRow34">'+supplyKeys.filter(k=>supplyCount34(k)>0).map(k=>`<span>${icon34(k)} ${SUP34[k].n} <b>${supplyCount34(k)}/${cap119(k)}</b></span>`).join('')+'<em>O cinto tem '+base119()+' casas para armas e ferramentas.'+(P.packs98?.sacola?' Sacola +1.':'')+(P.packs98?.mochila?' Mochila +2.':'')+' Pedras, setas e cordas contam à parte.</em></div>';
 }
 const _itemIcon34=itemIcon;itemIcon=function(it){if(!it)return '';if(it.kind==='weapon')return icon34(it.key,WP34[it.key]&&WP34[it.key].color);if(it.kind==='supply')return `<span class="pxItemIcon34">${icon34(it.id)}<b>${it.qty||1}</b></span>`;if(it.kind==='guardGear')return icon34(GEAR34[it.slot].ico,'#c8d0dc');if(it.kind==='guardRune')return icon34('runa');return _itemIcon34(it);};
 const _itemName34=itemName;itemName=function(it){if(!it)return '';if(it.kind==='weapon')return it.name||WP34[it.key].n;if(it.kind==='supply')return `${SUP34[it.id].n}${(it.qty||1)>1?' ×'+it.qty:''}`;if(it.kind==='guardGear')return it.name;if(it.kind==='guardRune')return it.name;return _itemName34(it);};
 const _itemColor34=itemColor;itemColor=function(it){if(it&&it.kind==='weapon')return it.rar>=2?RAR[it.rar].c:WP34[it.key].color;if(it&&it.kind==='supply')return SUP34[it.id].color;if(it&&it.kind==='guardGear')return RAR[it.rar||0].c;if(it&&it.kind==='guardRune')return it.color||'#b88cff';return _itemColor34(it);};
 const _itemRar34=itemRar;itemRar=function(it){if(it&&(it.kind==='weapon'||it.kind==='guardGear'))return it.rar||0;if(it&&it.kind==='guardRune')return it.rar||0;return _itemRar34(it);};
-const _tipItem34=tipItem;tipItem=function(it,ground){if(it&&it.kind==='weapon')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Arma ${WP34[it.key].kind==='ranged'?'à distância':WP34[it.key].kind==='magic'?'arcana':'corpo a corpo'} · ${RAR[it.rar||0].n}</small>${esc(it.desc||WP34[it.key].desc)}<ul><li>Dano base: ${WP34[it.key].dmg+it.dmgBonus}</li><li>Alcance: ${WP34[it.key].range} m</li></ul><em>${ground?'Clica para apanhar':'Clica para equipar · botão direito larga'}</em>`;if(it&&it.kind==='supply')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Suprimento · quantidade ${it.qty||1}</small>${SUP34[it.id].desc}<em>${ground?'Clica para apanhar':'Usado automaticamente quando necessário. Pedras: tecla T.'}</em>`;if(it&&it.kind==='guardGear')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Armadura de guarda · ${RAR[it.rar||0].n}</small>Defesa: +${it.def}. Pode ser encantada com runas na cidade.<em>${ground?'Clica para apanhar':'Clica para equipar na peça correspondente.'}</em>`;if(it&&it.kind==='guardRune')return `<b style="color:${itemColor(it)}">${esc(it.name)}</b><small>Runa de armadura</small>Acrescenta +${it.def} de defesa à peça de armadura escolhida.<em>Clica e depois escolhe uma peça equipada.</em>`;return _tipItem34(it,ground);};
+const _tipItem34=tipItem;tipItem=function(it,ground){if(it&&it.kind==='weapon')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Arma ${WP34[it.key].kind==='ranged'?'à distância':WP34[it.key].kind==='magic'?'arcana':'corpo a corpo'} · ${RAR[it.rar||0].n}</small>${esc(it.desc||WP34[it.key].desc)}<ul><li>Dano base: ${WP34[it.key].dmg+it.dmgBonus}</li><li>Alcance: ${WP34[it.key].range} m</li></ul><em>${ground?'Clica para apanhar':'Clica para equipar · botão direito larga'}</em>`;if(it&&it.kind==='supply')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Suprimento · quantidade ${it.qty||1}</small>${SUP34[it.id].desc}<em>${ground?'Clica para apanhar':'Usado automaticamente quando necessário. Pedras: tecla T.'}</em>`;if(it&&it.set119)return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Armadura · uma só de cada vez</small>${SET119[it.set119].d}<em>${ground?'F para apanhar; se já tiveres armadura, trocas':'Clica para vestir.'}</em>`;if(it&&it.kind==='guardGear')return `<b style="color:${itemColor(it)}">${esc(itemName(it))}</b><small>Armadura de guarda</small>Tira ${it.def}% do dano.<em>${ground?'Clica para apanhar':'Clica para equipar na peça correspondente.'}</em>`;if(it&&it.kind==='guardRune')return `<b style="color:${itemColor(it)}">${esc(it.name)}</b><small>Runa de armadura</small>Acrescenta +${it.def} de defesa à peça de armadura escolhida.<em>Clica e depois escolhe uma peça equipada.</em>`;return _tipItem34(it,ground);};
 const _lootMesh34=lootMesh;lootMesh=function(it){if(!it||!['weapon','supply','guardGear','guardRune'].includes(it.kind))return _lootMesh34(it);const g=new THREE.Group(),col=new THREE.Color(itemColor(it)).getHex(),m=MET(col),wood=lam(0x684528),b=new THREE.Group();g.add(b);if(it.kind==='supply'){if(['mochila','sacola'].includes(it.id)){
  const big=it.id==='mochila',leather=lam(big?0x684031:0x997047);
  b.add(mk(GEO.box,leather,[.65,.63,.36],[0,.41,0]),mk(GEO.box,m,[.68,.22,.4],[0,.64,0]),mk(GEO.box,M_GOLD,[.1,.13,.04],[0,.55,.215]),mk(GEO.torus,wood,[.18,.21,.05],[0,.74,0]));
  for(const sign of [-1,1])b.add(mk(GEO.box,wood,[.08,.54,.04],[sign*.21,.38,.2]));
  if(!big)b.scale.setScalar(.76);
-}else if(meal99(it.id)||it.id==='ouro99')foodMesh99(b,it.id);else if(tools93.includes(it.id))supplyModel93(b,it.id);else if(it.id==='pedra')b.add(mk(GEO.dod,MET(0xb0ada5),[.26,.2,.24],[0,.3,0]),mk(GEO.dod,lam(0x77756f),[.16,.13,.15],[.12,.24,.05]));else if(it.id==='corda')b.add(mk(GEO.torus,lam(0xb68b4c),[.25,.25,.07],[0,.28,0],[Math.PI/2,0,0]),mk(GEO.cyl,wood,[.04,.35,.04],[0,.28,0]));else if(it.id==='gazua')b.add(mk(GEO.cyl,m,[.035,.48,.035],[0,.3,0],[0,0,Math.PI/2]),mk(GEO.box,m,[.18,.09,.07],[.22,.3,0]));else b.add(mk(GEO.cyl,wood,[.025,.65,.025],[0,.3,0],[0,0,.7]),mk(GEO.cone,m,[.06,.16,.06],[.24,.58,0],[0,0,Math.PI/2]));}else if(it.kind==='weapon'){if(model90(b,it.key));else if(it.key==='espada'||it.key==='adaga')b.add(mk(GEO.cyl,wood,[.04,.16,.04],[0,.12,0]),mk(GEO.box,M_GOLD,[.22,.045,.06],[0,.22,0]),mk(RGEO.blade,m,[.065,it.key==='espada'?.75:.4,.025],[0,.63,0]));else if(it.key==='alabarda'||it.key==='lanca'||it.key==='machado1'||it.key==='machado2')b.add(mk(GEO.cyl,wood,[.035,1.1,.035],[0,.48,0]),mk(GEO.cone,m,[.09,.25,.09],[0,1.12,0]),mk(GEO.box,m,[it.key==='machado2'?.42:.28,.25,.08],[.1,.95,0]));else if(it.key==='arco')b.add(mk(GEO.torus,wood,[.38,.38,.04],[0,.35,0],[0,Math.PI/2,0]));else if(it.key==='besta')b.add(mk(GEO.box,wood,[.12,.55,.09],[0,.3,0]),mk(GEO.box,m,[.55,.05,.05],[0,.55,0]));else if(it.key==='fisga')b.add(mk(GEO.cyl,wood,[.045,.48,.045],[0,.3,0]),mk(GEO.box,m,[.34,.04,.05],[0,.55,0]));else b.add(mk(GEO.box,m,[.28,.45,.08],[0,.4,0]));}else if(it.kind==='guardGear'){if(it.slot==='head')b.add(mk(RGEO.dome,m,[.27,.2,.27],[0,.34,0]),mk(GEO.box,m,[.42,.045,.38],[0,.27,0]));else if(it.slot==='chest')b.add(mk(RGEO.torso,m,[.38,.55,.28],[0,.3,0]));else if(it.slot==='hands')b.add(mk(GEO.box,m,[.3,.14,.24],[0,.25,0]));else if(it.slot==='feet')b.add(mk(GEO.box,m,[.33,.16,.24],[0,.2,0]));else b.add(mk(GEO.box,m,[.38,.48,.08],[0,.3,0]),mk(GEO.oct,M_GOLD,[.09,.1,.04],[0,.3,.06]));}else b.add(mk(GEO.oct,bas(col),[.22,.3,.22],[0,.38,0]));b.add(glow(col,it.kind==='supply'&&it.id==='pedra'?.95:1.25,[0,.35,0]),blob(.38));g.traverse(o=>o.userData.lootRoot=g);return g;};
+}else if(meal99(it.id)||it.id==='ouro99'||it.id==='passe')foodMesh99(b,it.id);else if(tools93.includes(it.id))supplyModel93(b,it.id);else if(it.id==='pedra')b.add(mk(GEO.dod,MET(0xb0ada5),[.26,.2,.24],[0,.3,0]),mk(GEO.dod,lam(0x77756f),[.16,.13,.15],[.12,.24,.05]));else if(it.id==='corda')b.add(mk(GEO.torus,lam(0xb68b4c),[.25,.25,.07],[0,.28,0],[Math.PI/2,0,0]),mk(GEO.cyl,wood,[.04,.35,.04],[0,.28,0]));else if(it.id==='gazua')b.add(mk(GEO.cyl,m,[.035,.48,.035],[0,.3,0],[0,0,Math.PI/2]),mk(GEO.box,m,[.18,.09,.07],[.22,.3,0]));else b.add(mk(GEO.cyl,wood,[.025,.65,.025],[0,.3,0],[0,0,.7]),mk(GEO.cone,m,[.06,.16,.06],[.24,.58,0],[0,0,Math.PI/2]));}else if(it.kind==='weapon'){if(model90(b,it.key));else if(it.key==='espada'||it.key==='adaga')b.add(mk(GEO.cyl,wood,[.04,.16,.04],[0,.12,0]),mk(GEO.box,M_GOLD,[.22,.045,.06],[0,.22,0]),mk(RGEO.blade,m,[.065,it.key==='espada'?.75:.4,.025],[0,.63,0]));else if(it.key==='alabarda'||it.key==='lanca'||it.key==='machado1'||it.key==='machado2')b.add(mk(GEO.cyl,wood,[.035,1.1,.035],[0,.48,0]),mk(GEO.cone,m,[.09,.25,.09],[0,1.12,0]),mk(GEO.box,m,[it.key==='machado2'?.42:.28,.25,.08],[.1,.95,0]));else if(it.key==='arco')b.add(mk(GEO.torus,wood,[.38,.38,.04],[0,.35,0],[0,Math.PI/2,0]));else if(it.key==='besta')b.add(mk(GEO.box,wood,[.12,.55,.09],[0,.3,0]),mk(GEO.box,m,[.55,.05,.05],[0,.55,0]));else if(it.key==='fisga')b.add(mk(GEO.cyl,wood,[.045,.48,.045],[0,.3,0]),mk(GEO.box,m,[.34,.04,.05],[0,.55,0]));else b.add(mk(GEO.box,m,[.28,.45,.08],[0,.4,0]));}else if(it.kind==='guardGear'){if(it.slot==='head')b.add(mk(RGEO.dome,m,[.27,.2,.27],[0,.34,0]),mk(GEO.box,m,[.42,.045,.38],[0,.27,0]));else if(it.slot==='chest')b.add(mk(RGEO.torso,m,[.38,.55,.28],[0,.3,0]));else if(it.slot==='hands')b.add(mk(GEO.box,m,[.3,.14,.24],[0,.25,0]));else if(it.slot==='feet')b.add(mk(GEO.box,m,[.33,.16,.24],[0,.2,0]));else b.add(mk(GEO.box,m,[.38,.48,.08],[0,.3,0]),mk(GEO.oct,M_GOLD,[.09,.1,.04],[0,.3,.06]));}else b.add(mk(GEO.oct,bas(col),[.22,.3,.22],[0,.38,0]));b.add(glow(col,it.kind==='supply'&&it.id==='pedra'?.95:1.25,[0,.35,0]),blob(.38));g.traverse(o=>o.userData.lootRoot=g);return g;};
 const _spawnLoot34=spawnLoot;spawnLoot=function(it,x,z,still){/* v78: tomes podem ser encontrados e usados também na prisão */const l=_spawnLoot34(it,x,z,still);if(it&&['weapon','supply','guardGear','guardRune'].includes(it.kind)){l.lb.classList.add('pxLoot34');l.lb.textContent='◆ '+itemName(it);l.lb.style.color=itemColor(it);l.lb.style.visibility='';l.g.scale.setScalar(it.kind==='supply'&&it.id==='pedra'?1.48:1.24);if(it.kind==='supply'&&it.id==='pedra'){l.lb.textContent='◆ PEDRA ×'+(it.qty||1);l.lb.style.color='#f1ead6';l.g.add(glow(0xd8d4c8,1.12,[0,.48,0]));}}return l;};
 function equipWeapon34(it,bagIndex){return equip90(BAG,bagIndex,it);}
 function equipGear34(it,bagIndex){const slot=it.slot,old=P.guardArmor[slot]||null;P.guardArmor[slot]=it;BAG[bagIndex]=old;calcStats();updateGuardVisual34();renderInv();SFX.pick(it.rar||0);toast(`Equipaste ${itemName(it)}.`);}
@@ -11408,7 +11421,7 @@ renderStart=renderStart34;rollStartOpts=function(){SEL.hero='ladino';SEL.ab=null
 const _startFloor34=startFloor;startFloor=function(n){_startFloor34(n);if(n===1&&!G.lobby&&G.pCell){G.searchGranted34={gazua:false};spawnOpeningGuard34();}else if(n>2&&!G.lobby)scatterStones34();renderInv();};
 function spawnOpeningGuard34(){const rooms=MAP.list.filter(r=>r.type==='normal'&&r!==MAP.start).sort((a,b)=>Math.hypot(a.cx-P.x,a.cz-P.z)-Math.hypot(b.cx-P.x,b.cz-P.z));const r=rooms[0];if(!r)return;const at=freeSpot(0,1,160,r),e=spawnEnemy('goblin',at[0],at[1],0,{room:r.id});e.maxHp=e.hp=66;e.sleep=true;e.st='go';e.m.g.position.y=0;e.aw=0;e.firstSentinel34=true;const toP=Math.atan2(P.x-e.x,P.z-e.z);e.face=toP+Math.PI;e.m.g.rotation.y=e.face;e.weaponKey34='espada';e.d.n='Sentinela';e.d.ty='Guarda inicial · espada';e.m.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material=o.material.clone();});}
 function scatterStones34(){if(G.pCell){for(let n=0;n<2;n++){const at=freeSpot(1,1,100,G.pCell);spawnLoot({kind:'supply',id:'pedra',qty:1},at[0]+R(-0.15,.15),at[1]+R(-0.15,.15),true);}}const rs=(MAP.list||[]).filter(r=>r.type==='normal').slice(0,Math.min(8,MAP.list.length));rs.forEach((r,idx)=>{const count=idx===0?3:RI(1,2);for(let n=0;n<count;n++){const at=freeSpot(1,1,100,r);spawnLoot({kind:'supply',id:'pedra',qty:1},at[0]+R(-0.2,.2),at[1]+R(-0.2,.2),true);}});}
-function searchContainer34(it,kind,room){if(it.used){toast('Já revistaste. Não ficou nada.');return;}it.used=true;it.name='Objecto revistado';let id,qty;if(!G.searchGranted34)G.searchGranted34={gazua:false};if(Math.random()<ropeChance91(room,kind)){id='corda';qty=1;}else {const roll=Math.random()*.93;if(roll<.42){id='pedra';qty=RI(2,4);}else if(roll<.67){id='seta';qty=RI(2,4);}else if(roll<.82){addCoins(RI(3,10),it.x,it.z,'Encontraste moedas escondidas.');id=null;}else {id='pedra';qty=1;}}if(id&&!addSupply34(id,qty,it.x,it.z))spawnLoot({kind:'supply',id,qty},it.x,it.z,true);SFX.learn();noiseAt(it.x,it.z,2.4);toast(id?`Encontraste ${qty} ${SUP34[id].n.toLowerCase()}.`:'Não havia mais nada útil.');}
+function searchContainer34(it,kind,room){if(it.used){toast('Já revistaste. Não ficou nada.');return;}it.used=true;it.name='Objecto revistado';let id,qty;if(!G.searchGranted34)G.searchGranted34={gazua:false};if(Math.random()<ropeChance91(room,kind)){id='corda';qty=1;}else {const roll=Math.random()*.93;if(roll<.32){id='pedra';qty=RI(2,4);}else if(roll<.52){id='seta';qty=RI(2,4);}else if(roll<.87){addCoins(RI(3,10),it.x,it.z,'Encontraste moedas escondidas.');id=null;}else {id='pedra';qty=1;}}if(id&&!addSupply34(id,qty,it.x,it.z))spawnLoot({kind:'supply',id,qty},it.x,it.z,true);SFX.learn();noiseAt(it.x,it.z,2.4);toast(id?`Encontraste ${qty} ${SUP34[id].n.toLowerCase()}.`:'Não havia mais nada útil.');}
 const _furnish34=furnish;furnish=function(r){const before=obst.length;_furnish34(r);if((r.type==='normal'||r.type==='secret')){obst.slice(before).forEach(c=>{if(!['crate','barrel','hay','table','rack'].includes(c.kind))return;const label={crate:'Revistar o caixote',barrel:'Revistar o barril',hay:'Revistar a palha',table:'Revistar a mesa',rack:'Revistar o armário'}[c.kind],it={x:c.x,z:c.z,r:1.1,name:label,rope91:ropeChance91(r,c.kind),act:()=>searchContainer34(it,c.kind,r)};INTER.push(it);});}};
 const _pickup34=pickup;pickup=function(l){const it=l&&l.it;if(!it||!['weapon','supply','guardGear','guardRune'].includes(it.kind))return _pickup34(l);let ok=false;if(it.kind==='supply')ok=addSupply34(it.id,it.qty||1);else if(it.kind==='weapon'&&!P.weaponItem&&ATK.id==='punhos'){P.weaponItem=it;ATK={id:it.key,lvl:1,mods:[],ready:0};updateWeaponVisual34();renderBar();renderInv();ok=true;toast(`A tua primeira arma: ${itemName(it)}.`);}else ok=bagPut34(it);if(!ok){toast('A mochila está cheia.');SFX.deny();return false;}emit(l.x,.55,l.z,14,new THREE.Color(itemColor(it)).getHex(),{sp:3,up:4,life:.5});removeLoot(l);SFX.pick(it.rar||0);return true;};
 function dropGuardLoot34(e){if(!e||e.guardLootGiven34||e.npcKill||e.minion||e.boss||e.rv)return;const key=e.weaponKey34||({goblin:'espada',skeleton:'espada',archer:'besta',brute:'alabarda',golemling:'machado2',shaman:'machado1',cultist:'arco',necro:'lanca',wraith:'adaga',spider:'adaga',beetle:'fisga',imp:'machado1',bat:'adaga',wolf:'adaga',golem:'machado2'}[e.type])||pick(['espada','adaga','alabarda','lanca','machado1','arco','besta']);if(!key)return;e.guardLootGiven34=true;spawnLoot(makeWeapon34(key,e.elite?1:0),e.x,e.z);const slots=e.type==='skeleton'||e.type==='shaman'||e.type==='necro'?['head','chest','hands','feet','shield']:['head','chest','hands','feet'];const slot=pick(slots);if(Math.random()<.62)spawnLoot(makeGear34(slot,e.elite?1:0,e.guardColor34),e.x+.5,e.z+.25);if(e.type==='archer'||e.type==='cultist')spawnLoot({kind:'supply',id:e.weaponKey34==='arco'?'seta':'seta',qty:RI(3,5)},e.x-.4,e.z+.3);}
@@ -11431,7 +11444,7 @@ const _bankRun34=bankRun;bankRun=function(kind){
   for(const k of ['weaponItem','offhand41'])if(stone94(P[k]))P[k]=null;
   if(P.offhand41){SAVE.stash.push(P.offhand41);P.offhand41=null;}if(P.weaponItem){const free=BAG.indexOf(null);if(free>=0)BAG[free]=P.weaponItem;else SAVE.stash.push(P.weaponItem);P.weaponItem=null;}Object.values(P.guardArmor||{}).forEach(it=>{if(it){const free=BAG.indexOf(null);if(free>=0)BAG[free]=it;else SAVE.stash.push(it);}});P.guardArmor={};return _bankRun34(kind);};
 // Interface de inventário, fechaduras, prompts e menus coerente com a pixel art original.
-(()=>{const st=document.createElement('style');st.textContent=`#lock13,#dlg13,#shop25,.ov,.sp25,#abp,.card25,.slot,.ab,.card,.btn,#iprompt,#tp13,.lbl,.hpb{border-radius:0!important;image-rendering:pixelated!important}#lock13{background:#12110f!important;border:3px double #b79a5b!important;box-shadow:inset 0 0 0 2px #33291c,5px 5px 0 #070707!important;color:#e8dfc7!important;font-family:monospace!important}#lock13 button,#dlg13 button,#shop25 button,.btn{border:2px solid #8a7548!important;border-radius:0!important;background:#241e16!important;color:#e8dfc7!important;font-family:monospace!important;box-shadow:inset 1px 1px #b69a62,inset -2px -2px #100d09!important}#lock13 .pins i,#lock13 .lbar{border-radius:0!important;image-rendering:pixelated!important}#iprompt,#tp13{font:12px monospace!important;background:#15120e!important;border:2px solid #b89a58!important;padding:5px 7px!important;color:#f0e2bd!important;box-shadow:3px 3px #050403!important}#iprompt kbd,#tp13 kbd{border-radius:0!important;background:#8b6c36!important;color:#fff!important}#inv .slot,#bagGrid .slot,.slot{border:2px solid #8b7548!important;border-radius:0!important;background:#171716!important;box-shadow:inset 0 0 0 1px #403626,2px 2px #080706!important}#inv .slot svg,#bagGrid .slot svg,.slot svg{image-rendering:pixelated!important;shape-rendering:crispEdges!important}#weaponPanel34,#guardGear34,#supplies34{background:#14120f;border:2px solid #8b7548;box-shadow:inset 0 0 0 1px #403626,3px 3px #080706;padding:6px;margin:5px 0;color:#d9cba9;font:11px monospace}#weaponPanel34{display:flex;align-items:center;gap:8px}#weaponPanel34>span,.gearTitle34{color:#d8b96d;font-weight:bold;letter-spacing:1px;font-size:10px}.gearWeapon34{display:flex;align-items:center;gap:7px;background:#201b14;color:#eee0bf;border:2px solid #9a814c;padding:3px 8px;border-radius:0;font:11px monospace}.gearWeapon34 svg{width:24px;height:24px;shape-rendering:crispEdges}.gearSlots34{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:5px}.gearPiece34{min-width:0;background:#201b16;border:2px solid #514632;color:#aca28f;border-radius:0;padding:4px 2px;font:9px monospace;display:grid;justify-items:center;gap:2px}.gearPiece34.filled{border-color:#b89a58;color:#e8d8ae;background:#282116}.gearPiece34 svg{width:26px;height:26px;shape-rendering:crispEdges}.gearPiece34 small{font-size:8px;line-height:1.1}.gearPiece34 b{color:#e4c67d;font-size:9px}.supplyRow34{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}.supplyRow34 span{display:inline-flex;align-items:center;gap:5px;color:#e8dcc0;font:700 14px Verdana,Arial,sans-serif!important}.supplyRow34 svg{width:20px;height:20px;shape-rendering:crispEdges}.supplyRow34 em{font-style:normal;color:#a78c5d;font-size:9px}.pxItemIcon34{position:relative;display:inline-block;width:100%;height:100%}.pxItemIcon34 svg{width:100%;height:100%}.pxItemIcon34 b{position:absolute;right:-5px;bottom:-5px;background:#0c0806;border:2px solid #d8b060;color:#fff;font:700 15px/17px Verdana,Arial,sans-serif!important;letter-spacing:-.5px;padding:0 3px;z-index:3;pointer-events:none}.pxItemIcon34 b::before{content:'×';font-size:12px;color:#ffd070;margin-right:1px}.pxLoot34{font:11px monospace!important;font-weight:bold!important;letter-spacing:.3px;background:#17130e!important;border:2px solid #b89a58!important;padding:3px 5px!important;color:#ffe7a4!important;text-shadow:1px 1px #000!important;box-shadow:2px 2px #050403!important;white-space:nowrap}.prisonStart34{margin:8px auto;padding:10px;max-width:640px;border:2px solid #947b4c;background:#17140f;box-shadow:inset 0 0 0 2px #3a2e1d;color:#e2d4b5;font:13px monospace;text-align:left}.prisonStart34 b{display:block;color:#e8c77d;letter-spacing:1px}.prisonStart34 p{margin:7px 0 0;line-height:1.5}.prisonStart34.sub{background:#12110f}.card25{border:2px solid #8b7548!important;background:#17140f!important}.sp25{border:3px double #9d8653!important;background:#13110e!important;color:#e8dcc1!important;font-family:monospace!important}.sp25 header,.sp25 nav,.sp25 footer{border-color:#675638!important}.sp25 button{border:2px solid #8b7548!important;border-radius:0!important;font-family:monospace!important}.lbl{border-radius:0!important}`;document.head.appendChild(st);})();
+(()=>{const st=document.createElement('style');st.textContent=`#lock13,#dlg13,#shop25,.ov,.sp25,#abp,.card25,.slot,.ab,.card,.btn,#iprompt,#tp13,.lbl,.hpb{border-radius:0!important;image-rendering:pixelated!important}#lock13{background:#12110f!important;border:3px double #b79a5b!important;box-shadow:inset 0 0 0 2px #33291c,5px 5px 0 #070707!important;color:#e8dfc7!important;font-family:monospace!important}#lock13 button,#dlg13 button,#shop25 button,.btn{border:2px solid #8a7548!important;border-radius:0!important;background:#241e16!important;color:#e8dfc7!important;font-family:monospace!important;box-shadow:inset 1px 1px #b69a62,inset -2px -2px #100d09!important}#lock13 .pins i,#lock13 .lbar{border-radius:0!important;image-rendering:pixelated!important}#iprompt,#tp13{font:12px monospace!important;background:#15120e!important;border:2px solid #b89a58!important;padding:5px 7px!important;color:#f0e2bd!important;box-shadow:3px 3px #050403!important}#iprompt kbd,#tp13 kbd{border-radius:0!important;background:#8b6c36!important;color:#fff!important}#inv .slot,#bagGrid .slot,.slot{border:2px solid #8b7548!important;border-radius:0!important;background:#171716!important;box-shadow:inset 0 0 0 1px #403626,2px 2px #080706!important}#inv .slot svg,#bagGrid .slot svg,.slot svg{image-rendering:pixelated!important;shape-rendering:crispEdges!important}#weaponPanel34,#guardGear34,#supplies34{background:#14120f;border:2px solid #8b7548;box-shadow:inset 0 0 0 1px #403626,3px 3px #080706;padding:6px;margin:5px 0;color:#d9cba9;font:11px monospace}#weaponPanel34{display:flex;align-items:center;gap:8px}#weaponPanel34>span,.gearTitle34{color:#d8b96d;font-weight:bold;letter-spacing:1px;font-size:10px}.gearWeapon34{display:flex;align-items:center;gap:7px;background:#201b14;color:#eee0bf;border:2px solid #9a814c;padding:3px 8px;border-radius:0;font:11px monospace}.gearWeapon34 svg{width:24px;height:24px;shape-rendering:crispEdges}.gearSlots34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}.gearPiece34{min-width:0;background:#201b16;border:2px solid #514632;color:#aca28f;border-radius:0;padding:4px 2px;font:9px monospace;display:grid;justify-items:center;gap:2px}.gearPiece34.filled{border-color:#b89a58;color:#e8d8ae;background:#282116}.gearPiece34 svg{width:26px;height:26px;shape-rendering:crispEdges}.gearPiece34 small{font-size:8px;line-height:1.1}.gearPiece34 b{color:#e4c67d;font-size:9px}.supplyRow34{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}.supplyRow34 span{display:inline-flex;align-items:center;gap:5px;color:#e8dcc0;font:700 14px Verdana,Arial,sans-serif!important}.supplyRow34 svg{width:20px;height:20px;shape-rendering:crispEdges}.supplyRow34 em{font-style:normal;color:#a78c5d;font-size:9px}.pxItemIcon34{position:relative;display:inline-block;width:100%;height:100%}.pxItemIcon34 svg{width:100%;height:100%}.pxItemIcon34 b{position:absolute;right:-5px;bottom:-5px;background:#0c0806;border:2px solid #d8b060;color:#fff;font:700 15px/17px Verdana,Arial,sans-serif!important;letter-spacing:-.5px;padding:0 3px;z-index:3;pointer-events:none}.pxItemIcon34 b::before{content:'×';font-size:12px;color:#ffd070;margin-right:1px}.pxLoot34{font:11px monospace!important;font-weight:bold!important;letter-spacing:.3px;background:#17130e!important;border:2px solid #b89a58!important;padding:3px 5px!important;color:#ffe7a4!important;text-shadow:1px 1px #000!important;box-shadow:2px 2px #050403!important;white-space:nowrap}.prisonStart34{margin:8px auto;padding:10px;max-width:640px;border:2px solid #947b4c;background:#17140f;box-shadow:inset 0 0 0 2px #3a2e1d;color:#e2d4b5;font:13px monospace;text-align:left}.prisonStart34 b{display:block;color:#e8c77d;letter-spacing:1px}.prisonStart34 p{margin:7px 0 0;line-height:1.5}.prisonStart34.sub{background:#12110f}.card25{border:2px solid #8b7548!important;background:#17140f!important}.sp25{border:3px double #9d8653!important;background:#13110e!important;color:#e8dcc1!important;font-family:monospace!important}.sp25 header,.sp25 nav,.sp25 footer{border-color:#675638!important}.sp25 button{border:2px solid #8b7548!important;border-radius:0!important;font-family:monospace!important}.lbl{border-radius:0!important}`;document.head.appendChild(st);})();
 // Dar os primeiros avisos apenas depois de o jogador ter entrado na cela.
 
 
@@ -11590,8 +11603,8 @@ consumeSupply34 = function(id, qty = 1) {
   renderInv(); return left === 0;
 };
 function storePicked38(it) {
-  if(it.kind==='supply'&&it.id==='ouro99'){addCoins(it.qty,P.x,P.z,'Recolheste moedas.');return true}if (it.kind === 'supply') return addSupply34(it.id, it.qty || 1);
-  if (wear115(it) || keep116(it)) return true;
+  if(it.kind==='supply'&&it.id==='ouro99'){addCoins(it.qty,P.x,P.z,'Recolheste moedas.');return true}if(it.id==='passe'){gotPass119();return true}if (it.kind === 'supply') return addSupply34(it.id, it.qty || 1);
+  if (wear115(it) || swap119(it) || keep116(it)) return true;
   let i = EQUIP.indexOf(null), arr = EQUIP;
   if (i < 0) { i = BAG.indexOf(null); arr = BAG; }
   if (i < 0) return false;
@@ -11607,11 +11620,11 @@ pickup = function(l) {
   if (!it || !['weapon', 'supply', 'guardGear', 'guardRune', 'eq', 'potion', 'tome', 'rune', 'cons25', 'loot25'].includes(it.kind)) return _pickup38(l);
   
   if(it.kind==='supply'&&['mochila','sacola'].includes(it.id)){
-    const n=it.id==='mochila'?6:3;P.packs98??={};
+    const n=it.id==='mochila'?2:1;P.packs98??={};
     if(P.packs98[it.id]){toast('Já tens este modelo. Podes combinar uma sacola com uma mochila.');return false}
-    P.packs98[it.id]=true;EQUIP.push(...Array(n).fill(null));removeLoot(l);renderInv();SFX.pick(1);toast(itemName(it)+' · +'+n+' espaços. Capacidade de '+EQUIP.length+'.');return true;
+    P.packs98[it.id]=true;EQUIP.push(...Array(n).fill(null));removeLoot(l);renderInv();SFX.pick(1);toast(itemName(it)+' · o cinto tem agora '+base119()+' casas.');return true;
   }
-  if (!storePicked38(it)) { toast('Inventário cheio.'); SFX.deny(); return false; }
+  if (!storePicked38(it)) { toast(full119(it)); SFX.deny(); return false; }
   if(toolKey94(it))toast(toolInfo94(it));
   else if(pile94(it))toast(stoneHint94());
   else if (it.kind === 'weapon') toast(`${itemName(it)} · botão direito para ver opções.`);
@@ -11798,27 +11811,6 @@ invClick = function(e, fromBag) {
     if (q.form === 'weapon' || WP34[q.id]) q.ter *= .18 * (1 + (q.wallBonus39 || 0));
     else q.ter *= 1.55;
     return _terHit39(x, z, rad, q, o);
-  };
-
-  // 4) Armadura de guarda: defesa física e disfarce gradual.
-  function guardPieces39() { return Object.values(P.guardArmor || {}).filter(Boolean).length; }
-
-
-
-
-
-
-  const _spotMul39 = spotMul;
-  spotMul = function () {
-    const n = guardPieces39();
-    const disguise = Math.max(.55, 1 - n * .09);
-    const path = 1;
-    return _spotMul39() * disguise * path;
-  };
-  const _addAlert39 = addAlert;
-  addAlert = function (v) {
-    const n = guardPieces39();
-    return _addAlert39(v * Math.max(.6, 1 - n * .08));
   };
 
   // 5) Ataque básico: combos melee por nível; a besta dispara uma seta por ataque.
@@ -12104,8 +12096,7 @@ invClick = function(e, fromBag) {
     const luck = (e.saq116 ?? has114('saqueador')) ? K116.loot : 1, weaponChance = luck * (e.elite ? .34 : (.17));
     if (Math.random() < weaponChance) spawnLoot(makeWeapon34(key, e.elite ? 1 : 0), e.x, e.z);
     const slots = ['head', 'chest', 'hands', 'feet'].concat(['skeleton', 'shaman', 'necro', 'brute'].includes(e.type) ? ['shield'] : []);
-    const gearChance = luck * (e.elite ? .38 : .16);
-    if (Math.random() < gearChance) spawnLoot(makeGear34(pick(slots), e.elite ? 1 : 0, e.guardColor34), e.x + .35, e.z + .2);
+dropSet119(e, luck); if (slots.includes('shield') && Math.random() < luck * .03) spawnLoot(makeGear34('shield', 0), e.x + .35, e.z + .2);
     if ((e.type === 'archer' || e.type === 'cultist') && Math.random() < .48) {
       spawnLoot({ kind: 'supply', id: 'seta', qty: RI(2, 3) }, e.x - .35, e.z + .25);
     }
@@ -12203,18 +12194,18 @@ invClick = function(e, fromBag) {
   };
   window.WF41 = WF41;
 
-  const swordText41 = 'Corte de 64° à frente. Carregado: corte largo de 166°. Botão direito: estocada em linha de 3,5 m que te leva para a frente.';
-  const axeText41 = 'Golpe vertical de 90° que parte defesas, portas e móveis. Carregado: giro de 360°. Botão direito: tira 50% da armadura durante 4 s.';
-  const shieldText41 = 'Pancada que afasta. Carregado, sem outra arma na mão: encontrão, que atordoa quem bater numa parede. Botão direito premido: defende 120° à frente.';
+  const swordText41 = 'Corte de 64° à frente. Carregado 0,9 s: corte largo de 166° que empurra. Botão direito: estocada em linha de 3,5 m que te leva para a frente.';
+  const axeText41 = 'Golpe vertical de 90° que parte defesas, portas e móveis. Carregado 1,1 s: giro de 360° que o Bloqueio não trava (vermelho no chão). Botão direito: tira 50% da armadura durante 4 s.';
+  const shieldText41 = 'Pancada que afasta. Carregado 0,7 s, sem outra arma na mão: encontrão, que atordoa quem bater numa parede. Botão direito premido: defende 120° à frente.';
   const bowText41 = 'Seta a 12 m, que podes disparar a andar. Carregado 0,6 s: seta a 16 m com 39 de dano. Botão direito: tiro que te afasta 3 m e abranda o alvo.';
   const DESC41 = {
     espada: swordText41, bastao: swordText41, machado1: axeText41, machado2: axeText41, escudo: shieldText41, motim: shieldText41, arco: bowText41, arcoLongo: bowText41,
-    adaga: 'Muito rápida e curta. Dano ×1,3 pelas costas e ×3 no primeiro golpe em quem não te viu. Carregado: dois golpes seguidos. Botão direito: passas para trás de um alvo até 4 m.',
-    lanca: 'Linha de 3,5 m que atravessa. Perde 30% a menos de 1,2 m. Carregado: linha de 4,35 m que empurra. Botão direito: arremesso até 10 m; apanha-a com F.',
-    alabarda: 'Meia-lua de 241° até 4,25 m, com aviso de 0,65 s. Perde metade colada a ti. Carregado: ceifa em círculo que afasta. Botão direito: gancho que puxa quem está à frente.',
-    besta: 'Virote a 13 m que atravessa, com aviso de 0,65 s e 2,5 s de recarga a metade da velocidade. Metade do dano a menos de 2,4 m. Carregado: mira até 16 m. Botão direito: virote cravado, prende 1 s num raio de 1,2 m.',
-    punhos: 'Ataque de quem ainda não tem arma.',
-    pedraMao: 'Murro reforçado. Só gastas a pedra se a lançares ou disparares a fisga.',
+    adaga: 'Muito rápida e curta. Dano ×1,3 pelas costas e ×3 no primeiro golpe em quem não te viu. Carregado 0,5 s: avanças 2 m e golpeias; paras encostado ao alvo. Botão direito: passas para trás de um alvo até 4 m.',
+    lanca: 'Uma só mão: a outra fica livre para o escudo. Linha de 3,5 m que atravessa. Perde 30% a menos de 1,2 m. Carregado 0,9 s: linha de 4,35 m que empurra. Botão direito, sem escudo: arremesso até 10 m; apanha-a com F.',
+    alabarda: 'Meia-lua de 241° até 4,25 m, com aviso de 0,65 s. Perde metade colada a ti. Carregado 1,1 s: ceifa em círculo que afasta. Botão direito: gancho que puxa quem está à frente.',
+    besta: 'Virote a 13 m, com aviso de 0,65 s e 2,5 s de recarga a metade da velocidade. Metade do dano a menos de 2,4 m. Carregado 0,6 s: mira até 16 m e atravessa o primeiro alvo. Botão direito: virote cravado, prende 1 s num raio de 1,2 m.',
+    punhos: 'Ataque de quem ainda não tem arma. Carregado 0,5 s: murro de 20 que atordoa 0,6 s.',
+    pedraMao: 'Murro reforçado. Carregado 0,5 s: atordoa 0,6 s. Só gastas a pedra se a lançares ou disparares a fisga.',
     cadeira: WP34.cadeira.desc, tabuleiro: WP34.tabuleiro.desc,
     fisga: 'Consome uma pedra por disparo, da mesma reserva de Atirar pedra. É fraca contra armadura pesada.'
   };
@@ -12254,15 +12245,16 @@ invClick = function(e, fromBag) {
       const radial = c.shape === 'circle' || c.shape === 'crescent', dl = dist || 1, kx = radial ? dx / dl : sf, kz = radial ? dz / dl : cf;
       const hp=e.hp;hitEnemy(e, p.dmg * mult, { p, kb: c.kb ?? 5, kx, kz, push: (c.kb || 0) >= 9, slam: (c.kb || 0) >= 9 ? p.dmg * .3 : 0 });
       if(e.hp<hp&&p.rmb114)mark114(p,e);
+      if(e.hp<hp&&c.stun)daze119(e,c.stun);
       any++;
     });
     const tp = Object.assign({}, p, { ter: (p.ter || 90) * (c.ter || 1) });
-    strikeBoxes99(p,c,reach,sf,cf);if (c.shape === 'circle') { terHit(P.x, P.z, reach * .7, tp, { quiet: true, num: true }); slashFx(P.x, P.z, f, reach, 6.27, col); ringFx(P.x, P.z, reach, col, .3); }
+    if(p.strong90>=1)axeGate119(reach);strikeBoxes99(p,c,reach,sf,cf);if (c.shape === 'circle') { terHit(P.x, P.z, reach * .7, tp, { quiet: true, num: true }); slashFx(P.x, P.z, f, reach, 6.27, col); ringFx(P.x, P.z, reach, col, .3); }
     else if (c.shape === 'line') { terHit(P.x + sf * reach * .85, P.z + cf * reach * .85, .55, tp, { quiet: true, num: true }); thrustFx41(P.x, P.z, f, reach, c.width * .7, col); }
     else if (c.shape === 'rect') { terHit(P.x + sf * reach * .6, P.z + cf * reach * .6, c.width * .4, tp, { quiet: true, num: true }); thrustFx41(P.x, P.z, f, reach, c.width, col); }
     else { terHit(P.x + sf * reach * .6, P.z + cf * reach * .6, reach * .45, tp, { quiet: true, num: true }); slashFx(P.x, P.z, f, reach, c.arc, col); if (c.shape === 'crescent') ringFx(P.x, P.z, c.inner, col, .2); }
     SFX.swing(); if (any) shake(c.shape === 'circle' || c.ter >= 2 ? .16 : .08);
-    if (c.slide) P.retreat103 = { a: f + Math.PI, f, t: 0, dur: .18, dist: 0, len: c.slide };
+    const go = c.slide ? c.stick ? stick119(c, reach, f) : c.slide : 0; if (go > .05) P.retreat103 = { a: f + Math.PI, f, t: 0, dur: .18, dist: 0, len: go };
     if (c.shape === 'circle' && !p.plunge103 && P.model && !P.stroke93) P.spin41 = { t: 0, dur: .32 };
     return any;
   }
@@ -12874,7 +12866,7 @@ body:not(.run49) #log49{display:none}`;
   const AMMO53 = { arcoLongo:'seta', arco: 'seta', besta: 'seta', fisga: 'pedra' };
   const AVS53 = { punhos: [1, .6, .35], espada: [1, .8, .55], adaga: [1, .6, .35], alabarda: [1, .9, .75], lanca: [1, .85, .65], machado1: [1, 1.2, 1.4], machado2: [1, 1.25, 1.55], escudo: [1, .8, .6], fisga: [1, .5, .25], arcoLongo:[1,.94,.8], arco: [1, .8, .5], besta: [1, 1, .95] };
   // valor de uma arma para o rival: dano por segundo, com o bónus de raridade
-  const wVal53 = w => w ? (wDmg53(w.key) + (w.dmgBonus || 0)) * wRate53(w.key) : wDmg53('punhos') * wRate53('punhos');
+  const wVal53 = w => w ? (wDmg53(w.key) + (w.dmgBonus || 0)) * wRate53(w.key) * (w.rare119 ? 1.25 : 1) : wDmg53('punhos') * wRate53('punhos');
 
   // 1. a ficha do rival no piso 1: igual à tua no início
   const _rivalBuild53 = rivalBuild;
@@ -12897,7 +12889,7 @@ body:not(.run49) #log49{display:none}`;
   }
   // aplica a arma e a armadura que leva
   function apply53(e) {
-    const I = e.V.inv53;
+    const I = e.V.inv53; for (const k in CAP119) if (I.sup[k] > cap119(k, e)) I.sup[k] = cap119(k, e);
     if(I.sup.corda>0&&(!I.pull95||I.pull95.key==='cinto')){
       if(I.pull95)spawnLoot(I.pull95,e.x,e.z);
       I.pull95=makeWeapon34('corda');
@@ -12909,7 +12901,7 @@ body:not(.run49) #log49{display:none}`;
     e.wKey53 = key; e.wBonus53 = w ? (w.dmgBonus || 0) : 0; e.melee = !ranged53(key);
     e.atkSpd = 1; e.d = Object.assign({}, e.d, { acd: Math.max(.4, 1 / wRate53(key)) });
     const reach = WP34[key] ? WP34[key].range : 1.35; e.reach53 = e.melee ? Math.max(e.r + P.r + .55, reach - .25) : null; e.hitF53 = e.melee ? Math.max(1.2, reach * .62) : null; e.hitR53 = e.melee ? Math.max(1.35, reach * .5) : null;
-    const def = Object.values(I.gear).reduce((s, g) => s + (g ? g.def || 0 : 0), 0); e.arm = Math.min(.75, def / 100 + (e.talentsD78&&e.talentsD78.survive||0)*.004); e.armL53 = def >= 14 ? 2 : def >= 6 ? 1 : 0;
+    const def = Object.values(I.gear).reduce((s, g) => s + (g ? g.def || 0 : 0), 0); e.arm = Math.min(.75, def / 100 + (e.talentsD78&&e.talentsD78.survive||0)*.004); e.armL53 = set119(e) === 'placas' ? 1 : 0; rivalSet119(e);
     e.pots = I.pots; wpnVis53(e);
   }
   const _rvEnter53 = rvEnter;
@@ -12947,18 +12939,20 @@ body:not(.run49) #log49{display:none}`;
 
   // 2. apanhar coisas
   function space98(I,e){
-    const capacity=3+(I.sup.mochila?6:0)+(I.sup.sacola?3:0)+(has114('bolsos',e)?3:0);
-    const stacks=Object.keys(I.sup).filter(k=>I.sup[k]>0&&k!=='mochila'&&k!=='sacola'&&!(tools93.includes(k)&&e.abs.some(a=>a.id===k))).length;
+    const capacity=3+(I.sup.mochila?2:0)+(I.sup.sacola?1:0)+(has114('bolsos',e)?1:0);
+    const stacks=Object.keys(I.sup).filter(k=>I.sup[k]>0&&k!=='mochila'&&k!=='sacola'&&k!=='passe'&&CAP119[k]==null&&!(tools93.includes(k)&&e.abs.some(a=>a.id===k))).length;
     return capacity-stacks-I.pots-Number(!!I.pull95&&I.pull95.key!=='corda')-Number(!!I.ranged&&!!I.melee&&!stone94(I.melee));
   }
   function want53(e, it) {
     const I = e.V.inv53;
     if (!it) return 0;
     if(it.kind==='supply'&&it.id==='ouro99')return .8;
+    if(it.id==='passe')return I.sup.passe?0:4;
+    if(it.kind==='supply'&&CAP119[it.id]!=null&&(I.sup[it.id]||0)>=cap119(it.id,e))return 0;
     if(it.kind==='supply'&&meal99(it.id))return !e.heal99&&e.hp<e.maxHp?3:0;
     if(it.kind==='supply'&&['mochila','sacola'].includes(it.id))return I.sup[it.id]?0:3;
     if(space98(I,e)<=0){
-      if(it.kind==='potion'||it.kind==='supply'&&!I.sup[it.id])return 0;
+      if(it.kind==='potion'||it.kind==='supply'&&!I.sup[it.id]&&CAP119[it.id]==null)return 0;
       if(it.kind==='weapon'&&(has90(it,'Pull')&&(!I.pull95||I.pull95.key==='corda')||
         ranged53(it.key)&&!I.ranged&&I.melee&&!stone94(I.melee)||
         !ranged53(it.key)&&!has90(it,'Shield')&&!has90(it,'Pull')&&I.ranged&&(!I.melee||stone94(I.melee))))return 0;
@@ -12973,7 +12967,7 @@ body:not(.run49) #log49{display:none}`;
       if (ranged53(it.key)) { const am = AMMO53[it.key], have = I.sup[am] || 0; const cur = I.ranged ? wVal53(I.ranged) : 0; return (wVal53(it) > cur * 1.08) ? (have > 0 ? 3 : 1.2) : 0; }
       return wVal53(it) > wVal53(I.melee) * 1.08 ? 4 : 0;
     }
-    if (it.kind === 'guardGear') { const g = I.gear[it.slot]; return (!g || (it.def || 0) > (g.def || 0)) ? 3 : 0; }
+    if (it.kind === 'guardGear') { const g = I.gear[it.slot]; return !g ? 3 : it.set119 && g.set119 !== it.set119 && it.set119 === wish119(e) ? 3 : 0; }
     if (it.kind === 'supply') { if(tools93.includes(it.id))return !['isco','fumo'].includes(it.id)&&(e.abs.some(a=>a.id===it.id)||e.abs.length+e.pas.length<4)?2:0; if (it.id === 'pedra' || it.id === 'gazua' || it.id === 'corda') return 1.5; const need = I.ranged && AMMO53[I.ranged.key] === it.id; return need ? 3.5 : .8; }
     if (it.kind === 'potion') return I.pots < P53.potMax ? 3.5 : 0;
     if (it.kind === 'tome' && it.ab && it.ab.id) {
@@ -13017,12 +13011,12 @@ body:not(.run49) #log49{display:none}`;
     let reward=undefined;
     if(!reward){
       if(Math.random()<(it.rope91??.05))reward={id:'corda',qty:1};
-      else if(r<.42||r>=.82)reward={id:'pedra',qty:r<.42?Math.round(RI(2,4)/2):1};
-      else if(r<.67)reward={id:'seta',qty:RI(2,4)};
+      else if(r<.32||r>=.87)reward={id:'pedra',qty:r<.32?Math.round(RI(2,4)/2):1};
+      else if(r<.52)reward={id:'seta',qty:RI(2,4)};
       else I.coins98=(I.coins98||0)+RI(3,10);
     }
     if(reward){const {id,qty}=reward;
-      if(I.sup[id]>0||space98(I,e)>0)I.sup[id]=(I.sup[id]||0)+(qty||1);
+      if(CAP119[id]!=null||I.sup[id]>0||space98(I,e)>0)I.sup[id]=(I.sup[id]||0)+(qty||1);
       else spawnLoot({kind:'supply',id,qty:qty||1},e.x,e.z,true);
     }
     noiseAt(it.x, it.z, 2.4); apply53(e); if (!e.fogHide) num(e.x, 2.9, e.z, 'Revista…', 'xp');
@@ -13051,7 +13045,7 @@ body:not(.run49) #log49{display:none}`;
     if (wantR && I.melee && armorOf41x(T) >= 2 && I.ranged.key !== 'besta') wantR = d > 6;
     if (wantR !== !!e.useR53) { e.useR53 = wantR; apply53(e); }
   }
-  const armorOf41x = T => (T === P ? 0 : T.type === 'brute' || T.type === 'golemling' ? 2 + (T.elite ? 0 : 0) : (T.type === 'skeleton' || T.type === 'shaman' || T.type === 'necro') ? 1 + (T.elite ? 1 : 0) : (T.elite ? 1 : 0));
+  const armorOf41x = T => (T === P ? class119(P) : T.rv ? class119(T) : T.type === 'brute' || T.type === 'golemling' ? 2 + (T.elite ? 0 : 0) : (T.type === 'skeleton' || T.type === 'shaman' || T.type === 'necro') ? 1 + (T.elite ? 1 : 0) : (T.elite ? 1 : 0));
   // atirar uma pedra a quem o persegue: interrompe, como quando tu atiras
   function stoneAt53(e, T) {
     const I = e.V.inv53; if (!(I.sup.pedra > 0) || !T || T.dead||hidden99(e,T)) return false; I.sup.pedra--;
@@ -13101,7 +13095,7 @@ body:not(.run49) #log49{display:none}`;
         e.end95=c;e.until95=G.now+3.5;
         const pass=WD.nav.slice();
         for(const gate of GATES){
-          if(gate.open||gate.shut114||gate.rooms?.some(r=>r.type==='cell'&&r!==e.V.cell&&r.id!==regAt(e.x,e.z)))continue;
+          if(gate.open||gate.shut114||gate.pass119&&!e.V.inv53.sup.passe||gate.rooms?.some(r=>r.type==='cell'&&r!==e.V.cell&&r.id!==regAt(e.x,e.z)))continue;
           for(const k of gate.tiles)pass[k]=1;
         }
         if(e.avoidTile95!=null&&e.avoidTile95!==here&&e.avoidTile95!==c)pass[e.avoidTile95]=0;
@@ -13120,15 +13114,15 @@ body:not(.run49) #log49{display:none}`;
       }
     }
     const tile=tI(next.x,next.z),gate=tile>=0&&WD.t[tile]===T_DOOR?GATES[WD.gate[tile]]:null;
-    if(gate&&!gate.open&&dist(e,next)<1.9){
+    if(gate&&!gate.open&&dist(e,next)<1.9&&!(gate.pass119&&!e.V.inv53.sup.passe)){
       if(e.open95!==gate){e.open95=gate;e.unlock95=0;}
       e.face=Math.atan2(gate.x-e.x,gate.z-e.z);e.unlock95+=dt;
       if(!e.lockPos98||e.lockPos98.gt!==gate||dist(e,e.lockPos98)>1.3||e.stun>0||e.frz17>G.now||G.now-(e.lockPos98?.t||0)>.3){
         e.lockPos98={x:e.x,z:e.z,gt:gate};e.unlock95=0;
       }
       e.lockPos98.t=G.now;
-      if(e.unlock95>=(gate.locked?(gate.treasure99?10:5)*mul116(e,'lock'):gate.brace114>G.now?gate.braceR116||TREE114.brace:0)){
-        gate.locked=false;npcOpen(gate,e);if(gate.treasure99)goal114('cofre','',e.V);e.open95=null;e.unlock95=0;e.progress95=null;
+      if(e.unlock95>=(gate.pass119?.6:gate.locked?has119(e,'machado1')?1.2:(gate.treasure99?10:5)*mul116(e,'lock'):gate.brace114>G.now?gate.braceR116||TREE114.brace:0)){
+        usePass119(gate,e);gate.locked=false;npcOpen(gate,e);if(gate.treasure99)goal114('cofre','',e.V);e.open95=null;e.unlock95=0;e.progress95=null;
       }
       return false;
     }
@@ -13169,7 +13163,7 @@ body:not(.run49) #log49{display:none}`;
       if(o.used||Math.abs(o.x-e.x)>12||Math.abs(o.z-e.z)>12)continue;
       const d=dist(e,o);if(d>12)continue;
       if(o.prop94)offer(o,'prop',want53(e,o.prop94),d,1.83);
-      else if(o.prop14==='pedra'&&(I.sup.pedra||space98(I,e)>0)&&I.sup.pedra<(I.ranged?.key==='fisga'?5:2))offer(o,'stone',I.melee?1.4:3.3,d,1.45);
+      else if(o.prop14==='pedra'&&(I.sup.pedra||0)<(I.ranged?.key==='fisga'?5:2))offer(o,'stone',I.melee?1.4:3.3,d,1.45);
       else if(o.box99&&o.box99.items.some(it=>want53(e,it)))offer(o,'search',1.45,d,o.box99.ob.r+1.15);
       else if(o.name?.startsWith('Revistar')&&(o.rope91!=null||undefined||o.name.includes('mesa')||o.name.includes('caixote')))
         offer(o,'search',!I.melee&&!I.sup.pedra?2.8:1.05,d,1.94);
@@ -13229,7 +13223,7 @@ body:not(.run49) #log49{display:none}`;
     if(carry&&has114('maoLeve',e))return null;
     let target=null,high=-Infinity;
     const consider=o=>{
-      if(!o||o===e||o.dead||o.tied||o.carried||o.fall!=null||o.st==='rise'||o.cellT>0||o.civ)return;
+      if(!o||o===e||calm119(o)||o.dead||o.tied||o.carried||o.fall!=null||o.st==='rise'||o.cellT>0||o.civ)return;
       const player=o===P,d=dist(e,o),provoked=e.hurtBy95===o&&G.now<e.angry95;
       if(d>(carry?2.45:o===holder?14:player||o.rv?STEALTH_RV114.view:provoked?11:8.5))return;
       if((player||o.rv)&&!provoked&&!rvSees114(e,o,d))return;
@@ -13334,7 +13328,7 @@ body:not(.run49) #log49{display:none}`;
     const hurt=e.cd>.12;
     e.wait112??=G.now+R(...D112.bait);
     if(!hurt&&!(e.back112>G.now)&&(!ready||G.now>e.wait112||e.chg117&&G.now>=e.chg117.at)){
-      if(range<mine+.3)e.wait112=null;
+      if(range<Math.min(mine+.3,(window.WF41[e.wKey53]?.reach||9)-.03))e.wait112=null;
       else if(!ready&&range<mine+V10.dashDist&&range>mine+.8&&Math.random()<e.skill112*dt*4&&dash112(e,-ux,-uz))return .1;
       return null;
     }
@@ -13473,7 +13467,7 @@ body:not(.run49) #log49{display:none}`;
       e.mode95='a fugir com as chaves';
       const way=exitFor114(e);
       if(walk95(e,dt,way,2.4,keySteady116(e)?1:1-RELIC.carrySlow/100)&&openExit114(e,way,dt)){G.home=way;relicLost();}
-    }else if(collect){
+    }else if((!race||!holder)&&capt119(e,dt,walk95));else if(collect){
       e.mode95=task.kind==='search'?'a revistar':'a recolher equipamento';
       walk95(e,dt,task.obj,task.r);
     }else if(!race&&!foe&&hide112(e,dt));else if(!race&&!foe&&e.hp<e.maxHp*.75&&e.hp>0&&!rvThreats(e).length){
@@ -13504,7 +13498,7 @@ body:not(.run49) #log49{display:none}`;
   rvDie = function (e) {
     const V = e && (e.V || G.rival), I = V && V.p53 && V.inv53, ex = e.x, ez = e.z;
     const r = _rvDie53(e);
-    if (I) { const drops = [];if(I.coins98)drops.push(supply93('ouro99',I.coins98)); if(I.off)drops.push(I.off); if (I.melee&&!stone94(I.melee)) drops.push(I.melee);if(I.pull95&&I.pull95.key!=='corda')drops.push(I.pull95); if (I.ranged) drops.push(I.ranged); Object.values(I.gear).forEach(g => g && drops.push(g)); ['pedra', 'seta', 'gazua', 'corda','sacola','mochila',...tools93].forEach(k => { if (I.sup[k] > 0) drops.push({ kind: 'supply', id: k, qty: I.sup[k] }); }); for (let k = 0; k < I.pots; k++) drops.push({ kind: 'potion' });
+    if (I) { const drops = [];if(I.coins98)drops.push(supply93('ouro99',I.coins98)); if(I.off)drops.push(I.off); if (I.melee&&!stone94(I.melee)) drops.push(I.melee);if(I.pull95&&I.pull95.key!=='corda')drops.push(I.pull95); if (I.ranged) drops.push(I.ranged); Object.values(I.gear).forEach(g => g && drops.push(g)); ['pedra', 'seta', 'gazua', 'corda','sacola','mochila','passe',...tools93].forEach(k => { if (I.sup[k] > 0) drops.push({ kind: 'supply', id: k, qty: I.sup[k] }); }); for (let k = 0; k < I.pots; k++) drops.push({ kind: 'potion' });
       drops.forEach((it, n) => later(.3 + n * .12, () => spawnLoot(it, ex, ez))); V.inv53 = { melee: null, ranged: null, gear: {}, sup: {}, pots: 0 }; }
     return r;
   };
@@ -14809,7 +14803,7 @@ for(const [id,[n,color,seconds]] of Object.entries(menu99)){
 }
 const oldIcon99=itemIcon;
 itemIcon=it=>it?.kind==='supply'&&menu99[it.id]?'<span class="pxItemIcon34">'+stamp99(it.id)+'<b>'+it.qty+'</b></span>':oldIcon99(it);
-function foodMesh99(g,id){g.add(mk(id==='ouro99'?GEO.cyl:GEO.dod,lam(new THREE.Color(SUP34[id].color).getHex()),[.31,.16,.22],[0,.25,0]));}
+function foodMesh99(g,id){g.add(mk(id==='ouro99'?GEO.cyl:id==='passe'?GEO.box:GEO.dod,lam(new THREE.Color(SUP34[id].color).getHex()),[.31,.16,.22],[0,.25,0]));}
 function eat99(id){
  if(P.hp>=P.maxHp){toast('A tua vida está completa.');return}
  if(!consumeSupply34(id,1))return;
@@ -14827,18 +14821,17 @@ function contents99(k,r,it){
  const which=theme99(r),food=()=>supply99(pick(['alface','pao','bife'])),weapon=()=>makeWeapon34(pick(['espada','adaga','arco','arcoLongo','besta','alabarda','machado1','motim']),RI(1,2));
  if(k==='chest'){
    const a=[Math.random()<.5?supply99('pedra',RI(1,2)):supply99('seta')];
-   if(which==='secret'){a.push(supply93(pick(tools93),RI(2,3)),makeGear34(pick(['head','hands','feet','chest']),2));return a}
-   const gear=makeGear34(pick(['head','hands','feet','chest','shield']),RI(1,3)),w=weapon();
+   if(which==='secret'){a.push(supply93(pick(tools93),RI(2,3)),makeGear34(''));return a}
+   const gear=makeGear34(pick(['','','shield']),1),w=weapon();
    w.dmgBonus+=5;w.name+=' da fúria';w.desc+=' Modificador de fúria, +5 de dano.';
-   gear.def+=2;gear.name+=' de ferro';gear.enchants=['Ferro · +2 de defesa'];
    return a.concat([supply99('ouro99',RI(18,55)),w,gear])
  }
  if(k==='cozinha')return ['alface','pao','bife'].map(id=>supply99(id));
- if(k==='arsenal')return Array.from({length:3},()=>Math.random()<.55?weapon():makeGear34(pick(['feet','hands','head','chest','shield']),RI(0,2)));
+ if(k==='arsenal')return Array.from({length:3},()=>Math.random()<.55?weapon():makeGear34(pick(['','','shield']),0));
  const a=[],p=Math.random()*.93;
  if(Math.random()<ropeChance91(r,k))a.push(supply99('corda'));
- else if(p<.42||p>=.82)a.push(supply99('pedra',p<.42?Math.round(RI(2,4)/2):1));
- else if(p<.67)a.push(supply99('seta',RI(2,4)));
+ else if(p<.32||p>=.87)a.push(supply99('pedra',p<.32?Math.round(RI(2,4)/2):1));
+ else if(p<.52)a.push(supply99('seta',RI(2,4)));
  else a.push(supply99('ouro99',RI(3,10)));
  if(Math.random()<.48){
    const bonus={jantar:food,cozinha:food,enfermaria:()=>Math.random()<.65?{kind:'potion'}:food(),quartel:()=>Math.random()<.27?weapon():supply99('seta',RI(2,4)),corredor:()=>supply99('seta',RI(2,3)),banhos:()=>makeWeapon34('cinto'),capitao:()=>Math.random()<.25?weapon():supply99('ouro99',RI(4,10)),armazem:()=>supply99(Math.random()<.12?'sacola':'corda'),arquivo:()=>supply99('seta',2),arsenal:weapon}[which];
@@ -14908,7 +14901,7 @@ function draw99(note='Clica num item para o transferir para o outro lado.'){
  const b=opened99;
  $('boxTitle99').textContent=b.name;$('hp99').textContent=b.hp+' / '+b.max+' PV · '+(b.hp===1?'Parte-se ao próximo impacto.':'Cai ao primeiro impacto e parte-se ao segundo.');
  $('life99').max=b.max;$('life99').value=b.hp;
- $('count99').textContent='Inventário · '+EQUIP.filter(Boolean).length+' / '+EQUIP.length;
+ $('count99').textContent='Cinto · '+EQUIP.filter(x=>x&&!counter119(x)).length+' / '+base119();
  $('hint99').textContent=note;$('all99').disabled=!b.items.length;$('all99').textContent='Tirar tudo · '+keyName114('KeyF');
  for(const [key,arr] of [['inside99',b.items],['mine99',EQUIP]]){
    const root=$(key);root.replaceChildren();
@@ -14932,8 +14925,10 @@ function transfer99(src,i,batch=false){
  }else {
   if(it.id==='mochila'||it.id==='sacola'){
    P.packs98??={};if(P.packs98[it.id]){if(!batch)draw99('Já tens este modelo.');return false}
-   P.packs98[it.id]=true;EQUIP.push(...Array(it.id==='mochila'?6:3).fill(null));
-  }else if(!storePicked38(it)){if(!batch)draw99('Inventário cheio. Guarda algo primeiro.');return false}
+   P.packs98[it.id]=true;EQUIP.push(...Array(it.id==='mochila'?2:1).fill(null));
+  }else if(split119(src,i,batch))return true;
+  else if(it.set119&&P.guardArmor?.chest&&batch)return false;
+  else if(!storePicked38(it)){if(!batch)draw99(full119(it));return false}
   src.splice(i,1);
  }
  calcStats();renderInv();renderBar();counts93();if(!batch&&(src===EQUIP||!emptied111(b)))draw99();return true
@@ -14951,7 +14946,7 @@ function grab99(){
  const b=opened99,n=b.items.length,k=keyName114('KeyF');
  if(!n||b.full115){close99();return}
  takeAll99();if(opened99!==b)return;
- b.full115=true;draw99(b.items.length===n?'Inventário cheio. Guarda algo aqui ou carrega em '+k+' para fechar.':'O que não coube continua aqui. '+k+' fecha o ecrã.');
+ b.full115=true;draw99(b.items.length===n?'O que não cabe fica aqui. Guarda algo ou carrega em '+k+' para fechar.':'O que não coube continua aqui. '+k+' fecha o ecrã.');
 }
 function detach99(b){
  falling102.delete(b);b.support102=null;freeTray102(b);
@@ -15653,7 +15648,7 @@ window.__g = { GUER, get GTR() { return GTR; }, get SMK() { return SMK; }, smoke
     const pack=guardPack101(Math.random());
     if(pack)spawnLoot(supply93(pack,1),e.x,e.z);
     const scavenge=(P.talentsD?.scavenger??0)*.015;
-    if(Math.random()<.28+scavenge){const slot=pick(['head','chest','hands','feet','shield']);spawnLoot(makeGear34(slot,e.elite?1:0,e.guardColor34),e.x+R(-0.4,.4),e.z+R(-0.4,.4));}
+    if(Math.random()<(.28+scavenge)*.2)spawnLoot(makeGear34('shield',e.elite?1:0),e.x+R(-0.4,.4),e.z+R(-0.4,.4));
     if(Math.random()<.24+scavenge){const id=pick(pool114());if(tools93.includes(id)){spawnLoot(supply93(id,RI(1,2)),e.x+R(-0.5,.5),e.z+R(-0.5,.5));return r;}const tome=genTome(Math.min(2,e.elite?2:1),id);if(CHG_AB[id])tome.ab.chargeBonusD=Math.random()<.18?-1:Math.random()>.82?1:0;spawnLoot(tome,e.x+R(-0.5,.5),e.z+R(-0.5,.5));}
     return r;
   };
@@ -15904,7 +15899,7 @@ const TREE116=[
         ['bombista','Bombista','As tuas bombas rebentam numa área 40% maior. Sofres mais 10% de dano.','bomb']]],
       ['reforco','Tranca reforçada','Os portões que fechas atrasam os guardas 4 s em vez de 2 s, e os rivais 2 s.','escudo',[
         ['carcereiro','Carcereiro','Os portões que fechas atrasam os guardas 8 s e os rivais 5 s. Corres 6% mais devagar.','escudo'],
-        ['bolsos','Bolsos fundos','Levas mais 3 objetos. Corres 4% mais devagar.','corda']]]]],
+        ['bolsos','Bolsos fundos','Mais 1 casa no cinto, e levas mais metade de pedras, setas e cordas. Corres 4% mais devagar.','corda']]]]],
     ['ver','Olho treinado','Vês as armadilhas a 8 m, mesmo de pé.','trap',[
       ['pisar','Pé leve','Agachado, passas por arames e armadilhas sem os disparar.','botas',[
         ['maoLeve','Mão Leve','A chave não te abranda e só cai com 85 de dano em vez de 50. Com ela não podes atacar e o teu sinal aparece mais vezes.','luvas'],
@@ -16161,7 +16156,7 @@ function bind90(id,i){
 function buy90(id){
   const n=window.DurnhalSkillTree.find(n=>n.id===id);
   if(!G.run||G.over||G.lobby||!n||P.sp<(n.cost||1)||known90(id)>=(n.max||5)||n.req&&!known90(n.req)||shut116(n))return false;
-  P.talentsD[id]=known90(id)+1;P.sp-=n.cost||1;calcStats();if(n.tech)tech114(n.tech);if(id==='bolsos'){EQUIP.push(null,null,null);renderInv();toast('Bolsos fundos: tens mais 3 espaços.');}
+  P.talentsD[id]=known90(id)+1;P.sp-=n.cost||1;calcStats();if(n.tech)tech114(n.tech);if(id==='bolsos'){renderInv();toast('Bolsos fundos: mais 1 casa no cinto e contadores maiores.');}
   if(isTech90(id)){
     P.tech90[id]={id,lvl:1,mods:[],ch:capacity90(id),ready:0,cdT:0,next90:null};
     if(SLOTS.includes(null))bind90(id,SLOTS.indexOf(null));
@@ -16254,7 +16249,7 @@ tipAb=function(i){
   if(!ab)return '<b>'+KEYS[i]+' · espaço livre</b><br>Aprende uma técnica em Y ou usa um tomo.';
   if(i===4&&ab&&window.WF41[ab.id]&&!window.WF41[ab.id].ranged){
     const p=attack90(abParams(ab));
-    if(p.profile90)return handTip90(P.weaponItem,false)+'<br>'+WP34[p.id].desc+'<br>'+p.blows.map(Math.round).join(' + ')+' de dano · '+metres90(p.alc)+(FAM114[p.id]?'<br>Carregado · '+Math.round(attack90(abParams(ab),1).dmg)+' de dano, quebra a defesa':'');
+    if(p.profile90)return handTip90(P.weaponItem,false)+'<br>'+WP34[p.id].desc+'<br>'+p.blows.map(Math.round).join(' + ')+' de dano · '+metres90(p.alc)+(FAM114[p.id]?'<br>Carregado · '+chargeT114().toFixed(1).replace('.',',')+' s · '+Math.round(attack90(abParams(ab),1).dmg)+' de dano'+(FAM114[p.id].c.brk?' · o Bloqueio não o trava':''):'');
   }
   if(stock93(ab?.id)){
     const id=ab.id,k=KEYS[i],n=supplyCount34(id);
@@ -16399,7 +16394,7 @@ function farCell114() {
   return L[0] || MAP.list.find(r => r.type === 'cell');
 }
 function dropAll114(x, z) {
-  const I = [P.weaponItem, P.offhand41, ...Object.values(P.guardArmor || {}), ...EQUIP, ...BAG, ...kept116().flat()].filter((it, i, a) => it && a.indexOf(it) === i);
+  const I = [P.weaponItem, P.offhand41, ...Object.values(P.guardArmor || {}), ...EQUIP, ...BAG, ...kept116().flat(), P.pass119 ? supply93('passe', 1) : null, G.coins > 0 ? supply93('ouro99', G.coins) : null].filter((it, i, a) => it && a.indexOf(it) === i); P.pass119 = false; G.coins = 0; coinHud();
   P.weaponItem = P.offhand41 = P.heldItem39 = null; P.guardArmor = {}; P.pots = 0; EQUIP.fill(null); BAG.fill(null); SLOTS.forEach((a, i) => { if (a && !isTech90(a.id)) SLOTS[i] = null; });
   I.forEach((it, n) => after114(.2 + n * .08, () => spawnLoot(it, x, z)));
   syncAtk90(); updateWeaponVisual34(); renderBar(); renderInv();
@@ -16446,7 +16441,7 @@ hitEnemy = (f => function (e, dmg, o) { const hp = e?.hp, r = f.apply(this, argu
 /* ---------- aos 8 minutos a prisão acorda, aos 12 ganha ---------- */
 function deadEnds114() {
   const key = RL && ['boss', 'free', 'ground'].includes(RL.st) ? regAt(RL.x, RL.z) : -1;
-  return MAP.list.filter(r => Object.keys(r.doors).length === 1 && r.gates.length && !r.exit114 && r.id !== key && !['cell', 'start', 'boss', 'secret'].includes(r.type));
+  return MAP.list.filter(r => Object.keys(r.doors).length === 1 && r.gates.length && !r.exit114 && !r.capt119 && r.id !== key && !['cell', 'start', 'boss', 'secret'].includes(r.type));
 }
 function wake114() {
   const t = matchT114(), C = PVP114;
@@ -16652,9 +16647,10 @@ function speedK114(who) {
   if (has114('fundista', who) && now - hurtAt116(who) > K.calmT) s += K.calmUp;
   if (has114('perseguidor', who) && prisoners114().some(q => q !== who && dist(q, who) < K.huntR)) s += K.huntUp;
   if (has114('apagado', who) && carries114(who)) s -= K.keyDown;
+  if (set119(who) === 'placas') s -= SET119.placas.slow;
   return 1 + s / 100;
 }
-const stepK114 = who => (inHall114(who || P) ? 1.5 : 1) * mul116(who, 'step');
+const stepK114 = who => (inHall114(who || P) ? 1.5 : 1) * (set119(who || P) === 'placas' ? SET119.placas.step : 1) * mul116(who, 'step');
 // quanto mais devagar os guardas calmos dão por ti
 function rate116(who) {
   let k = 1; const K = K116;
@@ -16709,15 +16705,17 @@ updRival = (f => function () {
 /* ================= v114 · ARMAS: 8 FAMÍLIAS COM 3 ATAQUES E REGRAS COMUNS =================
    Normal em WF41. Aqui fica o que muda no golpe carregado (c) e no botão direito (r).
    mul = dano face ao normal; slide = m que avanças; crack = s sem metade da armadura; rv = distâncias a que os rivais o usam. */
-const sword114 = { c: { shape: 'cone', arc: 2.9, kb: 6 }, r: { n: 'Estocada', shape: 'line', width: .8, reach: 3.5, mul: 1.2, kb: 4, ct: .4, slide: 1.5, rv: [2.2, 3.3], d: 'Linha de 3,5 m que te leva para a frente.' } };
-const axe114 = { heavy: true, c: { shape: 'circle' }, r: { n: 'Quebra-armadura', mul: .75, ct: .4, crack: 4, rv: [0, 2.3], d: 'Tira 50% da armadura durante 4 s.' } };
-const shield114 = { c: { shape: 'rect', width: 1.75, reach: 2.25, kb: 27 } };
+const sword114 = { full: .9, c: { shape: 'cone', arc: 2.9, kb: 13 }, r: { n: 'Estocada', shape: 'line', width: .8, reach: 3.5, mul: 1.2, kb: 4, ct: .4, slide: 1.5, rv: [2.2, 3.3], d: 'Linha de 3,5 m que te leva para a frente.' } };
+const axe114 = { full: 1.1, heavy: true, c: { shape: 'circle', brk: true }, r: { n: 'Quebra-armadura', mul: .75, ct: .4, crack: 4, rv: [0, 2.3], d: 'Tira 50% da armadura durante 4 s.' } };
+const shield114 = { full: .7, c: { shape: 'rect', width: 1.75, reach: 2.25, kb: 27 } };
+const fist114 = { full: .5, c: { more: .667, stun: .6 } };
 const bow114 = { aim: .6, more: .625, far: 4, r: { n: 'Tiro de recuo', mul: .8, slow: .5, back: 3, rv: [0, 3.2], d: 'Afasta-te 3 m e abranda o alvo em 50% durante 2 s. Gasta uma seta.' } };
 const FAM114 = {
   espada: sword114, bastao: sword114, machado1: axe114, machado2: axe114, escudo: shield114, motim: shield114, arco: bow114, arcoLongo: bow114,
-  adaga: { c: { twice: true }, r: { n: 'Troca de lugar', reach: 4, wait: .4, rv: [1.8, 4], d: 'Passas para trás de um alvo até 4 m. O sítio fica marcado 0,4 s antes.' } },
-  lanca: { c: { reach: 4.35, kb: 17 }, r: { n: 'Arremesso', reach: 10, mul: 1.3, wait: .4, d: 'Atira a lança até 10 m. Ficas sem ela até a apanhares com F.' } },
-  alabarda: { c: { shape: 'circle', kb: 21 }, r: { n: 'Gancho', shape: 'cone', arc: 2.44, mul: .8, ct: .4, kb: 0, pull: true, rv: [2, 4.2], d: 'Puxa para perto de ti quem estiver à frente.' } },
+  punhos: fist114, pedraMao: fist114,
+  adaga: { full: .5, c: { shape: 'line', width: .95, reach: 3.3, slide: 2, stick: true }, r: { n: 'Troca de lugar', reach: 4, wait: .4, rv: [1.8, 4], d: 'Passas para trás de um alvo até 4 m. O sítio fica marcado 0,4 s antes.' } },
+  lanca: { full: .9, c: { reach: 4.35, kb: 17 }, r: { n: 'Arremesso', reach: 10, mul: 1.3, wait: .4, d: 'Atira a lança até 10 m. Ficas sem ela até a apanhares com F.' } },
+  alabarda: { full: 1.1, c: { shape: 'circle', kb: 21 }, r: { n: 'Gancho', shape: 'cone', arc: 2.44, mul: .8, ct: .4, kb: 0, pull: true, rv: [2, 4.2], d: 'Puxa para perto de ti quem estiver à frente.' } },
   besta: { aim: .6, more: 0, far: 3, r: { n: 'Virote cravado', reach: 13, radius: 1.2, mul: .33, wait: .4, root: 1, rv: [3, 12], d: 'Prende durante 1 s quem estiver num raio de 1,2 m. Gasta uma seta.' } }
 };
 // Regras comuns: carregado até +80%; no ar +25%; depois do dash +20% de alcance; um atordoamento dura 0,6 s no máximo e dá 3 s de imunidade.
@@ -16738,8 +16736,13 @@ function arm114() {
   for (const [it, off] of [[P.offhand41, true], [P.weaponItem, false]]) if (it && FAM114[it.key]) return { it, off, id: it.key, r: FAM114[it.key].r };
   return null;
 }
-const chargeT114 = () => isBow114(atkId114()) ? V9.chgMin + FAM114[atkId114()].aim * (has114('carga') ? TREE114.charge : 1) * (has114('franco') ? K116.aim : 1) : chgT114();
-function aimBow114(p, k) { const F = FAM114[p.id]; if (!F?.aim) return p; p.dmg *= (1 + k * F.more) * chgK116(k); if (k >= 1) { p.alc += F.far; p.brk114 = true; p.ct = .1; } return p; }
+// v119 · Tempo até à carga cheia, o mesmo para ti e para os rivais. Arco e besta: 0,6 s a apontar.
+function fullT119(id, who = P) {
+  const F = FAM114[id], k = (has114('carga', who) ? TREE114.charge : 1) * (F?.aim && has114('franco', who) ? K116.aim : 1);
+  return V9.chgMin + (F?.aim || (F?.full || V9.chgFull) - V9.chgMin) * k;
+}
+const chargeT114 = () => fullT119(atkId114());
+function aimBow114(p, k) { const F = FAM114[p.id]; if (!F?.aim) return p; p.dmg *= (1 + k * F.more) * chgK116(k); if (k >= 1) { p.alc += F.far; p.full119 = true; p.ct = .1; } return p; }
 
 /* ---------- a mesma conta para jogador, rivais e desenho no chão ---------- */
 function hits114(c, reach, x, z, f, T, r) {
@@ -16755,15 +16758,25 @@ function outline114(c, reach) {
   return pts;
 }
 // Aviso no chão com a forma exata do golpe: o contorno mostra a área e o enchimento mostra o tempo que falta.
-function teleShape114(x, z, f, c, reach, dur, col) {
+const RED119 = 0xff2a1e;
+function shape119(c, reach, col, brk) {
   const pts = outline114(c, reach), v = [], g = new THREE.Group();
   for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; v.push(0, 0, 0, a[0], 0, a[1], b[0], 0, b[1]); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
   const line = new THREE.BufferGeometry().setFromPoints([...pts, pts[0]].map(q => new THREE.Vector3(q[0], .02, q[1])));
   const mat = o => { const m = addM(col, o); m.side = THREE.DoubleSide; return m; };
   const fill = new THREE.Mesh(geo, mat(.3)), base = new THREE.Mesh(geo, mat(.14)), ring = new THREE.Line(line, new THREE.LineBasicMaterial({ color: col, transparent: true, depthWrite: false }));
-  g.add(fill, base, ring); g.position.set(x, .07, z); g.rotation.y = f; scene.add(g);
-  const t = { g, ring, fill, t: 0, dur, r: 1, geos: [geo, line, base.material] }; teles.push(t); return t;
+  g.add(fill, base, ring); const geos = [geo, line, base.material];
+  if (brk) { // a cruz diz o mesmo que o vermelho, para quem não distingue as cores
+    const z = c.shape === 'circle' ? 0 : reach * .55, q = Math.min(.55, reach * .24), x = new THREE.BufferGeometry().setFromPoints([[-q, z - q], [q, z + q], [q, z - q], [-q, z + q]].map(p => new THREE.Vector3(p[0], .03, p[1])));
+    const cross = new THREE.LineSegments(x, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false })); cross.name = 'x119'; g.add(cross); geos.push(x, cross.material);
+  }
+  return { g, ring, fill, base, geos };
+}
+// Aviso no chão com a forma exata do golpe: o contorno mostra a área e o enchimento mostra o tempo que falta.
+function teleShape114(x, z, f, c, reach, dur, col, brk) {
+  const { g, ring, fill, geos } = shape119(c, reach, col, brk); g.position.set(x, .07, z); g.rotation.y = f; scene.add(g);
+  const t = { g, ring, fill, t: 0, dur, r: 1, geos }; teles.push(t); return t;
 }
 const warn114 = (part, ct) => { for (const [k, t] of ARM114.warn) if (part > k) return Math.max(t, ct); return ct; };
 
@@ -16867,25 +16880,26 @@ updRival = (f => function () { if (pvp114()) for (const e of EN_L) if (e.rv && !
 function rivalPlan114(e, id, d) {
   const F = FAM114[id], T = G.tgSwap || P; if (!F) return 'n';
   if (F.r?.rv && G.now >= (e.spc114 || 0) && d >= F.r.rv[0] && d <= F.r.rv[1] && Math.random() < e.skill112 * .6) return 'r';
-  return Math.random() < (T.block41?.end > G.now ? .6 : ARM114.rivalCharge) ? 'c' : 'n';
+  // a adaga carrega para fechar a distância; o machado carrega contra quem se defende
+  const far = id === 'adaga' && d > 1.75 && d < 3.2, p = far ? .75 : F.c?.brk && T.block41?.end > G.now ? .6 : F.c?.stun && !(T.immune114 > G.now) ? .35 : ARM114.rivalCharge;
+  return Math.random() < p ? 'c' : 'n';
 }
 // v117 · Golpe carregado de um rival: o mesmo tempo que o teu (1,1 s mais 0,15 s até bater; arco e besta 0,8 s). Primeiro carrega
 // a andar a 55%, com o anel a encher; no fim fixa a área no chão. Atordoar, interromper ou obrigá-lo a desviar-se cancela a carga.
-function chargeRival117(e, id) { const F = FAM114[id], k = has114('carga', e) ? TREE114.charge : 1; return V9.chgMin + (F?.aim ? F.aim * (has114('franco', e) ? K116.aim : 1) : V9.chgFull - V9.chgMin) * k + .15; }
+const chargeRival117 = (e, id) => fullT119(id, e) + .15;
 function charged117(e, id, part) {
   const c = e.chg117; if (c) { if (G.now < c.at) return false; dropChg117(e); return true; }
   const pre = chargeRival117(e, id) - Math.max(ARM114.rivalWarn, warn114(part, window.WF41[id].ct)); if (pre <= .05) return true;
   e.chg117 = { t0: G.now, at: G.now + pre, end: G.now + pre + 2, epoch: e.interrupt90, hand: hands90(e)[0] }; return false;
 }
-function dropChg117(e, lost) { const c = e.chg117; if (!c) return; e.chg117 = null; if (c.ring) { scene.remove(c.ring); c.ring.children.forEach(m => m.material.dispose()); } if (lost) { e.plan114 = null; e.cd = Math.max(e.cd, .3); } }
+function dropChg117(e, lost) { const c = e.chg117; if (!c) return; e.chg117 = null; dropArt119(c); glowWp119(e.m, 0); if (lost) { e.plan114 = null; e.cd = Math.max(e.cd, .3); } }
 function tickChg117(e) {
   const c = e.chg117; if (!c) return;
   if (e.dead || e.tied || e.cellT > 0 || e.stun > 0 || e.dodge || e.dash || e.interrupt90 !== c.epoch || hands90(e)[0] !== c.hand || G.now > c.end || G.now < c.t0) { dropChg117(e, true); return; }
   if (!(e.slowT > 0) || e.slowF < 1 - V9.chgMove / 100) { e.slowF = 1 - V9.chgMove / 100; e.slowT = Math.max(e.slowT || 0, .08); }
-  if (!c.ring) { c.ring = new THREE.Group(); c.ring.add(mk(GEO.ring, addM(0xff8a3a, .8), 1, [0, .09, 0], [-Math.PI / 2, 0, 0]), mk(GEO.circle, addM(0xff8a3a, .12), 1, [0, .08, 0], [-Math.PI / 2, 0, 0])); scene.add(c.ring); }
-  const k = clamp((G.now - c.t0) / (c.at - c.t0), 0, 1); c.ring.visible = !e.fogHide; c.ring.position.set(e.x, 0, e.z); c.ring.scale.setScalar(.6 + k * 1.2 + (k >= 1 ? Math.sin(G.now * 18) * .08 : 0));
-  c.ring.children.forEach((m, n) => { m.material.opacity = n ? .1 + k * .12 : .5 + k * .4; });
-  if (k >= 1 && !c.full) { c.full = true; if (!e.fogHide) { flashFx(e.x, 1.2, e.z, 0xff8a3a, 2.2, .2); if (dist(e, P) < 14) tone(880, .14, 'square', .025, 1320); } }
+  const k = clamp((G.now - c.t0) / (c.at - c.t0), 0, 1), id = e.planW114, W = window.WF41[id], F = FAM114[id], q = { ...(W.ranged ? { shape: 'line', width: .5 } : W), ...F.c };
+  chargeArt119(c, e.x, e.z, e.face, q, W.ranged ? W.reach + F.far : q.reach, k, F.c?.brk || F.heavy ? RED119 : 0xff8a3a, !!F.heavy, !e.fogHide);
+  if (k >= 1 && !c.full) { c.full = true; glowWp119(e.m, 0xffb060); if (!e.fogHide) { flashFx(e.x, 1.2, e.z, 0xff8a3a, 2.2, .2); if (dist(e, P) < 14) tone(880, .14, 'square', .025, 1320); } }
 }
 updRival = (f => function () { for (const e of EN_L) if (e.rv && e.chg117) tickChg117(e); return f.apply(this, arguments); })(updRival);
 // Devolve true se começou um golpe. d = distância ao alvo.
@@ -16896,8 +16910,9 @@ function rivalBlow114(e, d, dx, dz) {
   if (!e.chg117 && (e.plan114 == null || e.planW114 !== id || G.now > e.planT114)) { e.plan114 = rivalPlan114(e, id, d); e.planW114 = id; e.planT114 = G.now + 1; }
   let kind = e.plan114; if (kind === 'r' && (d < F.r.rv[0] || d > F.r.rv[1])) kind = 'n';
   const r = kind === 'r' ? F.r : null, c = { ...W, ...(kind === 'c' ? F.c : r) }, reach = W.ranged ? W.reach + (kind === 'c' ? F.far || 0 : 0) : c.reach;
-  if (W.ranged ? d > reach || !e.los : d > (r ? r.rv[1] : Math.min(reach, e.reach53 + .3))) return false;
-  const base = eDmg(e, e.atk) * (W.ranged ? .8 : 1), full = kind === 'c' ? (1 + (W.ranged ? F.more : ARM114.charge)) * (has114('demolidor', e) ? 1 + K116.big : 1) : r ? r.mul || 1 : has114('demolidor', e) ? 1 - K116.small : 1;
+  if (!(W.ranged && !e.los)) e.blown119 = G.now + SET119.farda.blown;
+  if (W.ranged ? d > reach || !e.los : d > (r ? r.rv[1] : kind === 'c' && c.slide ? reach - .2 : Math.min(reach, e.reach53 + .3))) return false;
+  const base = eDmg(e, e.atk) * (W.ranged ? .8 : 1) * plate119(T, W), full = kind === 'c' ? (1 + (W.ranged ? F.more : F.c.more ?? ARM114.charge)) * (has114('demolidor', e) ? 1 + K116.big : 1) : r ? r.mul || 1 : has114('demolidor', e) ? 1 - K116.small : 1;
   if (kind === 'c' && !charged117(e, id, base * full / (T.maxHp || 130))) return false;
   const dmg = base * full, fa = Math.atan2(dx, dz), epoch = e.interrupt90, hand = hands90(e)[0], sc = 0xff8a3a, shown = !e.fogHide;
   const wait = Math.max(ARM114.rivalWarn, warn114(dmg / (T.maxHp || 130), r?.wait || W.ct));
@@ -16916,20 +16931,20 @@ function rivalBlow114(e, d, dx, dz) {
   if (W.ranged) {
     if (shown) teleShape114(e.x, e.z, fa, { shape: 'line', width: .5 }, reach, wait, sc);
     later(wait, () => {
-      if (!ready()) return; e.lunge = .1; gShot(e, fa, 20, dmg, sc, .18); const pr = EPROJ.at(-1); if (pr?.src === e) { pr.life = reach / Math.hypot(pr.vx, pr.vz); pr.brk114 = kind === 'c'; pr.slow114 = r?.slow; } SFX.arrow();
+      if (!ready()) return; e.lunge = .1; gShot(e, fa, 20, dmg, sc, .18); const pr = EPROJ.at(-1); if (pr?.src === e) { pr.life = reach / Math.hypot(pr.vx, pr.vz); pr.slow114 = r?.slow; } SFX.arrow();
       if (r?.back) e.dodge = { ux: -Math.sin(fa), uz: -Math.cos(fa), t: r.back / 10 };
     });
     return true;
   }
-  if (shown) teleShape114(e.x, e.z, fa, c, reach, wait, sc);
+  const brk = !!F?.heavy; if (shown) teleShape114(e.x, e.z, fa, c, reach, wait, brk ? RED119 : sc, brk);
   const blow = n => later(wait + n * W.combo, () => {
     if (!ready()) return; e.lunge = .15; SFX.swing(); if (c.shape === 'line') lineFx([new THREE.Vector3(e.x, 1, e.z), new THREE.Vector3(e.x + Math.sin(fa) * reach, 1, e.z + Math.cos(fa) * reach)], sc, .2); else slashFx(e.x, e.z, fa, reach, c.shape === 'circle' ? 6.27 : c.arc || 1.7, sc);
-    const near = hits114(c, reach, e.x, e.z, fa, P, P.r); if (r?.slide) e.dodge = { ux: Math.sin(fa), uz: Math.cos(fa), t: r.slide / 10 };
+    const near = hits114(c, reach, e.x, e.z, fa, P, P.r); const go = c.slide ? c.stick ? Math.min(c.slide, Math.hypot(P.x - e.x, P.z - e.z) - P.r - e.r - .05) : c.slide : 0; if (go > .05) e.dodge = { ux: Math.sin(fa), uz: Math.cos(fa), t: go / 10 };
     if (!near || !losT(e.x, e.z, P.x, P.z)) return;
     let k = near * (c.twice ? .5 : 1);
-    if (id === 'adaga') k *= stab114(e, T); if (!hurt(k, kind === 'c' || F?.heavy)) return;
+    if (id === 'adaga') k *= stab114(e, T); if (!hurt(k, brk)) return; if (c.stun && !(T.imm119 > G.now)) { stunP23(c.stun); if (T !== P && !T.rv) T.imm119 = G.now + c.stun + ARM114.immune; }
     if (r?.crack) { T.fracture106 = G.now + r.crack; num(P.x, 2.7, P.z, '−50% armadura', 'pois'); }
-    if (r?.pull) { const l = Math.hypot(e.x - P.x, e.z - P.z) || 1, g = Math.max(0, l - 1.2) * 5.5; T.kx = (e.x - P.x) / l * g; T.kz = (e.z - P.z) / l * g; } else if (kind === 'c' && c.kb >= 9) pushP(e.x, e.z, c.kb / 12);
+    if (r?.pull || kind === 'c' && has119(e, 'alabarda')) { const l = Math.hypot(e.x - P.x, e.z - P.z) || 1, g = Math.max(0, l - 1.2) * 5.5; T.kx = (e.x - P.x) / l * g; T.kz = (e.z - P.z) / l * g; } else if (kind === 'c' && c.kb >= 9) pushP(e.x, e.z, c.kb / 12);
   });
   blow(0); if (c.twice) blow(1); return true;
 }
@@ -16943,9 +16958,9 @@ updRival = (f => function () { const r = f.apply(this, arguments); if (pvp114())
 /* ---------- textos ---------- */
 function tipRight114() {
   const a = arm114(); if (!a) return '';
-  return a.r ? `<b>${esc(a.r.n)}</b><br>${esc(a.r.d)}<em>Botão direito · ${String(V18.rmbCd).replace('.', ',')} s de recarga</em>` : '<b>Defesa</b><br>Premido: para golpes e projéteis num arco de 120°. Um toque dá uma pancada. Um golpe carregado, em queda ou de machado quebra a defesa.<em>Botão direito</em>';
+  return a.r ? `<b>${esc(a.r.n)}</b><br>${esc(a.r.d)}<em>Botão direito · ${String(V18.rmbCd).replace('.', ',')} s de recarga</em>` : '<b>Defesa</b><br>Premido: para golpes e projéteis num arco de 120°. Um toque dá uma pancada. Só um golpe em queda ou de machado quebra a defesa.<em>Botão direito</em>';
 }
-for (const id in FAM114) { const r = FAM114[id].r; CHG_FX[id] = r ? r.n + ': ' + r.d : 'Defesa: para golpes e projéteis num arco de 120°.'; }
+for (const id in FAM114) if (!FAM114[id].c?.stun) { const r = FAM114[id].r; CHG_FX[id] = r ? r.n + ': ' + r.d : 'Defesa: para golpes e projéteis num arco de 120°.'; }
 // Gasta um virote do rival; sem munição, troca de arma no próximo tiro.
 function spendShot114(e) { const s = e.V?.inv53?.sup; if (s) s.seta = Math.max(0, (s.seta || 0) - 1); }
 
@@ -16984,7 +16999,7 @@ function mapExtra114(x, toXY, full) {
 function reveal114(who) { if (who && true) who.reveal114 = G.now + CLEAR114.revealT; }
 basicAttack = (f => function () { const r = f.apply(this, arguments); if (!G.tgSwap) reveal114(P); return r; })(basicAttack);
 special114 = (f => function () { const r = f.apply(this, arguments); if (!G.tgSwap) reveal114(P); return r; })(special114);
-rivalBlow114 = (f => function (e) { const r = f.apply(this, arguments); if (r) { reveal114(e); if (e.fogHide) sound114('golpe', e.x, e.z); } return r; })(rivalBlow114);
+rivalBlow114 = (f => function (e) { const r = f.apply(this, arguments); if (r && !has119(e, 'arco')) { reveal114(e); if (e.fogHide) sound114('golpe', e.x, e.z); } return r; })(rivalBlow114);
 
 /* ---------- sons com ícone e direção (menos de 12 m, no máximo 3, só do que não se vê) ---------- */
 const SND114 = [], SNDIC114 = {
@@ -17024,8 +17039,8 @@ const COUNTER114 = {
   adaga: 'A adaga só dói a sério pelas costas: vira-te para ela e sai do círculo marcado atrás de ti.',
   lanca: 'A lança perde 30% do dano a menos de 1,2 m: esquiva para dentro e encosta-te.',
   alabarda: 'A alabarda acerta de longe mas é lenta: esquiva o golpe e ataca enquanto recupera.',
-  machado1: 'O machado é lento: recua quando a área aparecer e ataca a seguir. Não confies no escudo.', machado2: 'O machado é lento: recua quando a área aparecer e ataca a seguir. Não confies no escudo.',
-  escudo: 'O escudo só protege a frente: dá a volta ou parte a defesa com um golpe carregado.', motim: 'O escudo só protege a frente: dá a volta ou parte a defesa com um golpe carregado.',
+  machado1: 'O machado é lento: recua quando a área vermelha aparecer e ataca a seguir. O escudo não a trava.', machado2: 'O machado é lento: recua quando a área vermelha aparecer e ataca a seguir. O escudo não a trava.',
+  escudo: 'O escudo só protege a frente: dá a volta, ou parte a defesa com um machado ou um golpe em queda.', motim: 'O escudo só protege a frente: dá a volta, ou parte a defesa com um machado ou um golpe em queda.',
   arco: 'Contra o arco, sai da linha desenhada e aproxima-te com um móvel ou uma parede pelo meio.', arcoLongo: 'Contra o arco, sai da linha desenhada e aproxima-te com um móvel ou uma parede pelo meio.',
   besta: 'A besta tem um tiro de cada vez: depois dele, avança enquanto recarrega.',
   guarda: 'Contra guardas, corta a linha de vista e fecha um portão atrás de ti. O escudo e a esquiva travam os golpes marcados no chão.',
@@ -17105,7 +17120,7 @@ function fair114() {
   }
   for (const r of MAP.list) if (r.type === 'normal' && !r.poi && !r.exit114 && Object.keys(r.doors).length === 1) {
     const [x, z] = spot(r), u = Math.random(); r.prize114 = true;
-    spawnLoot(u < .4 ? makeGear34(pick(['head', 'chest', 'hands', 'feet']), 2) : u < .8 ? supply93(pick(tools93), 3) : makeWeapon34(pick(['espada', 'lanca', 'alabarda', 'arco', 'besta']), 2), x, z, true);
+    spawnLoot(u < .4 ? makeGear34('') : u < .8 ? supply93(pick(tools93), 3) : makeWeapon34(pick(['espada', 'lanca', 'alabarda', 'arco', 'besta']), 2), x, z, true);
   }
 }
 // rede de segurança: o que ainda tentar largar um tomo ou uma runa na prisão larga uma ferramenta
@@ -17569,6 +17584,334 @@ updRival = (f => function () {
   if (has114('batedor') && G.now >= (P.scout116 || 0)) { P.scout116 = G.now + K116.scoutT; for (const e of rvAlive()) if (dist(e, P) < K116.scout) reveal114(e); }
 })(updRival);
 newGame = (f => function () { Object.assign(P, { once116: false, disg116: 0, duel116: 0, dashAt116: -99, scout116: 0 }); return f.apply(this, arguments); })(newGame);
+
+/* ================= v119 · UM GOLPE CARREGADO PRÓPRIO POR ARMA =================
+   Os tempos, as formas e os efeitos estão em FAM114 (full, c). Aqui fica o desenho no chão, o brilho da arma e os dois efeitos novos:
+   o murro carregado que atordoa e a adaga que avança 2 m e para encostada ao alvo. As mesmas funções servem os rivais. */
+function daze119(e, t) { // um guarda atordoado fica imune 3 s, como os prisioneiros
+  if (e.dead || e.boss || e.imm119 > G.now) return; e.stun = Math.max(e.stun || 0, t); if (!e.rv) e.imm119 = G.now + t + ARM114.immune; num(e.x, 2.7, e.z, 'Atordoado!', 'crit');
+}
+function stick119(c, reach, f) { // até onde vai o avanço: para antes do primeiro corpo na linha
+  const u = Math.sin(f), v = Math.cos(f); let go = c.slide;
+  for (const e of alive()) {
+    if (e.tied || e.fall != null) continue; const n = nearestCircle(e, P.x, P.z); if (!n) continue; const dx = n.c.x - P.x, dz = n.c.z - P.z, r = n.c.r || .45, fw = dx * u + dz * v;
+    if (fw > 0 && fw < reach + r && Math.abs(dx * v - dz * u) <= c.width / 2 + r && losT(P.x, P.z, n.c.x, n.c.z)) go = Math.min(go, fw - r - P.r - .05);
+  }
+  return go;
+}
+// h guarda o desenho (a carga do rival ou OWN119); k = parte da carga já feita
+function chargeArt119(h, x, z, f, c, reach, k, col, brk, seen) {
+  const key = [c.shape, c.arc, c.width, reach.toFixed(2), col].join();
+  if (h.key119 !== key) { dropArt119(h); h.key119 = key; h.art119 = shape119(c, reach, col, brk); scene.add(h.art119.g); }
+  const a = h.art119; a.g.visible = seen; a.g.position.set(x, .07, z); a.g.rotation.y = f; a.fill.scale.setScalar(Math.max(.02, k)); a.fill.material.opacity = .16 + k * .2 + (k >= 1 ? Math.sin(G.now * 18) * .06 : 0); a.ring.material.opacity = .45 + k * .5;
+}
+function dropArt119(h) { const a = h.art119; if (!a) return; h.art119 = h.key119 = null; scene.remove(a.g); a.geos.forEach(o => o.dispose()); a.ring.material.dispose(); a.fill.material.dispose(); }
+function glowWp119(m, col) { // brilho na arma (ou no punho) com a carga cheia
+  const at = m?.rig?.wp; if (!m || !!m.glow119 === !!col) return;
+  if (!col) { m.glow119.removeFromParent(); m.glow119.material.dispose(); m.glow119 = null; return; }
+  m.glow119 = glowOwn(col, 1.5, [0, at ? .5 : 1.2, 0]); (at || m.b).add(m.glow119);
+}
+const OWN119 = {};
+function ownCharge119() {
+  const c = P.chg, id = atkId114(), F = FAM114[id], W = window.WF41[id], on = c?.charge90 && c.t > V9.chgMin && F && W && P.fall == null && !G.over;
+  if (!on) { dropArt119(OWN119); glowWp119(P.model, 0); return; }
+  const k = clamp((c.t - V9.chgMin) / (chargeT114() - V9.chgMin), 0, 1), q = { ...(W.ranged ? { shape: 'line', width: .5 } : W), ...F.c }, p = afterDash114(atkParams114());
+  chargeArt119(OWN119, P.x, P.z, P.face, q, W.ranged ? p.alc + F.far : q.reach * (p.area / W.reach || 1), k, F.c?.brk ? RED119 : 0xffc850, !!F.c?.brk, true); glowWp119(P.model, k >= 1 ? 0xffe0a0 : 0);
+}
+updPlayer = (f => function () { const r = f.apply(this, arguments); if (OWN119.art119 && !P.chg) ownCharge119(); return r; })(updPlayer); // cair, ser atordoado ou largar a arma também limpa o desenho
+newGame = (f => function () { dropArt119(OWN119); glowWp119(P.model, 0); return f.apply(this, arguments); })(newGame);
+
+/* ================= v119 · FARDA E PLACAS =================
+   Uma casa só. Farda: disfarce, para quem anda devagar. Placas: proteção, à custa de velocidade e silêncio. As regras valem para os 10 prisioneiros. */
+function makeSet119(k, colour) { const d = SET119[k]; return { kind: 'guardGear', slot: 'chest', set119: k, rar: 0, name: d.n, def: d.def, color: k === 'farda' && colour || d.col, enchants: [] }; }
+function armour119(who) { return (who === P ? P.guardArmor : who?.V?.inv53?.gear)?.chest; }
+function set119(who) { return armour119(who)?.set119 || ''; }
+const chief119 = e => !!(e.elite || e.ehero || e.type === 'necro'), brute119 = e => ['brute', 'golemling', 'montante70', 'machado70'].includes(e.type);
+function dropSet119(e, luck) { const k = chief119(e) || brute119(e) ? 'placas' : 'farda'; if (Math.random() < luck * (k === 'placas' ? .42 : .3)) spawnLoot(makeSet119(k, e.guardColor34), e.x + .35, e.z + .2); }
+// classe de armadura contra armas: 1 = média (espada ×0,9, adaga ×0,7, machado ×1,25)
+function class119(who) { return set119(who) === 'placas' ? 1 : 0; }
+function plate119(T, W) { if (T !== P && !T.rv) return 1; const raw = W.armor?.[class119(T)] ?? 1; return raw < 1 ? 1 - (1 - raw) * armor106(T) : raw; }
+
+/* ---------- o disfarce ---------- */
+// '' = a funcionar; senão, porque falha
+function fails119(who) {
+  if (carries114(who)) return 'a chave denuncia-te';
+  if (who.blown119 && who.blown119 > G.now && who.blown119 < G.now + SET119.farda.blown + 1) return `atacaste: espera ${Math.ceil(who.blown119 - G.now)} s`;
+  const v = who === P ? (P.dsh || P.dash || P.jump ? 9 : Math.hypot(P.vx || 0, P.vz || 0)) : who.dash || who.dodge ? 9 : who.v119 || 0;
+  return v > SET119.farda.slowV ? 'anda devagar' : '';
+}
+function farda119(who, e) { return set119(who) === 'farda' && !fails119(who) && !(chief119(e) && dist(e, who) < SET119.farda.near) ? SET119.farda.spot : 1; }
+fireAtk = (f => function () { const n = P.atk, r = f.apply(this, arguments); if (P.atk > n) P.blown119 = G.now + SET119.farda.blown; return r; })(fireAtk);
+hitEnemy = (f => function (e, dmg, o = {}) { const A = o.burnTick ? null : o.npc ? o.npc === true ? null : o.npc : P; if (A && (A === P || A.rv)) A.blown119 = G.now + SET119.farda.blown; return f.call(this, e, dmg, o); })(hitEnemy);
+updRival = (f => function (dt) {
+  for (const e of EN_L) if (e.rv && !e.dead) { const q = e.at119, v = q ? Math.hypot(e.x - q.x, e.z - q.z) / Math.max(.001, G.now - q.t) : 0; if (!q || G.now - q.t > .3 || G.now < q.t) { e.v119 = q ? v : 0; e.at119 = { x: e.x, z: e.z, t: G.now }; } }
+  return f.apply(this, arguments);
+})(updRival);
+// quem prefere passar despercebido (Sombra, Engenho) fica com a Farda; os outros trocam-na por Placas
+function wish119(e) { const id = e.V && path116(e.V)[0], b = id && node90(id)?.branch; return b === 2 || b === 3 ? 'farda' : 'placas'; }
+
+/* ---------- vestir e trocar ---------- */
+function swap119(it) {
+  const old = P.guardArmor?.chest; if (it?.kind !== 'guardGear' || !it.set119 || !old) return false;
+  if (opened99) return false; // num recipiente escolhe-se à mão
+  P.guardArmor.chest = it; calcStats(); cancelLost90(); updateGuardVisual34(); renderBar(); renderInv(); drop90(old); toast(`Trocaste: ${it.name}. Largaste ${old.name}.`); return true;
+}
+
+/* ---------- a silhueta ---------- */
+function setMesh119(r, it, add) {
+  if (!r.tor) return; const col = it.color || SET119[it.set119].col;
+  if (it.set119 === 'placas') {
+    const m = lam(0x77808c, { emissive: 0x14181e }), d = MET(0x565e69); add(r.tor, mk(RGEO.torso, m, [.42, .64, .28], [0, .29, .02])); add(r.tor, mk(GEO.box, d, [.05, .4, .03], [0, .3, .17]));
+    for (const s of [-1, 1]) { add(r.tor, mk(GEO.sph, m, [.17, .12, .18], [s * .31, .56, 0])); add(r.tor, mk(GEO.box, d, [.24, .05, .26], [s * .35, .5, 0])); }
+  } else {
+    const c = lam(col), band = lam(0xf0dfae, { emissive: 0x4a4028 }); add(r.tor, mk(RGEO.torso, c, [.375, .62, .24], [0, .29, .01]));
+    add(r.tor, mk(GEO.box, band, [.36, .09, .03], [0, .4, -0.125])); add(r.tor, mk(GEO.box, lam(0x3a2a1c), [.37, .06, .25], [0, .1, .01]));
+  }
+}
+function rivalSet119(e) {
+  const it = armour119(e), k = it ? it.set119 + it.color : ''; if (e.set119Vis === k || !e.m?.rig) return; e.set119Vis = k; (e.set119M || []).forEach(o => o.removeFromParent()); e.set119M = [];
+  if (it) { setMesh119(e.m.rig, it, (p, o) => { p.add(o); e.set119M.push(o); }); e.set119M.forEach(o => fowPatchTree(o)); }
+}
+
+/* ---------- ícone no inventário e aviso do disfarce ---------- */
+itemIcon = (f => it => (it?.set119 ? `<span class="pxItemIcon34 set119">${SETIC119[it.set119]}</span>` : f(it)))(itemIcon);
+{ const st = document.createElement('style'); st.textContent = '#prisoners em.set119{display:inline-block;width:14px;height:14px;margin-left:4px;vertical-align:-2px}em.set119 svg,.pxItemIcon34.set119 svg{width:100%;height:100%}.pxItemIcon34.set119{display:block;width:26px;height:26px;margin:0 auto}#farda119{position:fixed;left:50%;bottom:146px;transform:translateX(-50%);padding:3px 12px;background:rgba(10,8,14,.82);border:1px solid #6a5a40;color:#c9bda4;font:13px Verdana,Arial,sans-serif;pointer-events:none;z-index:6;white-space:nowrap}#farda119.on{color:#a7f3cd;border-color:#509d86}'; document.head.appendChild(st); }
+const farda119El = document.createElement('div'); farda119El.id = 'farda119'; farda119El.hidden = true; document.body.appendChild(farda119El);
+updAlertHud = (f => function () {
+  const r = f.apply(this, arguments), on = G.run && !G.over && !G.lobby && set119(P) === 'farda'; farda119El.hidden = !on; if (!on) return r;
+  const w = fails119(P), t = w ? 'Farda: ' + w : 'Farda: passas por guarda'; if (farda119El.textContent !== t) farda119El.textContent = t; farda119El.classList.toggle('on', !w); return r;
+})(updAlertHud);
+newGame = (f => function () { P.blown119 = 0; return f.apply(this, arguments); })(newGame);
+
+/* ================= v119 · CINTO DE 3 CASAS =================
+   As casas são para armas, ferramentas e comida. Munição e corda vivem em contadores ao lado, com um máximo. No array EQUIP as casas vêm
+   primeiro (base119) e os contadores no fim; tidy119 mantém essa ordem sempre que o inventário se desenha. */
+function cap119(id, who = P) { return Math.ceil(CAP119[id] * (has114('bolsos', who) ? 1.5 : 1)); }
+function counter119(it) { return it?.kind === 'supply' && CAP119[it.id] != null; }
+function base119() { return 3 + (P.packs98?.sacola ? 1 : 0) + (P.packs98?.mochila ? 2 : 0) + (has114('bolsos') ? 1 : 0); }
+const NAME119 = { pedra: 'pedras', seta: 'setas', corda: 'cordas' };
+const full119 = it => (counter119(it) ? `Já levas ${supplyCount34(it.id)} ${NAME119[it.id]}, o máximo.` : 'Cinto cheio: larga ou guarda alguma coisa.');
+function tidy119() {
+  if (G.lobby) return; const rest = [], cnt = [], n = base119(), out = [];
+  for (const it of EQUIP) if (counter119(it)) { const o = cnt.find(q => q.id === it.id); if (o) o.qty = (o.qty || 1) + (it.qty || 1); else cnt.push(it); } else rest.push(it ?? null);
+  while (rest.length < n) rest.push(null);
+  for (let i = rest.length - 1; i >= 0 && rest.length > n; i--) if (!rest[i]) rest.splice(i, 1);
+  while (rest.length > n) out.push(rest.pop());
+  for (const it of cnt) { const over = supplyCount34(it.id) - cap119(it.id); if (over > 0 && it.qty > over) { it.qty -= over; out.push({ kind: 'supply', id: it.id, qty: over }); } }
+  const next = [...rest, ...cnt]; if (next.length !== EQUIP.length || next.some((it, i) => it !== EQUIP[i])) {
+    EQUIP.length = 0; EQUIP.push(...next); const h = P.heldItem39;
+    if (h?.item90 && !h.hand90 && !h.bag) { const k = EQUIP.indexOf(h.item90); if (k < 0) P.heldItem39 = null; else h.i = k; }
+    if (pending?.it) { const k = EQUIP.indexOf(pending.it); if (k >= 0) pending.bi = k; }
+  }
+  if (G.run && !G.over) out.forEach(it => drop90(it));
+}
+// Guarda até ao máximo do contador. O que sobra fica no chão; devolve false se não coube nada.
+addSupply34 = (f => function (id, qty = 1, x, z) {
+  if (CAP119[id] == null || G.lobby) return f.apply(this, arguments);
+  const n = Math.min(qty, Math.max(0, cap119(id) - supplyCount34(id))), left = qty - n;
+  if (n > 0) {
+    const key = SLOTS.find(a => a && a.id === id && stock93(id)), o = EQUIP.find(it => counter119(it) && it.id === id);
+    if (key) join116(key.stock116 ??= [], { kind: 'supply', id, qty: n }); else if (o) o.qty = (o.qty || 1) + n; else EQUIP.push({ kind: 'supply', id, qty: n });
+    renderInv(); if (key) renderBar();
+  }
+  if (left > 0) { if (x != null) spawnLoot({ kind: 'supply', id, qty: left }, x, z, true); else if (n > 0) { const l = spawnLoot({ kind: 'supply', id, qty: left }, P.x, P.z, true); if (l) l.skip = true; } else return false; }
+  return true;
+})(addSupply34);
+// De um recipiente só sai o que cabe: o resto continua lá dentro. Trocar de armadura deixa a antiga no lugar da nova.
+function split119(src, i, batch) {
+  const it = src[i], room = counter119(it) ? cap119(it.id) - supplyCount34(it.id) : 0;
+  if (it.set119 && P.guardArmor?.chest && !batch) { const old = P.guardArmor.chest; P.guardArmor.chest = it; src[i] = old; cancelLost90(); updateGuardVisual34(); }
+  else if (room > 0 && it.qty > room) { addSupply34(it.id, room); it.qty -= room; }
+  else return false;
+  calcStats(); renderInv(); renderBar(); counts93(); if (!batch) draw99(); return true;
+}
+renderInv = (f => function () {
+  tidy119(); const r = f.apply(this, arguments), n = base119();
+  document.querySelectorAll('#inv .slot').forEach((el, i) => {
+    if (i < n) return; const it = EQUIP[i]; if (!it) return; el.classList.add('count119'); el.classList.toggle('full', supplyCount34(it.id) >= cap119(it.id));
+    const key = el.querySelector('.quick98'); el.innerHTML = `<i>${icon34(it.id)}</i><b>${it.qty || 1}/${cap119(it.id)}</b>`; if (key) el.prepend(key);
+  });
+  $('inv').dataset.n = Math.min(9, n + Math.ceil((EQUIP.length - n) / 3)); return r;
+})(renderInv);
+{ const st = document.createElement('style'); st.textContent = `#inv{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-template-rows:repeat(3,14px)!important;grid-auto-columns:auto;gap:2px 6px!important}
+#inv .slot{grid-row:span 3;align-self:center}#inv#inv .slot.count119{grid-row:span 1;width:66px!important;height:14px!important;min-height:0;display:flex;align-items:center;gap:4px;padding:0 3px;border-width:1px!important;border-color:#5a4a30!important;background:#17110ccc;box-shadow:none}
+#inv .count119 .quick98{position:static;min-width:11px;height:12px;padding:0 1px;font-size:9px;border-width:0;border-right:1px solid #5a4a30}#inv .count119 i{width:12px;height:12px;display:block;flex:none}#inv .count119 i svg{width:12px;height:12px;display:block}
+#inv .count119 b{font:700 11px Verdana,Arial,sans-serif!important;letter-spacing:0!important;color:#f0e2bd;margin-left:auto}#inv .count119.full b{color:#ffb45c}#inv .quick98{font-family:Verdana,Arial,sans-serif!important}
+#inv[data-n="6"] .slot:not(.count119),#inv[data-n="7"] .slot:not(.count119),#inv[data-n="8"] .slot:not(.count119),#inv[data-n="9"] .slot:not(.count119){width:36px!important;height:36px!important}
+#inv[data-n="8"] .slot:not(.count119),#inv[data-n="9"] .slot:not(.count119){width:32px!important;height:32px!important}#dock:has(#inv[data-n="8"]) #bagBtn,#dock:has(#inv[data-n="9"]) #bagBtn{width:84px;min-width:0;padding-left:3px;padding-right:3px;font-size:11px}`; document.head.appendChild(st); }
+
+/* ================= v119 · SALA DO CAPITÃO =================
+   Uma por mapa, trancada e sem guardas lá dentro. O guarda da porta vende um único passe. Dentro está uma versão rara de uma das oito
+   armas básicas: o mesmo dano, mais um efeito que mais nenhuma tem. As regras são iguais para os 10 prisioneiros. */
+const CAPT119 = { price: 20, hp: 140, talk: 2.4, hear: 30, veil: 4, back: 1.5, pull: 3, know: 16, rumour: .25 };
+const RARE119 = {
+  espada: ['Espada do Capitão', 'Cada golpe abranda o alvo 40% durante 1,5 s.'],
+  adaga: ['Adaga do Capitão', 'Um golpe pelas costas esconde-te dos guardas calmos durante 4 s.'],
+  lanca: ['Lança do Capitão', 'Depois de a atirares, volta à tua mão em 1,5 s.'],
+  alabarda: ['Alabarda do Capitão', 'O golpe carregado puxa toda a gente para ti, em vez de empurrar.'],
+  machado1: ['Machado do Capitão', 'O golpe carregado abre um portão trancado à tua frente.'],
+  arco: ['Arco do Capitão', 'Tiro silencioso: não faz barulho, não te revela e nenhuma seta se perde.'],
+  besta: ['Besta do Capitão', 'Quem leva com o virote é puxado 3 m para ti.'],
+  escudo: ['Escudo do Capitão', 'Devolve a quem disparou os projéteis que bloqueias.']
+};
+Object.assign(SUP34, { passe: { n: 'Passe do capitão', color: '#e8d8a8', desc: 'Abre a sala do capitão, uma vez. Não ocupa casas do cinto.' } });
+Object.assign(GLYPH114, { coin: ['............', '...#####....', '..#######...', '.###ooo###..', '.##oo#oo##..', '.##oo####...', '.##oo####...', '.##oo#oo##..', '.###ooo###..', '..#######...', '...#####....', '............'] });
+function rareWeapon119(key) { const [name, desc] = RARE119[key]; return Object.assign(makeWeapon34(key), { rar: 3, rare119: key, name, desc }); }
+function has119(who, key) { return hands90(who).some(it => it?.rare119 === key); }
+function calm119(e) { return !!e?.bribe119 && !e.mad119; } // o guarda da porta: não vigia, não persegue e não se amarra
+
+/* ---------- que sala é ---------- */
+// Tirá-la do mapa não pode alongar o caminho de ninguém: das celas até à chave, nem da chave até às saídas.
+function captRoom119(all) {
+  const at = new Map(all.map(r => [r.x + ',' + r.y, r])), near = (r, d) => at.get((r.x + DIRS[d][0]) + ',' + (r.y + DIRS[d][1])), boss = all.find(r => r.type === 'boss'); if (!boss) return null;
+  const walk = skip => { const D = new Map([[boss, 0]]), q = [boss]; while (q.length) { const r = q.shift(); for (const d in r.doors) { const n = near(r, d); if (n && n !== skip && !D.has(n)) { D.set(n, D.get(r) + 1); q.push(n); } } } return D; };
+  const full = walk(null), fits = r => { if (r.type !== 'normal' || r.exit114 || r.poi || !(r.dist >= 1) || Object.keys(r.doors).some(d => ['cell', 'boss', 'start'].includes(near(r, d)?.type))) return false; const D = walk(r); return all.every(o => o === r || !full.has(o) || (['cell', 'start'].includes(o.type) || o.exit114 ? D.get(o) === full.get(o) : D.has(o))); };
+  const r = shuffle(all.filter(fits)).sort((a, b) => Object.keys(a.doors).length - Object.keys(b.doors).length)[0]; if (!r) return null;
+  for (const d in r.cracks) { const n = near(r, d); if (n) delete n.cracks[OPP[d]]; } r.cracks = {}; return r;
+}
+function setupCapt119() {
+  G.capt119 = null; P.pass119 = false; const r = MAP?.list?.find(q => q.capt119); if (!r || !r.gates.length || !pvp114()) return;
+  const key = pick(Object.keys(RARE119)), out = g => g.rooms.find(q => q !== r), gates = r.gates.slice().sort((a, b) => (out(a).dist ?? 99) - (out(b).dist ?? 99)), C = G.capt119 = { r, key, gates, sold: false, open: false, loot: null, guard: null };
+  for (const g of gates) {
+    closeGateNow(g); gateLook(g); g.locked = g.pass119 = true; g.lockName = 'Sala do capitão';
+    for (const z of [-.16, .16]) { for (const y of [.5, 2.2]) g.bars.add(mk(GEO.box, M_GOLD, [4.16, .14, .07], [0, y, z])); g.bars.add(mk(GEO.box, lam(0x7a1c1c), [1.5, 1.5, .06], [0, 1.35, z]), mk(GEO.box, M_GOLD, [.55, .55, .08], [0, 1.35, z * 1.3], [0, 0, .785])); }
+  }
+  // a arma num pedestal, no meio da sala
+  let x = r.cx, z = r.cz; if (!okAt(x, z, .6) || hitObst(x, z, .6)) { const k = nearestNav(x, z, 4); if (k >= 0) ({ x, z } = navPos(k)); }
+  const s = new THREE.Group(); s.position.set(x, 0, z); s.add(mk(GEO.cyl, M_STONE2, [1.15, .1, 1.15], [0, .05, 0]), mk(GEO.torus, M_GOLD, [1.05, 1.05, .2], [0, .11, 0], [Math.PI / 2, 0, 0]), glow(0xffc040, 2.8, [0, .7, 0])); worldG.add(s);
+  C.loot = spawnLoot(rareWeapon119(key), x, z, true); C.x = x; C.z = z;
+  // o guarda, do lado de fora do primeiro portão, encostado a um lado
+  const g = gates[0], o = out(g), ns = g.d !== 'e', side = ns ? Math.sign(o.cz - g.z) || 1 : Math.sign(o.cx - g.x) || 1; let at = null;
+  for (const deep of [1.7, 2.3, 3, 1.2]) for (const w of [2.1, -2.1, 1.4, -1.4]) { const u = ns ? g.x + w : g.x + side * deep, v = ns ? g.z + side * deep : g.z + w; if (!at && okAt(u, v, .5) && !hitObst(u, v, .5) && losT(u, v, g.x + (ns ? 0 : side * 1.1), g.z + (ns ? side * 1.1 : 0))) at = { x: u, z: v }; }
+  if (!at) { const k = nearestNav(g.x + (ns ? 0 : side * 2.4), g.z + (ns ? side * 2.4 : 0), 4); if (k < 0) return; at = navPos(k); }
+  const e = C.guard = spawnEnemy('necro', at.x, at.z, 0, { room: o.id, sleep: true }); stealthSetup(e, o);
+  Object.assign(e, { bribe119: true, room: -1, pat: null, hp: CAPT119.hp, maxHp: CAPT119.hp, baseF: ns ? side > 0 ? 0 : Math.PI : side * Math.PI / 2, d: { ...e.d, n: 'Guarda subornável', ty: 'Vende o passe da sala do capitão' } }); e.face = e.baseF;
+  const b = C.badge = badge114('coin', 2.95); b.scale.setScalar(.85); e.m.g.add(b);
+  C.it = { x: e.x, z: e.z, r: .5, g: e.m.g, name: '', act: () => bribe119(P) }; INTER.push(C.it); name119();
+  // as rondas dos outros guardas não passam por uma sala trancada
+  for (const q of EN_L) if (q.pat?.some(p => regAt(p.x, p.z) === r.id)) { q.pat = q.pat.filter(p => regAt(p.x, p.z) !== r.id); if (q.pat.length < 2) q.pat = null; q.pi = 0; }
+}
+function name119() { const C = G.capt119; if (C?.it) C.it.name = C.sold ? 'O guarda já vendeu o passe' : `Comprar o passe · ${CAPT119.price} moedas (tens ${G.coins || 0})`; }
+
+/* ---------- suborno ---------- */
+function refuse119(who) { return G.alarm > 0 && (who === P ? G.alarmTo !== 'rival' : G.alarmTo === 'rival' && G.alarmV114 === who); }
+function bribe119(who) {
+  const C = G.capt119, I = who === P ? null : who.V.inv53, have = I ? I.coins98 || 0 : G.coins || 0, say = who === P ? (t => { toast(t); SFX.deny(); }) : () => {}; if (!C || !C.guard || C.guard.dead || C.guard.mad119) return false;
+  if (C.sold) { say('"Já vendi o único passe que tinha."'); return false; }
+  if (refuse119(who)) { say('"Com o alarme a tocar não faço negócio."'); return false; }
+  if (have < CAPT119.price) { say(`Faltam-te ${CAPT119.price - have} moedas. Lá dentro: ${RARE119[C.key][0]}.`); return false; }
+  C.sold = true; C.badge.visible = false; C.guard.face = Math.atan2(who.x - C.guard.x, who.z - C.guard.z);
+  if (I) { I.coins98 = have - CAPT119.price; I.sup.passe = 1; if (!who.fogHide) { num(who.x, 2.9, who.z, 'Subornou o guarda', 'xp'); toast(`${who.name} comprou o passe da sala do capitão.`); } }
+  else { G.coins = have - CAPT119.price; P.pass119 = true; SFX.pick(3); coinHud(); banner('"Vinte moedas e não vi nada."', `Tens o passe da sala do capitão. Lá dentro: ${RARE119[C.key][0]}. Se te apanharem, o passe cai no chão.`); }
+  name119(); drawMini(); return true;
+}
+function gotPass119() { P.pass119 = true; coinHud(); toast('Tens o passe. Abre a sala do capitão.'); }
+// Abrir gasta o passe, e quem estiver perto ouve.
+function usePass119(gt, who) {
+  if (!gt.pass119) return; const C = G.capt119; if (who === P) P.pass119 = false; else who.V.inv53.sup.passe = 0;
+  C.gates.forEach(g => { g.pass119 = false; g.locked = false; }); C.open = true; C.t = G.now; coinHud(); drawMini();
+  for (const e of EN_L) if (e.rv && !e.dead && e !== who && dist(e, gt) < CAPT119.hear) e.V.knows119 = true;
+  if (who !== P && dist(P, gt) < CAPT119.hear) { sound114('porta', gt.x, gt.z); toast('Alguém abriu a sala do capitão.'); }
+}
+toggleGate = (f => function (gt) {
+  if (!gt?.pass119 || gt.open) return f(gt);
+  if (!P.pass119) { if (!bribe119(P) && (!G.capt119.guard || G.capt119.guard.dead || G.capt119.guard.mad119)) { toast('Trancado. Só abre com o passe do capitão.'); SFX.deny(); } return; }
+  usePass119(gt, P); return f(gt);
+})(toggleGate);
+updPrompt = (f => function () {
+  const el = $('iprompt'); if (el?.dataset.t119) { el.dataset.n = ''; delete el.dataset.t119; } f.apply(this, arguments); if (!el || el.style.display === 'none') return;
+  const it = interNear(); if (it === G.capt119?.it) name119(); if (!it?.gate?.pass119 || it.gate.open) return;
+  const C = G.capt119; el.dataset.t119 = '1'; el.innerHTML = `<kbd>${keyName114('KeyF')}</kbd> ` + (P.pass119 ? 'Abrir a sala do capitão' : C.sold || !C.guard || C.guard.dead || C.guard.mad119 ? 'Sala do capitão · trancada' : `Sala do capitão · passe a ${CAPT119.price} moedas (tens ${G.coins || 0})`);
+})(updPrompt);
+
+/* ---------- o guarda da porta ---------- */
+calmAI = (f => function (e, dt, i) {
+  if (!calm119(e)) return f.apply(this, arguments);
+  e.t += dt; e.aw = 0; e.invT = 0; e.ret = false; let T = null, bd = 5; for (const o of prisoners114()) { const d = dist(o, e); if (d < bd && losT(o.x, o.z, e.x, e.z)) { bd = d; T = o; } }
+  turnTo(e, T ? Math.atan2(T.x - e.x, T.z - e.z) : e.baseF, dt * 3); e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.face; return true;
+})(calmAI);
+guardSees = (f => function (e) { return calm119(e) || P.veil119 > G.now && e.sleep ? false : f.apply(this, arguments); })(guardSees);
+wakeE = (f => function (e) { return calm119(e) ? undefined : f.apply(this, arguments); })(wakeE);
+// Bater-lhe acaba o negócio: passa a ser um guarda como os outros e toca o alarme contra quem lhe bateu.
+function anger119(e, A) {
+  const C = G.capt119; e.mad119 = true; if (C) { C.badge.visible = false; INTER = INTER.filter(o => o !== C.it); }
+  num(e.x, 2.9, e.z, 'Traição!', 'crit'); wakeE(e, A); if (A !== P) G.alarmV114 = A.V ? A : null; raiseAlarm(A === P ? 'player' : 'rival');
+}
+hitEnemy = (f => function (e, dmg, o = {}) {
+  const A = !e || e.dead || o.burnTick ? null : o.npc ? o.npc === true ? null : o.npc : P; if (calm119(e) && A) anger119(e, A);
+  const back = A && !e.boss && angD(Math.atan2(A.x - e.x, A.z - e.z), e.face) > 2.18, hp = e?.hp, r = f.call(this, e, dmg, o); if (A && (A === P || A.rv) && e.hp < hp) rareHit119(A, e, back, o); return r;
+})(hitEnemy);
+killEnemy = (f => function (e) {
+  const live = e?.bribe119 && !e.dead, r = f.apply(this, arguments); if (!live || !e.dead) return r; const C = G.capt119; INTER = INTER.filter(o => o !== C?.it);
+  if (C && !C.sold) { C.sold = true; spawnLoot(supply93('passe', 1), e.x + .6, e.z + .6, true); if (fowSeen(e.x, e.z)) toast('O guarda largou o passe da sala do capitão.'); } return r;
+})(killEnemy);
+
+/* ---------- rivais: compram, abrem e levam a arma ---------- */
+function capt119(e, dt, walk) {
+  const C = G.capt119; if (!C || !e.V?.inv53 || G.now < (e.skip119 || 0)) return false; const I = e.V.inv53, g = C.guard, inside = regAt(e.x, e.z) === C.r.id, there = C.loot && LOOT.includes(C.loot);
+  if (!e.V.knows119 && g && dist(e, g) < CAPT119.know && losT(e.x, e.z, g.x, g.z)) e.V.knows119 = true;
+  if (!e.V.heard119 && (I.coins98 || 0) >= CAPT119.price) { e.V.heard119 = true; if (Math.random() < CAPT119.rumour) e.V.knows119 = true; } // com dinheiro no bolso, alguns já ouviram falar do guarda que se vende
+  let to = null, mode = '';
+  if (I.sup.passe > 0 && !C.open || C.open && there && !inside && e.V.knows119) { to = { x: C.x, z: C.z }; mode = 'a caminho da sala do capitão'; }
+  else if (!C.sold && e.V.knows119 && (I.coins98 || 0) >= CAPT119.price && g && !g.dead && !g.mad119 && !refuse119(e)) { to = g; mode = 'a subornar um guarda'; }
+  if (!to) { e.t119 = 0; return false; } if (!e.t119) e.t119 = G.now; if (G.now - e.t119 > 45) { e.t119 = 0; e.skip119 = G.now + 40; return false; }
+  e.mode95 = mode; if (walk(e, dt, to, to === g ? 1.6 : 1.2)) { if (to === g) bribe119(e); else if (inside && !there) e.V.knows119 = false; } return true;
+}
+
+/* ---------- o que cada arma do capitão faz ---------- */
+function pull119(A, T, most) { const d = dist(A, T) || 1, k = Math.min(most, Math.max(0, d - (A.r || .5) - (T.r || .5) - .3)) * 6.2; T.kx = (A.x - T.x) / d * k; T.kz = (A.z - T.z) / d * k; if (T !== P) T.kSlam = 0; lineFx([new THREE.Vector3(T.x, 1, T.z), new THREE.Vector3(A.x, .9, A.z)], 0xffd070, .2); }
+function rareHit119(A, T, back, o = {}) {
+  if (T.boss) return; const id = A === P ? o.p?.id : A.wKey53, it = hands90(A).find(q => q?.rare119 && q.key === id); if (!it) return;
+  if (id === 'espada') { if (T === P) P.chill = Math.max(P.chill || 0, 1.5); else { T.slowT = Math.max(T.slowT || 0, 1.5); T.slowF = Math.max(T.slowF || 0, .4); } }
+  else if (id === 'adaga' && back) { if (A === P && !(P.veil119 > G.now)) num(P.x, 2.9, P.z, 'Escondido 4 s', 'xp'); A.veil119 = G.now + CAPT119.veil; }
+  else if (id === 'besta') pull119(A, T, CAPT119.pull);
+  else if (id === 'alabarda' && o.p?.strong90 >= 1) pull119(A, T, 9);
+}
+hurtPlayer = (f => function (dmg, sx, sz, src, caster) {
+  const A = src || caster, back = A && !G.tgSwap && angD(Math.atan2(A.x - P.x, A.z - P.z), P.face) > 2.18, r = f.apply(this, arguments); if (r && !G.tgSwap && A?.rv) rareHit119(A, P, back); return r;
+})(hurtPlayer);
+function axeGate119(reach) {
+  if (!has119(P, 'machado1')) return; const g = GATES.filter(q => !q.open && !q.pass119 && !q.shut114 && dist(q, P) < reach + 1.4).sort((a, b) => dist(a, P) - dist(b, P))[0]; if (!g) return;
+  const was = g.locked; g.locked = false; setGate(g, true); gateLook(g); SFX.erupt(); shake(.25); noiseAt(g.x, g.z, 9); emit(g.x, 1.3, g.z, 18, [0xc8b090, 0xffd070], { solid: true, sp: 4, up: 4, life: .6, sz: .12 }); if (was) toast('O machado rebentou a fechadura.'); if (g.treasure99) goal114('cofre', 'Abriste um cofre');
+}
+// Arco silencioso: durante o disparo ninguém ouve nem te vê no mapa.
+const quiet119 = f => function () { const on = has119(P, 'arco') && !G.tgSwap; if (on) G.hush119 = true; try { return f.apply(this, arguments); } finally { if (on) G.hush119 = false; } };
+fireAtk = quiet119(fireAtk); basicAttack = quiet119(basicAttack); special114 = quiet119(special114);
+noiseAt = (f => function (x, z) { return G.hush119 && Math.hypot(P.x - x, P.z - z) < 1 ? undefined : f.apply(this, arguments); })(noiseAt);
+reveal114 = (f => function (who) { return G.hush119 && who === P ? undefined : f.apply(this, arguments); })(reveal114);
+landArrow110 = (f => function (pr) {
+  const it = pr.arrow110 && pr.lance114, r = f.apply(this, arguments); if (it?.rare119 !== 'lanca') return r; const run = G.runId103;
+  later(CAPT119.back, () => {
+    const l = LOOT.find(q => q.it === it); if (!l || G.over || G.runId103 !== run || P.recapEnd114 > G.now || P.cuff116) return;
+    lineFx([new THREE.Vector3(l.x, .4, l.z), new THREE.Vector3(P.x, 1, P.z)], 0xffd070, .25); removeLoot(l); if (!P.weaponItem && def90(P.offhand41)?.hands !== 2) { P.weaponItem = it; refreshHands90(); SFX.pick(2); } else if (!storePicked38(it)) spawnLoot(it, P.x, P.z, true);
+  }); return r;
+})(landArrow110);
+guardHit90 = (f => function (v, amount, sx, sz, projectile, src) {
+  const r = f.apply(this, arguments); if (!projectile || r !== 0 || !(amount > 0) || sx == null || !has119(v, 'escudo')) return r;
+  const a = src ? Math.atan2(src.x - v.x, src.z - v.z) : Math.atan2(sx - v.x, sz - v.z);
+  if (v === P) lineShot(P.x + Math.sin(a) * .7, P.z + Math.cos(a) * .7, a, { id: 'reflexo119', dmg: amount, alc: 15, area: .3, crit: 0, ls: 0, ter: 0, push: 0, ric: 0 }, 'shard'); else { const pr = gShot(v, a, 20, amount, 0xffd070, .18); pr.vs = src && src !== P ? src : null; }
+  num(v.x, 2.9, v.z, 'Devolvido', 'xp'); return r;
+})(guardHit90);
+// A Lança do Capitão também se atira do lado dos rivais: volta à mão, por isso não a perdem.
+rivalBlow114 = (f => function (e, d, dx, dz) {
+  if (has119(e, 'lanca') && !e.chg117 && d > 4.6 && d < 9.4 && G.now >= (e.spc114 || 0) && losT(e.x, e.z, P.x, P.z)) {
+    const T = G.tgSwap || P, F = FAM114.lanca.r, W = window.WF41.lanca, dmg = eDmg(e, e.atk) * F.mul * plate119(T, W), a = Math.atan2(dx, dz), epoch = e.interrupt90, wait = Math.max(F.wait, warn114(dmg / (T.maxHp || 130), F.wait));
+    e.spc114 = G.now + V18.rmbCd; e.cd = wait + CAPT119.back; e.casting = wait + .02; e.face = a; e.plan114 = null; reveal114(e); if (!e.fogHide) { teleShape114(e.x, e.z, a, { shape: 'line', width: .7 }, F.reach, wait, 0xff8a3a); num(e.x, 2.9, e.z, F.n, 'xp'); } else sound114('golpe', e.x, e.z);
+    later(wait, () => { if (e.dead || e.tied || e.stun > 0 || e.interrupt90 !== epoch || !has119(e, 'lanca')) return; const go = () => { gShot(e, a, 22, dmg, 0xffd070, .2).life = F.reach / 22; }; T === P ? go() : withSwap(T, go); SFX.throwS(); }); return true;
+  }
+  return f.apply(this, arguments);
+})(rivalBlow114);
+
+/* ---------- brilho nas mãos de quem a leva, mapa e arranque ---------- */
+function shine119(m, on) { const at = m?.rig?.wp; if (!at) return; if (m.shine119 && (!on || m.shine119.parent !== at)) { m.shine119.removeFromParent(); m.shine119.material.dispose(); m.shine119 = null; } if (on && !m.shine119) { m.shine119 = glowOwn(0xffc040, 1.1, [0, .55, 0]); at.add(m.shine119); } }
+updRival = (f => function () { const r = f.apply(this, arguments); if (WD && G.capt119) { shine119(P.model, hands90(P).some(q => q?.rare119)); for (const e of EN_L) if (e.rv && !e.dead) shine119(e.m, hands90(e).some(q => q?.rare119)); } return r; })(updRival);
+mapExtra114 = (f => function (x, toXY, full) {
+  f.apply(this, arguments); const C = G.capt119, g = C?.guard; if (!g || C.sold || g.dead || g.mad119 || !fowKnown(g.x, g.z)) return; const [a, b] = toXY(g.x, g.z); glyph114(x, 'coin', a, b, full ? 7 : 5, '#ffd070');
+})(mapExtra114);
+startFloor = (f => function (n) { const r = f.apply(this, arguments); G.capt119 = null; if (n === 1 && !G.lobby && !G.tut115) setupCapt119(); coinHud(); return r; })(startFloor);
+newGame = (f => function () { P.veil119 = 0; P.pass119 = false; G.hush119 = false; G.capt119 = null; shine119(P.model, false); return f.apply(this, arguments); })(newGame);
+{ const st = document.createElement('style'); st.textContent = '#coin13,#match114 small,.pts114{font-family:Verdana,Arial,sans-serif!important;font-size:12px}'; document.head.appendChild(st); }
+
 
 
 }
