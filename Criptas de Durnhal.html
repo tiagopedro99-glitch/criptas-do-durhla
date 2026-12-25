@@ -21885,6 +21885,7 @@ updRival = (f => function () { for (const e of EN_L) if (e.rv && e.chg117) tickC
 function rivalBlow114(e, d, dx, dz) {
   const id = window.WF41[e.wKey53] ? e.wKey53 : 'punhos', W = window.WF41[id], F = FAM114[id], T = G.tgSwap || P;
   if (!losT(e.x, e.z, P.x, P.z)) return false; e.skill112 ??= .65;
+  if (e.chg117 && (e.planW114 !== id || e.chg117.hand !== hands90(e)[0])) dropChg117(e, true); // mudou de arma ou ficou sem ela a meio da carga
   if (!e.chg117 && (e.plan114 == null || e.planW114 !== id || G.now > e.planT114)) { e.plan114 = rivalPlan114(e, id, d); e.planW114 = id; e.planT114 = G.now + 1; }
   let kind = e.plan114; if (kind === 'r' && (d < F.r.rv[0] || d > F.r.rv[1])) kind = 'n';
   const r = kind === 'r' ? F.r : null, c = { ...W, ...(kind === 'c' ? F.c : r) }, reach = W.ranged ? W.reach + (kind === 'c' ? F.far || 0 : 0) : c.reach;
