@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v115.1</title>
+<title>Criptas de Durnhal v115.2</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -2244,12 +2244,12 @@ function ask98(i){
  keysOff();hideTip();G.paused=true;
  const store=!isTech90(ab.id)&&!stock93(ab.id);
  $('what98').textContent='Queres mesmo retirar '+AB(ab.id).n+' da tecla '+KEYS[i]+'?';
- $('note98').textContent=store?(EQUIP.includes(null)?'O tomo volta para o inventário.':'O inventário está cheio. O tomo ficará aos teus pés.'):isTech90(ab.id)?'Podes voltar a atribuir a técnica em Y.':'Os objetos ficam no inventário.';
+ $('note98').textContent=store?(EQUIP.includes(null)?'O tomo volta para o inventário.':'O inventário está cheio. O tomo ficará aos teus pés.'):isTech90(ab.id)?'Podes voltar a atribuir a técnica em Y.':(ab.stock116||[]).filter(Boolean).length>EQUIP.filter(x=>!x).length?'O inventário está cheio. O que não couber fica aos teus pés.':'As unidades voltam para o inventário.';
  box.onclose=()=>{
    G.paused=false;
    if(box.returnValue!=='sim'||SLOTS[i]!==ab)return;
    SLOTS[i]=null;
-   if(store){const it={kind:'tome',ab};const k=EQUIP.indexOf(null);if(k>=0)EQUIP[k]=it;else drop90(it)}
+   if(store){const it={kind:'tome',ab};const k=EQUIP.indexOf(null);if(k>=0)EQUIP[k]=it;else drop90(it)}else back116(ab);
    closePanel();calcStats();renderBar();renderInv();toast('Tecla '+KEYS[i]+' livre.');
  };
  box.returnValue='nao';box.showModal();$('no98').focus()
@@ -2332,6 +2332,29 @@ function sling93(g){
   return true;
 }
 function itemSlot93(id){return SLOTS.findIndex(a=>a?.id===id);}
+// Um objeto numa tecla traz as suas unidades consigo (stock116) e deixa livre o espaço do inventário.
+const kept116=()=>SLOTS.map(a=>a&&a.stock116).filter(Boolean);
+const same116=(it,id)=>!!it&&(it.kind==='supply'&&it.id===id||matches98(it,id));
+function join116(L,it){
+  const q=it.kind==='supply'?'qty':it.kind==='cons25'?'q':null,o=q&&L.find(o=>o&&o.kind===it.kind&&(o.id===it.id&&o.k===it.k));
+  if(o)o[q]=(o[q]||1)+(it[q]||1);else L.push(it);
+}
+function take116(id){
+  const L=[];for(const arr of [EQUIP,BAG])arr.forEach((it,k)=>{if(same116(it,id)){arr[k]=null;join116(L,it)}});
+  return L;
+}
+// Chama-se depois de mudar a tecla: o que lá estava volta ao inventário e, se não couber, fica no chão.
+function back116(ab){
+  const L=(ab?.stock116||[]).filter(Boolean);if(!L.length||SLOTS.includes(ab))return;
+  ab.stock116=null;let out=0;
+  for(const it of L){const k=EQUIP.indexOf(null);if(k>=0)EQUIP[k]=it;else{drop90(it);out++}}
+  if(out)toast('Sem espaço: '+AB(ab.id).n+' ficou no chão.');
+}
+// O que se apanha de um objeto que já está numa tecla vai direto para ela, mesmo com o inventário cheio.
+function keep116(it){
+  const ab=SLOTS.find(a=>a&&stock93(a.id)&&same116(it,a.id));if(!ab)return false;
+  join116(ab.stock116??=[],it);renderInv();renderBar();return true;
+}
 function setItem93(id,i){
   if(!supplyCount34(id)||i<0||i>3||!stock93(id))return;
   if(SLOTS.some(a=>a?.id===id))return;
@@ -2342,7 +2365,7 @@ function setItem93(id,i){
     arr[k]={kind:'tome',ab:old};
   }
   G.aimK=null;
-  SLOTS[i]={id,mods:[],lvl:1,ready:0,free:true};
+  SLOTS[i]={id,mods:[],lvl:1,ready:0,free:true,stock116:take116(id)};back116(old);
   if(pending)cancelPending();
   closePanel();renderBar();renderInv();SFX.learn();
   toast(AB(id).n+' em '+KEYS[i]+' · mantém para apontar e larga para usar.');
@@ -2360,7 +2383,7 @@ function bindStock93(it){
 function unbindStock93(i){
   if(!stock93(SLOTS[i]?.id))return;
   if(G.aimK===i)G.aimK=null;
-  SLOTS[i]=null;closePanel();renderBar();renderInv();toast('Tecla livre. Os objetos ficam no inventário.');
+  const old=SLOTS[i];SLOTS[i]=null;back116(old);closePanel();renderBar();renderInv();toast('Tecla livre.');
 }
 function remote93(id){return id==='remota'&&GTR.some(t=>t.k==='remota');}
 function counts93(){
@@ -4475,7 +4498,7 @@ function learn(i, ab) {
   const atk = isAtk(ab.id); if (atk) i = 4;
   const old = abAt(i);
   if (old && old.lvl > 1) { P.sp += old.lvl - 1; later(.9, () => toast(`Recuperaste ${old.lvl - 1} ponto${old.lvl > 2 ? 's' : ''} de habilidade.`)); }
-  ab.ready = 0; ab.lvl = 1; if (atk) ATK = ab; else SLOTS[i] = ab; renderBar(); renderInv();
+  ab.ready = 0; ab.lvl = 1; if (atk) ATK = ab; else { SLOTS[i] = ab; back116(old); } renderBar(); renderInv();
   const btn = slotBtn(i); anim(btn, 'learn'); domBurst(btn, AB(ab.id).c, 22);
   SFX.learn(); banner(abName(ab), atk ? 'Novo ataque básico' : `Nova habilidade: ${keyT(i).toLowerCase()}`); const c = new THREE.Color(AB(ab.id).c).getHex(); ringFx(P.x, P.z, 3, c, .6); emit(P.x, 1, P.z, 40, c, { sp: 5, up: 6, life: .9 });
   if (panelI === i) openPanel(i);
@@ -4890,9 +4913,9 @@ function cast(i, src) {
   if(stock93(ab.id)&&(!readyBody90()||P.cw||P.aw||P.chg||P.block41||P.dsh||P.dash||P.tie||P.carry||P.hideObj||P.hold14||P.fall!=null||P.air>0))return;
   if(meal99(ab.id)){eat99(ab.id);return}
   if(food98(ab.id)){
-    const k=EQUIP.findIndex(o=>matches98(o,ab.id));if(k<0)return;
-    if(EQUIP[k].kind==='cons25')consUse25(k);
-    else if(P.hp<P.maxHp){heal(Math.round(P.maxHp*.38));EQUIP[k]=null;SFX.potion();renderInv()}else toast('A vida já está completa.');
+    const arr=[...kept116(),EQUIP].find(a=>a.some(o=>matches98(o,ab.id)));if(!arr)return;const k=arr.findIndex(o=>matches98(o,ab.id));
+    if(arr[k].kind==='cons25')consUse25(k,arr);
+    else if(P.hp<P.maxHp){heal(Math.round(P.maxHp*.38));arr[k]=null;SFX.potion();renderInv()}else toast('A vida já está completa.');
     return;
   }
   if(ab.id==='pedra'&&src==='click')return;
@@ -6663,7 +6686,7 @@ function choosePick(n) {
   const reward=PK?.opts[n];
   if(reward?.k==='supply93'){
     const it=reward.it;pickDone();
-    if(storePicked38(it))toast(itemName(it)+' · botão direito no inventário para atribuir uma tecla.');
+    if(storePicked38(it))toast(itemName(it)+' · botão direito: pôr numa tecla.');
     else {spawnLoot(it,P.x,P.z,true);toast('Inventário cheio. O objeto ficou aos teus pés.');}
     return;
   }
@@ -6933,7 +6956,7 @@ function applyPending(i) {
   }
   if(pending && EQUIP[pending.bi]!==pending.it){cancelPending();return;}
   const pd = pending, btn = slotBtn(i);
-  if (pd.it.kind === 'tome') { if (i === 4) { anim(btn, 'deny'); SFX.deny(); return; } const prior=SLOTS[i];EQUIP[pd.bi]=prior&&!stock93(prior.id)&&!isTech90(prior.id)?{kind:'tome',ab:prior}:null;cancelPending();SLOTS[i]=pd.it.ab;renderBar();renderInv(); return; }
+  if (pd.it.kind === 'tome') { if (i === 4) { anim(btn, 'deny'); SFX.deny(); return; } const prior=SLOTS[i];EQUIP[pd.bi]=prior&&!stock93(prior.id)&&!isTech90(prior.id)?{kind:'tome',ab:prior}:null;cancelPending();SLOTS[i]=pd.it.ab;back116(prior);renderBar();renderInv(); return; }
   const ab = abAt(i);
   if (!canTake(ab, pd.it.mod)) { anim(btn, 'deny'); SFX.deny(); toast(!ab ? 'Esse espaço está vazio.' : isPas(ab.id) && !pasRunes(ab.id).includes(pd.it.mod) ? `As passivas só aceitam runas ${pasRunes(ab.id).map(k => mn(k)).join(' e ')}.` : ab.mods.some(m => m.k === pd.it.mod) ? 'Essa habilidade já tem esta runa.' : `Sem espaço: já tem 2 ${MODS[pd.it.mod].t === 'p' ? 'prefixos' : 'sufixos'}. Destrói uma runa (botão direito na habilidade).`); return; }
   ab.mods.push({ k: pd.it.mod, r: pd.it.r }); EQUIP[pd.bi] = null; cancelPending(); renderBar();
@@ -7611,7 +7634,7 @@ function bankRun(kind) {
   new Set([...SLOTS,...Object.values(P.tech90||{})]).forEach(a => { if (!a) return; if (a.free||isTech90(a.id)||stock93(a.id)) { a.mods.forEach(m => SAVE.stash.push({ kind: 'rune', mod: m.k, r: m.r })); return; } const b = lv(a); delete b.free; delete b.ch; delete b.chT; SAVE.stash.push({ kind: 'tome', ab: b }); });
   if(ATK?.w41)for(const m of ATK.mods)SAVE.stash.push({kind:'rune',mod:m.k,r:m.r});
   if (ATK && !ATK.w41 && (ATK.id !== HEROES[G.hero].atk || ATK.mods.length)) SAVE.stash.push({ kind: 'tome', ab: lv(ATK) });
-  EQUIP.forEach(it => { if (it) SAVE.stash.push(cpy(it)); });
+  [...EQUIP, ...kept116().flat()].forEach(it => { if (it) SAVE.stash.push(cpy(it)); });
   BAG.forEach((it, i) => { if (it) { const x = cpy(it); if (x.kind === 'tome') x.ab = lv(x.ab); SAVE.stash.push(x); } BAG[i] = null; });
   SAVE.dashM = SAVE.dashM || []; (P.dashM || []).forEach(k => { if (!SAVE.dashM.includes(k) && SAVE.dashM.length < V10.dashSlots) SAVE.dashM.push(k); });
   SAVE.runActive = null; SAVE.runs++; SAVE.esc++; SAVE.relics += G.relicsRun || 0; SAVE.best = Math.max(SAVE.best || 0, G.floor); saveNow();
@@ -14728,12 +14751,12 @@ function bagAddCons25(s) {
   const i = EQUIP.indexOf(null); if (i < 0) return false;
   EQUIP[i] = { kind: 'cons25', k: s.n, n: s.n, d: s.d, p: s.p, ic: emo25(s.n), q: 1 }; renderInv(); return true;
 }
-function consUse25(i) {
-  const it = EQUIP[i]; if (!it || it.kind !== 'cons25' || !G.run || G.over) return;
+function consUse25(i, arr = EQUIP) {
+  const it = arr[i]; if (!it || it.kind !== 'cons25' || !G.run || G.over) return;
   const fn = CONS25[it.k] || consFind25(it.k);
-  if (!fn) { toast(`${it.n} estragou-se. Deitaste-o fora.`); EQUIP[i] = null; renderInv(); return; }
+  if (!fn) { toast(`${it.n} estragou-se. Deitaste-o fora.`); arr[i] = null; renderInv(); return; }
   fn(); SFX.potion(); emit(P.x, 1.2, P.z, 14, [0xf3d58a, 0xffffff], { sp: 2, up: 3, life: .5, sz: .08 }); toast(`${it.n}: ${it.d}`);
-  if (--it.q <= 0) EQUIP[i] = null; renderInv();
+  if (--it.q <= 0) arr[i] = null; renderInv();
 }
 itemIcon = (f => function (it) { return it && it.kind === 'cons25' ? `<span class="emo25">${it.ic}</span>${it.q > 1 ? `<b class="q25">${it.q}</b>` : ''}` : f(it); })(itemIcon);
 itemName = (f => function (it) { return it && it.kind === 'cons25' ? it.n + (it.q > 1 ? ` ×${it.q}` : '') : f(it); })(itemName);
@@ -16056,9 +16079,9 @@ startFloor = function(n) {
 
 // Os seis espaços do HUD são agora a primeira fila do inventário. Os restantes
 // itens passam para a mochila apenas quando os seis espaços estão ocupados.
-function _supplyArrays38() { return [EQUIP, BAG]; }
+function _supplyArrays38() { return [...kept116(), EQUIP, BAG]; }
 function _isSupply38(it, id) { return !!(it && it.kind === 'supply' && (!id || it.id === id)); }
-supplyCount34 = function(id) {if(food98(id))return EQUIP.reduce((n,it)=>n+(matches98(it,id)?it.q||1:0),0);
+supplyCount34 = function(id) {if(food98(id))return [...kept116(),EQUIP].reduce((s,a)=>s+a.reduce((n,it)=>n+(matches98(it,id)?it.q||1:0),0),0);
   return (id==='corda'?hands90().filter(it=>it?.key==='corda').length+_supplyArrays38().reduce((s,a)=>s+a.filter(o=>o?.kind==='weapon'&&o.key==='corda').length,0):0)+_supplyArrays38().reduce((sum, arr) => sum + arr.reduce((n, it) => n + (_isSupply38(it, id) ? (it.qty || 1) : 0), 0), 0);
 };
 addSupply34 = function(id, qty = 1, x, z) {
@@ -16066,6 +16089,7 @@ addSupply34 = function(id, qty = 1, x, z) {
     const stack = arr.find(it => _isSupply38(it, id));
     if (stack) { stack.qty = (stack.qty || 1) + qty; renderInv(); return true; }
   }
+  if (keep116({ kind: 'supply', id, qty })) return true;
   let i = EQUIP.indexOf(null), target = EQUIP;
   if (i < 0) { i = BAG.indexOf(null); target = BAG; }
   if (i >= 0) { target[i] = { kind: 'supply', id, qty }; renderInv(); return true; }
@@ -16094,7 +16118,7 @@ consumeSupply34 = function(id, qty = 1) {
 };
 function storePicked38(it) {
   if(it.kind==='supply'&&it.id==='ouro99'){addCoins(it.qty,P.x,P.z,'Recolheste moedas.');return true}if (it.kind === 'supply') return addSupply34(it.id, it.qty || 1);
-  if (wear115(it)) return true;
+  if (wear115(it) || keep116(it)) return true;
   let i = EQUIP.indexOf(null), arr = EQUIP;
   if (i < 0) { i = BAG.indexOf(null); arr = BAG; }
   if (i < 0) return false;
@@ -16119,7 +16143,7 @@ pickup = function(l) {
   else if(pile94(it))toast(stoneHint94());
   else if (it.kind === 'weapon') toast(`${itemName(it)} · botão direito para ver opções.`);
   else if (it.kind === 'guardGear') { if (P.guardArmor?.[it.slot] !== it) toast(`${itemName(it)} · botão direito para ver opções.`); }
-  else if (it.kind === 'supply') toast(itemName(it)+(stock93(it.id)?(itemSlot93(it.id)>=0?' · tecla '+KEYS[itemSlot93(it.id)] : ' · botão direito no inventário para atribuir uma tecla.'):' guardado no inventário.'));
+  else if (it.kind === 'supply') toast(itemName(it)+(stock93(it.id)?(itemSlot93(it.id)>=0?' · tecla '+KEYS[itemSlot93(it.id)] : ' · botão direito: pôr numa tecla.'):' guardado no inventário.'));
   else if (it.kind === 'eq') toast(`Equipaste: ${itemName(it)}.`);
   else toast(`${itemName(it)} guardado no inventário.`);
   emit(l.x, .55, l.z, 14, new THREE.Color(itemColor(it)).getHex(), { sp: 3, up: 4, life: .5 });
@@ -17622,9 +17646,9 @@ body:not(.run49) #log49{display:none}`;
   window.armorOf53 = e => (isP53(e) ? e.armL53 || 0 : null);
 
   // 2. apanhar coisas
-  function space98(I){
+  function space98(I,e){
     const capacity=3+(I.sup.mochila?6:0)+(I.sup.sacola?3:0);
-    const stacks=Object.keys(I.sup).filter(k=>I.sup[k]>0&&k!=='mochila'&&k!=='sacola').length;
+    const stacks=Object.keys(I.sup).filter(k=>I.sup[k]>0&&k!=='mochila'&&k!=='sacola'&&!(tools93.includes(k)&&e.abs.some(a=>a.id===k))).length;
     return capacity-stacks-I.pots-Number(!!I.pull95&&I.pull95.key!=='corda')-Number(!!I.ranged&&!!I.melee&&!stone94(I.melee));
   }
   function want53(e, it) {
@@ -17633,7 +17657,7 @@ body:not(.run49) #log49{display:none}`;
     if(it.kind==='supply'&&it.id==='ouro99')return .8;
     if(it.kind==='supply'&&meal99(it.id))return !e.heal99&&e.hp<e.maxHp?3:0;
     if(it.kind==='supply'&&['mochila','sacola'].includes(it.id))return I.sup[it.id]?0:3;
-    if(space98(I)<=0){
+    if(space98(I,e)<=0){
       if(it.kind==='potion'||it.kind==='supply'&&!I.sup[it.id])return 0;
       if(it.kind==='weapon'&&(has90(it,'Pull')&&(!I.pull95||I.pull95.key==='corda')||
         ranged53(it.key)&&!I.ranged&&I.melee&&!stone94(I.melee)||
@@ -17698,7 +17722,7 @@ body:not(.run49) #log49{display:none}`;
       else I.coins98=(I.coins98||0)+RI(3,10);
     }
     if(reward){const {id,qty}=reward;
-      if(I.sup[id]>0||space98(I)>0)I.sup[id]=(I.sup[id]||0)+(qty||1);
+      if(I.sup[id]>0||space98(I,e)>0)I.sup[id]=(I.sup[id]||0)+(qty||1);
       else spawnLoot({kind:'supply',id,qty:qty||1},e.x,e.z,true);
     }
     noiseAt(it.x, it.z, 2.4); apply53(e); if (!e.fogHide) num(e.x, 2.9, e.z, 'Revista…', 'xp');
@@ -17845,7 +17869,7 @@ body:not(.run49) #log49{display:none}`;
       if(o.used||Math.abs(o.x-e.x)>12||Math.abs(o.z-e.z)>12)continue;
       const d=dist(e,o);if(d>12)continue;
       if(o.prop94)offer(o,'prop',want53(e,o.prop94),d,1.83);
-      else if(o.prop14==='pedra'&&(I.sup.pedra||space98(I)>0)&&I.sup.pedra<(I.ranged?.key==='fisga'?5:2))offer(o,'stone',I.melee?1.4:3.3,d,1.45);
+      else if(o.prop14==='pedra'&&(I.sup.pedra||space98(I,e)>0)&&I.sup.pedra<(I.ranged?.key==='fisga'?5:2))offer(o,'stone',I.melee?1.4:3.3,d,1.45);
       else if(o.box99&&o.box99.items.some(it=>want53(e,it)))offer(o,'search',1.45,d,o.box99.ob.r+1.15);
       else if(o.name?.startsWith('Revistar')&&(o.rope91!=null||o.fixed91||o.name.includes('mesa')||o.name.includes('caixote')))
         offer(o,'search',!I.melee&&!I.sup.pedra?2.8:1.05,d,1.94);
@@ -21037,7 +21061,7 @@ function bind90(id,i){
     const arr=BAG.includes(null)?BAG:EQUIP,k=arr.indexOf(null);if(k<0)return false;
     arr[k]={kind:'tome',ab:SLOTS[i]};
   }
-  SLOTS[i]=ab;renderBar();renderInv();return true;
+  const prior116=SLOTS[i];SLOTS[i]=ab;back116(prior116);renderBar();renderInv();return true;
 }
 function buy90(id){
   const n=window.DurnhalSkillTree.find(n=>n.id===id);
@@ -21084,11 +21108,11 @@ tipItem=function(it,ground){
   }
   if(pile94(it)){
     const count=hands90().filter(stone94).length,idx=itemSlot93('pedra');
-    return '<b>Pedra</b><small>'+supplyCount34('pedra')+' no inventário · '+count+' em uso</small>15 de dano base por murro · punho vazio 12. No ar, Esmagamento atordoa 0,65 s. Com Duas armas podes usar duas pedras.<br>O arremesso e a fisga gastam uma pedra por disparo.'+(idx>=0?'<br>Atirar pedra · '+KEYS[idx]:'')+'<em>'+(ground?'F para apanhar':stoneHint94())+'</em>';
+    return '<b>Pedra</b><small>'+'Tens '+supplyCount34('pedra')+' · '+count+' em uso</small>15 de dano base por murro · punho vazio 12. No ar, Esmagamento atordoa 0,65 s. Com Duas armas podes usar duas pedras.<br>O arremesso e a fisga gastam uma pedra por disparo.'+(idx>=0?'<br>Atirar pedra · '+KEYS[idx]:'')+'<em>'+(ground?'F para apanhar':stoneHint94())+'</em>';
   }
   if(it.kind==='supply'&&stock93(it.id)){
     const slot=itemSlot93(it.id);
-    return '<b style="color:'+itemColor(it)+'">'+esc(itemName(it))+'</b><small>Consumível · '+supplyCount34(it.id)+' no inventário</small>'+esc(AB(it.id).d)+'<em>'+(ground?'F para apanhar':slot<0?'Botão direito para atribuir uma tecla.':'Tecla '+KEYS[slot]+' · uma unidade por utilização.')+'</em>';
+    return '<b style="color:'+itemColor(it)+'">'+esc(itemName(it))+'</b><small>Consumível · tens '+supplyCount34(it.id)+'</small>'+esc(AB(it.id).d)+'<em>'+(ground?'F para apanhar':slot<0?'Botão direito para o pôr numa tecla. Deixa de ocupar espaço.':'Tecla '+KEYS[slot]+' · uma unidade por utilização.')+'</em>';
   }
   if(!handItem90(it)){const h=tipItemOld90(it,ground);return ground?h:h.replace(/<em>[\s\S]*?<\/em>/g,'')+'<em>Botão direito para ver opções.</em>'}
   const w=def90(it);
@@ -21139,7 +21163,7 @@ tipAb=function(i){
   }
   if(stock93(ab?.id)){
     const id=ab.id,k=KEYS[i],n=supplyCount34(id);
-    return '<b>'+esc(AB(id).n)+'</b><small>'+n+' no inventário · '+metres90(AB(id).alc)+'</small>'+esc(AB(id).d)+'<br>'+(remote93(id)?'Volta a premir '+k+' para detonar sem gastar outra carga.':'Mantém '+k+' para apontar e larga para usar.')+'<em>Botão direito para confirmar a remoção.</em>';
+    return '<b>'+esc(AB(id).n)+'</b><small>'+n+(n===1?' unidade':' unidades')+' nesta tecla · '+metres90(AB(id).alc)+'</small>'+esc(AB(id).d)+'<br>'+(remote93(id)?'Volta a premir '+k+' para detonar sem gastar outra carga.':'Mantém '+k+' para apontar e larga para usar.')+'<em>Botão direito para confirmar a remoção.</em>';
   }
   if(i===4&&bow103(ab.id))return tipItem(P.weaponItem,true).replace('F para apanhar',supplyCount34('seta')+' setas disponíveis');
   if(i===4&&ab.id==='fisga')return '<b>Fisga</b><small>'+supplyCount34('pedra')+' pedras · duas mãos</small>'+WP34.fisga.desc+'<br>'+metres90(abParams(ab).alc)+' · '+Math.round(abParams(ab).dmg+(P.weaponItem?.dmgBonus||0))+' de dano';
@@ -21278,7 +21302,7 @@ function farCell114() {
   return L[0] || MAP.list.find(r => r.type === 'cell');
 }
 function dropAll114(x, z) {
-  const I = [P.weaponItem, P.offhand41, ...Object.values(P.guardArmor || {}), ...EQUIP, ...BAG].filter((it, i, a) => it && a.indexOf(it) === i);
+  const I = [P.weaponItem, P.offhand41, ...Object.values(P.guardArmor || {}), ...EQUIP, ...BAG, ...kept116().flat()].filter((it, i, a) => it && a.indexOf(it) === i);
   P.weaponItem = P.offhand41 = P.heldItem39 = null; P.guardArmor = {}; P.pots = 0; EQUIP.fill(null); BAG.fill(null); SLOTS.forEach((a, i) => { if (a && !isTech90(a.id)) SLOTS[i] = null; });
   I.forEach((it, n) => after114(.2 + n * .08, () => spawnLoot(it, x, z)));
   syncAtk90(); updateWeaponVisual34(); renderBar(); renderInv();
