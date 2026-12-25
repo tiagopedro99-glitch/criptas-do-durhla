@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v114</title>
+<title>Criptas de Durnhal v115</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -1040,7 +1040,7 @@ body.lobby #qt13{display:none}
 .fixed-mode{display:flex;align-items:center;min-height:28px;padding:4px 9px;border:1px solid #57452b;border-radius:4px;background:#17110c;color:#e5c27b;font:700 12px Cinzel,serif;letter-spacing:.04em}
 </style>
 <style>
-#abil .ab .stock93{position:absolute;bottom:2px;right:2px;z-index:5;padding:1px 5px;background:#1f170f;border:1px solid #bf985c;border-radius:4px;color:#ffe8b5;font:bold 13px Alegreya Sans,sans-serif;line-height:15px;pointer-events:none}
+#abil .ab .stock93{position:absolute;bottom:2px;right:2px;z-index:5;padding:1px 5px;background:#1f170f;border:1px solid #bf985c;border-radius:4px;color:#fff;font:700 15px/17px Verdana,Arial,sans-serif!important;pointer-events:none}
 #abil .ab.dry93 svg,#abil .ab.needs93 svg{opacity:.42;filter:grayscale(1)}
 #abil .ab.dry93 .stock93{color:#ffb39c;border-color:#c66754}
 #abil .ab.needs93:after{content:'Arma';position:absolute;bottom:2px;right:2px;color:#ffcd9b;font:bold 11px sans-serif;background:#281811;padding:1px 3px;pointer-events:none}
@@ -1135,6 +1135,9 @@ body.lobby #qt13{display:none}
   <h3>Escolhe o teu prisioneiro</h3>
   <div class="cards sm" id="heroes"></div>
   <div id="kit12"></div>
+  <h3 class="h115">Como queres jogar?</h3>
+  <div id="plans115" role="group" aria-label="Build"></div>
+  <p class="sub" id="plan115T"></p>
   <div hidden><button id="reroll"></button><div id="starts"></div></div>
   <details class="ctlw"><summary>Controlos</summary>
   <div class="ctl">
@@ -1145,10 +1148,12 @@ body.lobby #qt13{display:none}
     <span>Ataque depois da esquiva</span><span>+20% de alcance durante 0,5 s. Igual em todas as armas.</span>
     <span><kbd>Shift</kbd> · <kbd>Espaço</kbd> · <kbd>Ctrl</kbd></span><span>esquivar na direção do movimento · saltar · agachar (atrás de um móvel baixo ninguém te vê)</span>
     <span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>C</kbd></span><span>mantém para apontar e larga para usar uma técnica, uma armadilha ou uma bomba</span>
-    <span><kbd>Y</kbd></span><span>talentos. Começas com 3 pontos, ganhas 1 por minuto nos primeiros 4 minutos e 1 por cada objetivo: abrir um cofre, estudar na biblioteca, vencer um rival.</span>
+    <span><kbd>Y</kbd></span><span>talentos. Começas com 3 pontos, ganhas 1 por minuto nos primeiros 4 minutos e 1 por cada objetivo, até 3: abrir um cofre, estudar na biblioteca, vencer um rival, desarmar uma armadilha, atravessar três salas com guardas seguidas sem seres visto.</span>
     <span><kbd>F</kbd></span><span>usar, revistar ou apanhar o que estiver perto. Por trás de um guarda calmo ou atordoado: amarrar sem alarme. Depois F carrega o corpo e F larga-o.</span>
     <span>Despistar guardas</span><span>só sabem onde estás enquanto te veem. Sai da vista: vão ao último sítio onde te viram e procuram à volta. Fecha um portão, atira uma pedra ou passa junto de outro prisioneiro.</span>
     <span>Cones dos guardas</span><span>lisos: calmos. Às riscas com ?: desconfiam ou procuram. Cheios com !: estão a ver-te.</span>
+    <span>Armadilhas</span><span>há arames com sino à entrada de salas com prémio. Agachado, vês as armadilhas a 3 m. Agacha-te junto delas e carrega em <kbd>F</kbd>: ao fim de 2 s ficas com elas. Saltar passa por cima.</span>
+    <span>Barris com uma gota</span><span>um golpe ou uma pedra parte-os. O óleo abranda quem o pisa e arde 1 s depois de tocar numa luz acesa.</span>
     <span>Portas trancadas</span><span>F junto da porta e fica 5 s a forçar a fechadura (só a primeira vez). Afastar-te desiste.</span>
     <span><kbd>I</kbd> · inventário</span><span>botão direito num objeto para equipar, guardar, colocar na barra ou largar</span>
     <span><kbd>1</kbd> a <kbd>6</kbd></span><span>usar o objeto do respetivo espaço rápido</span>
@@ -1161,7 +1166,8 @@ body.lobby #qt13{display:none}
     <span><kbd>G</kbd></span><span>só na cidade: conversar com civis, vendedores e guardas desconfiados</span>
   </div></details>
   <p class="sub" id="stLoad"></p>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn" id="go">Começar a fuga</button><button class="btn alt" id="stBack">Voltar ao esconderijo</button></div>
+  <p class="sub" id="tutT115">Primeira vez? O treino mostra-te o essencial em 90 s, sem rivais.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn" id="go">Começar a fuga</button><button class="btn alt" id="tutGo115" type="button">Treino (90 s)</button><button class="btn alt" id="stBack">Voltar ao esconderijo</button></div>
 </div>
 <canvas id="bigMap" hidden></canvas>
 <div class="ov" id="pickOv" hidden><h2 id="pkT">Subiste de nível</h2><p class="sub" id="pkS"></p><div class="cards" id="pkC"></div><p class="sub">Clica numa carta ou carrega no número dela</p></div>
@@ -6497,7 +6503,7 @@ function updPlayer(dt) {
   if (tieTick(dt)) return;
   if (hideTick(dt)) return;
   if (updPlayerX(dt)) return;
-  const ap = abParams(ATK), chill = P.chill > 0, hs = P.haste ? P.haste.v : 0, ms = 6 * MV() * speedK114(P) * (1 + ST.ms / 100 + hs) * (chill ? .6 : 1) * (P.buff ? 1.1 : 1) * (RL && RL.st === 'player' && !has114('maoLeve') ? 1 - RELIC.carrySlow / 100 : 1) * (P.carry ? TIE.carrySlow / 100 : 1), range = ap.alc, aspd = ap.vel * (chill ? .8 : 1);
+  const ap = abParams(ATK), chill = P.chill > 0, hs = P.haste ? P.haste.v : 0, ms = 6 * MV() * speedK114(P) * oilK115(P) * (1 + ST.ms / 100 + hs) * (chill ? .6 : 1) * (P.buff ? 1.1 : 1) * (RL && RL.st === 'player' && !has114('maoLeve') ? 1 - RELIC.carrySlow / 100 : 1) * (P.carry ? TIE.carrySlow / 100 : 1), range = ap.alc, aspd = ap.vel * (chill ? .8 : 1);
   P.atk -= dt; P.swing = Math.max(0, P.swing - dt); if (P.atkLock > 0) P.atkLock -= dt;
   if (ST.regen) heal(ST.regen * dt, true);
   updPas(dt); updWind(dt);
@@ -15890,7 +15896,7 @@ const _setHeroModel34=setHeroModel;setHeroModel=function(kind){const old=P.model
 const _newGame34=newGame;newGame=function(){_newGame34();P.weaponItem=null;P.guardArmor={};P.pots=0;P.gearRunePending34=null;P.block41=null;syncAtk90();SLOTS.fill(null);EQUIP.fill(null);BAG.fill(null);updateWeaponVisual34();updateGuardVisual34();calcStats();renderBar();renderInv();};
 const _loadRun34=loadRun;loadRun=function(){EQUIP.length=3;P.packs98={};_loadRun34();P.weaponItem=null;P.guardArmor={};P.pots=0;P.gearRunePending34=null;syncAtk90();SLOTS.fill(null);EQUIP.fill(null);BAG.fill(null);};
 HEROES.ladino.atk='punhos';SEL.hero='ladino';SEL.ab=null;SEL.opts=[];
-function renderStart34(){$('heroes').innerHTML='<div class="prisonStart34"><b>SEM CLASSE · SEM EQUIPAMENTO</b><p>Entras nas masmorras como um prisioneiro comum. Luta com os punhos até encontrares uma arma. A técnica que aprenderes fica contigo durante a fuga, mesmo que largues o equipamento. Os tomos dão-te feitiços.</p></div>';$('starts').innerHTML='<div class="prisonStart34 sub"><b>O QUE CONSEGUIRES, FICA TEU</b><p>F inspeciona durante 1 s. Botão direito pega nos recipientes. Mantém premido e larga para lançar. Encontra pedras, corda e correntes. Procura fisgas nos pátios e arquivos.</p></div>';$('reroll').hidden=true;const h=$('start').querySelector('h3');if(h)h.textContent='A fuga começa sem nada';}
+function renderStart34(){$('heroes').innerHTML='<div class="prisonStart34"><b>SEM CLASSE · SEM EQUIPAMENTO</b><p>Entras nas masmorras como um prisioneiro comum. Luta com os punhos até encontrares uma arma. A técnica que aprenderes fica contigo durante a fuga, mesmo que largues o equipamento. Armadura que apanhes veste-se logo, se essa parte do corpo estiver livre.</p></div>';$('starts').innerHTML='<div class="prisonStart34 sub"><b>O QUE CONSEGUIRES, FICA TEU</b><p>F inspeciona durante 1 s. Botão direito pega nos recipientes. Mantém premido e larga para lançar. Encontra pedras, corda e correntes. Procura fisgas nos pátios e arquivos.</p></div>';$('reroll').hidden=true;const h=$('start').querySelector('h3');if(h)h.textContent='A fuga começa sem nada';}
 renderStart=renderStart34;rollStartOpts=function(){SEL.hero='ladino';SEL.ab=null;SEL.opts=[];renderStart34();};
 const _startFloor34=startFloor;startFloor=function(n){_startFloor34(n);if(n===1&&!G.lobby&&G.pCell){G.searchGranted34={gazua:false};spawnOpeningGuard34();}else if(n>2&&!G.lobby)scatterStones34();renderInv();};
 function spawnOpeningGuard34(){const rooms=MAP.list.filter(r=>r.type==='normal'&&r!==MAP.start).sort((a,b)=>Math.hypot(a.cx-P.x,a.cz-P.z)-Math.hypot(b.cx-P.x,b.cz-P.z));const r=rooms[0];if(!r)return;const at=freeSpot(0,1,160,r),e=spawnEnemy('goblin',at[0],at[1],0,{room:r.id});e.maxHp=e.hp=66;e.sleep=true;e.st='go';e.m.g.position.y=0;e.aw=0;e.firstSentinel34=true;const toP=Math.atan2(P.x-e.x,P.z-e.z);e.face=toP+Math.PI;e.m.g.rotation.y=e.face;e.weaponKey34='espada';e.d.n='Sentinela';e.d.ty='Guarda inicial · espada';e.m.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material=o.material.clone();});}
@@ -15927,7 +15933,7 @@ const _bankRun34=bankRun;bankRun=function(kind){
   for(const k of ['weaponItem','offhand41'])if(stone94(P[k]))P[k]=null;
   if(P.offhand41){SAVE.stash.push(P.offhand41);P.offhand41=null;}if(P.weaponItem){const free=BAG.indexOf(null);if(free>=0)BAG[free]=P.weaponItem;else SAVE.stash.push(P.weaponItem);P.weaponItem=null;}Object.values(P.guardArmor||{}).forEach(it=>{if(it){const free=BAG.indexOf(null);if(free>=0)BAG[free]=it;else SAVE.stash.push(it);}});P.guardArmor={};return _bankRun34(kind);};
 // Interface de inventário, fechaduras, prompts e menus coerente com a pixel art original.
-(()=>{const st=document.createElement('style');st.textContent=`#lock13,#dlg13,#shop25,.ov,.sp25,#abp,.card25,.slot,.ab,.card,.btn,#iprompt,#tp13,.lbl,.hpb{border-radius:0!important;image-rendering:pixelated!important}#lock13{background:#12110f!important;border:3px double #b79a5b!important;box-shadow:inset 0 0 0 2px #33291c,5px 5px 0 #070707!important;color:#e8dfc7!important;font-family:monospace!important}#lock13 button,#dlg13 button,#shop25 button,.btn{border:2px solid #8a7548!important;border-radius:0!important;background:#241e16!important;color:#e8dfc7!important;font-family:monospace!important;box-shadow:inset 1px 1px #b69a62,inset -2px -2px #100d09!important}#lock13 .pins i,#lock13 .lbar{border-radius:0!important;image-rendering:pixelated!important}#iprompt,#tp13{font:12px monospace!important;background:#15120e!important;border:2px solid #b89a58!important;padding:5px 7px!important;color:#f0e2bd!important;box-shadow:3px 3px #050403!important}#iprompt kbd,#tp13 kbd{border-radius:0!important;background:#8b6c36!important;color:#fff!important}#inv .slot,#bagGrid .slot,.slot{border:2px solid #8b7548!important;border-radius:0!important;background:#171716!important;box-shadow:inset 0 0 0 1px #403626,2px 2px #080706!important}#inv .slot svg,#bagGrid .slot svg,.slot svg{image-rendering:pixelated!important;shape-rendering:crispEdges!important}#weaponPanel34,#guardGear34,#supplies34{background:#14120f;border:2px solid #8b7548;box-shadow:inset 0 0 0 1px #403626,3px 3px #080706;padding:6px;margin:5px 0;color:#d9cba9;font:11px monospace}#weaponPanel34{display:flex;align-items:center;gap:8px}#weaponPanel34>span,.gearTitle34{color:#d8b96d;font-weight:bold;letter-spacing:1px;font-size:10px}.gearWeapon34{display:flex;align-items:center;gap:7px;background:#201b14;color:#eee0bf;border:2px solid #9a814c;padding:3px 8px;border-radius:0;font:11px monospace}.gearWeapon34 svg{width:24px;height:24px;shape-rendering:crispEdges}.gearSlots34{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:5px}.gearPiece34{min-width:0;background:#201b16;border:2px solid #514632;color:#aca28f;border-radius:0;padding:4px 2px;font:9px monospace;display:grid;justify-items:center;gap:2px}.gearPiece34.filled{border-color:#b89a58;color:#e8d8ae;background:#282116}.gearPiece34 svg{width:26px;height:26px;shape-rendering:crispEdges}.gearPiece34 small{font-size:8px;line-height:1.1}.gearPiece34 b{color:#e4c67d;font-size:9px}.supplyRow34{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}.supplyRow34 span{display:inline-flex;align-items:center;gap:3px;color:#c9b991;font-size:9px}.supplyRow34 svg{width:15px;height:15px;shape-rendering:crispEdges}.supplyRow34 em{font-style:normal;color:#a78c5d;font-size:9px}.pxItemIcon34{position:relative;display:inline-block;width:100%;height:100%}.pxItemIcon34 svg{width:100%;height:100%}.pxItemIcon34 b{position:absolute;right:-2px;bottom:-2px;background:#17130d;border:1px solid #b99b57;color:#fff0c8;font:9px monospace;padding:0 2px}.pxLoot34{font:11px monospace!important;font-weight:bold!important;letter-spacing:.3px;background:#17130e!important;border:2px solid #b89a58!important;padding:3px 5px!important;color:#ffe7a4!important;text-shadow:1px 1px #000!important;box-shadow:2px 2px #050403!important;white-space:nowrap}.prisonStart34{margin:8px auto;padding:10px;max-width:640px;border:2px solid #947b4c;background:#17140f;box-shadow:inset 0 0 0 2px #3a2e1d;color:#e2d4b5;font:13px monospace;text-align:left}.prisonStart34 b{display:block;color:#e8c77d;letter-spacing:1px}.prisonStart34 p{margin:7px 0 0;line-height:1.5}.prisonStart34.sub{background:#12110f}.card25{border:2px solid #8b7548!important;background:#17140f!important}.sp25{border:3px double #9d8653!important;background:#13110e!important;color:#e8dcc1!important;font-family:monospace!important}.sp25 header,.sp25 nav,.sp25 footer{border-color:#675638!important}.sp25 button{border:2px solid #8b7548!important;border-radius:0!important;font-family:monospace!important}.lbl{border-radius:0!important}`;document.head.appendChild(st);})();
+(()=>{const st=document.createElement('style');st.textContent=`#lock13,#dlg13,#shop25,.ov,.sp25,#abp,.card25,.slot,.ab,.card,.btn,#iprompt,#tp13,.lbl,.hpb{border-radius:0!important;image-rendering:pixelated!important}#lock13{background:#12110f!important;border:3px double #b79a5b!important;box-shadow:inset 0 0 0 2px #33291c,5px 5px 0 #070707!important;color:#e8dfc7!important;font-family:monospace!important}#lock13 button,#dlg13 button,#shop25 button,.btn{border:2px solid #8a7548!important;border-radius:0!important;background:#241e16!important;color:#e8dfc7!important;font-family:monospace!important;box-shadow:inset 1px 1px #b69a62,inset -2px -2px #100d09!important}#lock13 .pins i,#lock13 .lbar{border-radius:0!important;image-rendering:pixelated!important}#iprompt,#tp13{font:12px monospace!important;background:#15120e!important;border:2px solid #b89a58!important;padding:5px 7px!important;color:#f0e2bd!important;box-shadow:3px 3px #050403!important}#iprompt kbd,#tp13 kbd{border-radius:0!important;background:#8b6c36!important;color:#fff!important}#inv .slot,#bagGrid .slot,.slot{border:2px solid #8b7548!important;border-radius:0!important;background:#171716!important;box-shadow:inset 0 0 0 1px #403626,2px 2px #080706!important}#inv .slot svg,#bagGrid .slot svg,.slot svg{image-rendering:pixelated!important;shape-rendering:crispEdges!important}#weaponPanel34,#guardGear34,#supplies34{background:#14120f;border:2px solid #8b7548;box-shadow:inset 0 0 0 1px #403626,3px 3px #080706;padding:6px;margin:5px 0;color:#d9cba9;font:11px monospace}#weaponPanel34{display:flex;align-items:center;gap:8px}#weaponPanel34>span,.gearTitle34{color:#d8b96d;font-weight:bold;letter-spacing:1px;font-size:10px}.gearWeapon34{display:flex;align-items:center;gap:7px;background:#201b14;color:#eee0bf;border:2px solid #9a814c;padding:3px 8px;border-radius:0;font:11px monospace}.gearWeapon34 svg{width:24px;height:24px;shape-rendering:crispEdges}.gearSlots34{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:5px}.gearPiece34{min-width:0;background:#201b16;border:2px solid #514632;color:#aca28f;border-radius:0;padding:4px 2px;font:9px monospace;display:grid;justify-items:center;gap:2px}.gearPiece34.filled{border-color:#b89a58;color:#e8d8ae;background:#282116}.gearPiece34 svg{width:26px;height:26px;shape-rendering:crispEdges}.gearPiece34 small{font-size:8px;line-height:1.1}.gearPiece34 b{color:#e4c67d;font-size:9px}.supplyRow34{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}.supplyRow34 span{display:inline-flex;align-items:center;gap:5px;color:#e8dcc0;font:700 14px Verdana,Arial,sans-serif!important}.supplyRow34 svg{width:20px;height:20px;shape-rendering:crispEdges}.supplyRow34 em{font-style:normal;color:#a78c5d;font-size:9px}.pxItemIcon34{position:relative;display:inline-block;width:100%;height:100%}.pxItemIcon34 svg{width:100%;height:100%}.pxItemIcon34 b{position:absolute;right:-5px;bottom:-5px;background:#0c0806;border:2px solid #d8b060;color:#fff;font:700 15px/17px Verdana,Arial,sans-serif!important;letter-spacing:-.5px;padding:0 3px;z-index:3;pointer-events:none}.pxItemIcon34 b::before{content:'×';font-size:12px;color:#ffd070;margin-right:1px}.pxLoot34{font:11px monospace!important;font-weight:bold!important;letter-spacing:.3px;background:#17130e!important;border:2px solid #b89a58!important;padding:3px 5px!important;color:#ffe7a4!important;text-shadow:1px 1px #000!important;box-shadow:2px 2px #050403!important;white-space:nowrap}.prisonStart34{margin:8px auto;padding:10px;max-width:640px;border:2px solid #947b4c;background:#17140f;box-shadow:inset 0 0 0 2px #3a2e1d;color:#e2d4b5;font:13px monospace;text-align:left}.prisonStart34 b{display:block;color:#e8c77d;letter-spacing:1px}.prisonStart34 p{margin:7px 0 0;line-height:1.5}.prisonStart34.sub{background:#12110f}.card25{border:2px solid #8b7548!important;background:#17140f!important}.sp25{border:3px double #9d8653!important;background:#13110e!important;color:#e8dcc1!important;font-family:monospace!important}.sp25 header,.sp25 nav,.sp25 footer{border-color:#675638!important}.sp25 button{border:2px solid #8b7548!important;border-radius:0!important;font-family:monospace!important}.lbl{border-radius:0!important}`;document.head.appendChild(st);})();
 // Atualiza os controlos e indicações de arranque sem alterar a simulação de combate.
 const _oldToastHelp34=toast;const _oldNewGameHelp34=newGame;
 // Dar os primeiros avisos apenas depois de o jogador ter entrado na cela.
@@ -16088,6 +16094,7 @@ consumeSupply34 = function(id, qty = 1) {
 };
 function storePicked38(it) {
   if(it.kind==='supply'&&it.id==='ouro99'){addCoins(it.qty,P.x,P.z,'Recolheste moedas.');return true}if (it.kind === 'supply') return addSupply34(it.id, it.qty || 1);
+  if (wear115(it)) return true;
   let i = EQUIP.indexOf(null), arr = EQUIP;
   if (i < 0) { i = BAG.indexOf(null); arr = BAG; }
   if (i < 0) return false;
@@ -16111,7 +16118,7 @@ pickup = function(l) {
   if(toolKey94(it))toast(toolInfo94(it));
   else if(pile94(it))toast(stoneHint94());
   else if (it.kind === 'weapon') toast(`${itemName(it)} · botão direito para ver opções.`);
-  else if (it.kind === 'guardGear') toast(`${itemName(it)} · botão direito para ver opções.`);
+  else if (it.kind === 'guardGear') { if (P.guardArmor?.[it.slot] !== it) toast(`${itemName(it)} · botão direito para ver opções.`); }
   else if (it.kind === 'supply') toast(itemName(it)+(stock93(it.id)?(itemSlot93(it.id)>=0?' · tecla '+KEYS[itemSlot93(it.id)] : ' · botão direito no inventário para atribuir uma tecla.'):' guardado no inventário.'));
   else if (it.kind === 'eq') toast(`Equipaste: ${itemName(it)}.`);
   else toast(`${itemName(it)} guardado no inventário.`);
@@ -20783,8 +20790,8 @@ const nodes90=[
   [2,'corpos','Sem rasto','Eliminar um guarda não faz barulho nem chama os outros.','corda'],
   [2,'surpresa','Primeiro golpe','O primeiro golpe em quem não te viu causa ×3 de dano com armas de uma mão. A adaga já o faz sem este talento.','adaga'],
   [3,'armadilha2','Segunda armadilha','Podes ter duas armadilhas armadas em vez de uma.','trap'],
-  [3,'armar','Mãos hábeis','Preparas armadilhas, bombas e fumo 40% mais depressa.','luvas'],
-  [3,'ver','Olho treinado','Vês as armadilhas dos outros a 8 m, mesmo de pé.','trap'],
+  [3,'armar','Mãos hábeis','Preparas e desarmas armadilhas, bombas e fumo 40% mais depressa.','luvas'],
+  [3,'ver','Olho treinado','Vês as armadilhas a 8 m, mesmo de pé.','trap'],
   [3,'reforco','Tranca reforçada','Os portões que fechas atrasam os guardas 4 s em vez de 2 s, e os rivais 2 s.','escudo'],
   [4,'carga','Braço treinado','Carregas os golpes 25% mais depressa.','machado1'],
   [4,'defesa','Defesa perfeita','Dá a técnica Bloqueio. Nos primeiros 0,25 s anulas o golpe e atordoas quem te atacou.','escudo',null,'bloqueio'],
@@ -20917,7 +20924,7 @@ function drawTree90(){
   tree90.innerHTML='<section style="--tint:'+tint(node90(pick111).branch)+'"><header><div><small>'+(isCity()?'PRISIONEIRO · NÍVEL '+P.lvl:'PRISIONEIRO · '+(P.pts114||0)+' DE '+PVP114.cap+' PONTOS')+'</small><h2>Árvore de talentos</h2></div><strong id="treePointsD78">'+P.sp+(P.sp===1?' ponto':' pontos')+'</strong><button class="close90" aria-label="Fechar">×</button></header><nav>'+titles+'</nav>'+
     '<div class="map111"><div class="world111"><svg class="links111" aria-hidden="true">'+lines+'</svg>'+hubs+nodes+'</div><div class="zoom111"><button data-zoom="0.8" aria-label="Afastar">−</button><button data-zoom="1.25" aria-label="Aproximar">+</button></div><div class="float111" hidden></div></div>'+
     '<div class="detail111" aria-live="polite">'+detail111()+'</div>'+
-    '<footer><div>'+(assigning90?'Escolhe a tecla de <b>'+AB(assigning90).n+'</b>. Um tomo substituído volta ao inventário.':'<b>Pontos</b> · 3 no início, 1 por minuto nos primeiros 4 minutos e até 3 por objetivos: abrir um cofre, ler na biblioteca, eliminar um rival. Duplo clique para aprender.')+'</div><div class="keys90">'+bar+'</div><button class="back90">'+(assigning90?'Cancelar':'Voltar ao jogo')+'</button></footer></section>';
+    '<footer><div>'+(assigning90?'Escolhe a tecla de <b>'+AB(assigning90).n+'</b>. Um tomo substituído volta ao inventário.':'<b>Pontos</b> · 3 no início, 1 por minuto nos primeiros 4 minutos e até 3 por objetivos: abrir um cofre, ler na biblioteca, eliminar um rival, desarmar uma armadilha, atravessar três salas com guardas sem seres visto. Duplo clique para aprender.')+'</div><div class="keys90">'+bar+'</div><button class="back90">'+(assigning90?'Cancelar':'Voltar ao jogo')+'</button></footer></section>';
   applyView111();
   if(focus)tree90.querySelector('[data-node="'+focus+'"]')?.focus({preventScroll:true});
 }
@@ -21329,7 +21336,7 @@ function clock114() {
   const el = $('match114'), on = pvp114() && !G.over; el.hidden = !on; const R = $('recap114'), left = P.recapEnd114 - G.now; R.hidden = !(on && left > 0); if (!on) return;
   if (left > 0) R.firstChild.textContent = Math.ceil(left);
   const t = matchT114(), L = RL, w = L?.st === 'rival' && L.ping ? `Chave: ${Math.round(dist(P, L.ping))} m a ${dirName114(L.ping.x, L.ping.z)}` : L?.st === 'player' ? `Próximo sinal: ${Math.max(0, Math.ceil(G.pingT114))} s` : L?.st === 'ground' ? 'Chave no chão' : '';
-  const html = `${fmtTime(Math.max(0, PVP114.endAt - t))}<small>${P.pts114 || 0} de ${PVP114.cap} pontos${w ? '<br>' + w : ''}</small>`;
+  const html = `${fmtTime(Math.max(0, PVP114.endAt - t))}<small>${P.pts114 || 0} de ${PVP114.cap} pontos${w ? '<br>' + w : ''}${wingTxt115() ? '<br>' + wingTxt115() : ''}</small>`;
   el.classList.toggle('late', t >= PVP114.wakeAt); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
 }
 updRival = (f => function (dt) {
@@ -21443,7 +21450,7 @@ function give114(V, n) {
   if (!V) { P.sp += k; renderBar(); return k; }
   const e = V.e; V.talentsD78 = alloc114(V); if (e && !e.dead) { e.talentsD78 = V.talentsD78; } return k;
 }
-const GOALS114 = { cofre: 'cofre', biblioteca: 'biblioteca', eliminar: 'rival' };
+const GOALS114 = { cofre: 'cofre', biblioteca: 'biblioteca', eliminar: 'rival', armadilha: 'armadilha', ala: 'ala' };
 function goal114(id, text, V) {
   if (!pvp114()) return; const done = V ? V.goals114 ||= {} : G.goals114; if (done[id] || Object.keys(done).length >= PVP114.goals) { if (!V && id === 'biblioteca') toast('Já tens o ponto da biblioteca.'); return; }
   done[id] = true; if (!give114(V, 1) || V) return;
@@ -21486,7 +21493,7 @@ const stepK114 = who => (inHall114(who || P) ? 1.5 : 1) * (has114('passos', who)
 function canHit114() { if (!(carries114(P) && has114('maoLeve'))) return true; if (G.now - (G.noHit114 || -9) > 1.5) { G.noHit114 = G.now; toast('Mão Leve: com a chave não podes atacar.'); SFX.deny(); } return false; }
 /* ---------- rivais: cinco formas de jogar, com os mesmos talentos ---------- */
 const BUILDS114 = [
-  ['soSaida', 'abrir', 'folego', 'ligeiro', 'solto', 'passos', 'investida2', 'vulto', 'estado'],
+  ['soSaida', 'folego', 'ligeiro', 'solto', 'passos', 'investida2', 'vulto', 'estado'],
   ['vento', 'ligeiro', 'solto', 'folego', 'investida2', 'deslize', 'saltar', 'dano', 'passos'],
   ['fantasma', 'vulto', 'passos', 'surpresa', 'corpos', 'ligeiro', 'ver', 'folego', 'solto'],
   ['maoLeve', 'ligeiro', 'folego', 'abrir', 'vulto', 'investida2', 'solto', 'passos', 'reforco'],
@@ -21519,7 +21526,7 @@ updRival = (f => function () {
   f.apply(this, arguments); if (!pvp114()) return;
   for (const t of ETRAPS) { const d = Math.hypot(t.x - P.x, t.z - P.z); t.g.visible = fowSeen(t.x, t.z) && (d < 3 && crouched105(P) || d < TREE114.see && has114('ver')); }
 })(updRival);
-{ const st = document.createElement('style'); st.textContent = `#skillTreeD78 .node111 b{font-size:20px;max-width:148px}#skillTreeD78 .node111.master114{width:76px;height:76px;border:5px double var(--tint)}#skillTreeD78 .node111.master114.owned111{border-color:#ffe6a6}#skillTreeD78 .node111.master114 b{color:var(--tint)}#skillTreeD78 .node111.locked111 b{color:#b9ab95}`; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = `.h115{margin:4px 0 0!important}#plans115{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#plans115 button{font:700 16px var(--pxf);padding:8px 16px;color:var(--pc,#e8dcc0);background:#17110c;border:2px solid #4a3a26;cursor:pointer}#plans115 button:hover{border-color:#8a6a38}#plans115 button[aria-pressed=true]{border-color:var(--pc,#ffd070);background:#2a1f14;box-shadow:0 0 0 2px #000,0 0 0 4px var(--pc,#ffd070)}#plan115T{max-width:720px;min-height:3.2em}#skillTreeD78 .node111 b{font-size:20px;max-width:148px}#skillTreeD78 .node111.master114{width:76px;height:76px;border:5px double var(--tint)}#skillTreeD78 .node111.master114.owned111{border-color:#ffe6a6}#skillTreeD78 .node111.master114 b{color:var(--tint)}#skillTreeD78 .node111.locked111 b{color:#b9ab95}`; document.head.appendChild(st); }
 /* ================= v114 · ARMAS: 8 FAMÍLIAS COM 3 ATAQUES E REGRAS COMUNS =================
    Normal em WF41. Aqui fica o que muda no golpe carregado (c) e no botão direito (r).
    mul = dano face ao normal; slide = m que avanças; crack = s sem metade da armadura; rv = distâncias a que os rivais o usam. */
@@ -21764,7 +21771,7 @@ function glyph114(x, kind, px, py, r, col) {
 }
 const BADGE114 = {};
 function badge114(kind, y) {
-  const m = BADGE114[kind] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 16; glyph114(c.getContext('2d'), kind, 8, 8, 6, { key: '#ffd070', exit: tintS114('#7affc8'), trap: tintS114('#ff6a4a') }[kind]); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }); })();
+  const m = BADGE114[kind] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 16; glyph114(c.getContext('2d'), kind, 8, 8, 6, { key: '#ffd070', exit: tintS114('#7affc8'), trap: tintS114('#ff6a4a'), oil: '#ffa030' }[kind]); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }); })();
   const s = new THREE.Sprite(m); s.scale.setScalar(kind === 'trap' ? .7 : 1); s.position.set(0, y, 0); return s;
 }
 function mapExtra114(x, toXY, full) {
@@ -21824,7 +21831,7 @@ const COUNTER114 = {
   armadilha: 'As armadilhas têm um triângulo por cima: dá a volta ou salta.', fogo: 'Sai da zona a arder e não fiques parado nela.', veneno: 'O veneno pára com comida ou com uma poção.', ferida: 'Usa comida ou uma poção assim que saíres do combate.', fosso: 'Os fossos são os buracos escuros no chão: salta por cima ou dá a volta.'
 };
 const CNAME114 = { punhos: 'os punhos', espada: 'a espada', bastao: 'o bastão', adaga: 'a adaga', lanca: 'a lança', alabarda: 'a alabarda', machado1: 'o machado', machado2: 'o machado', escudo: 'o escudo', motim: 'o escudo antimotim', arco: 'o arco', arcoLongo: 'o arco longo', besta: 'a besta' };
-function hitBy114(e) { if (!e || e === P) return { k: 'armadilha' }; return e.rv ? { k: e.wKey53 && COUNTER114[e.wKey53] ? e.wKey53 : 'punhos', who: e.V?.name || 'um rival', rv: true } : { k: 'guarda', who: e.d?.n || 'um guarda' }; }
+function hitBy114(e) { if (!e || e === P) return { k: G.fire115 ? 'fogo' : 'armadilha' }; return e.rv ? { k: e.wKey53 && COUNTER114[e.wKey53] ? e.wKey53 : 'punhos', who: e.V?.name || 'um rival', rv: true } : { k: 'guarda', who: e.d?.n || 'um guarda' }; }
 function why114() {
   const L = P.last114; if (G.quit) { P.why114 = ''; return ''; }
   if (G.fell || P.fall != null) return P.why114 = `Caíste num fosso. ${COUNTER114.fosso}`;
@@ -21905,6 +21912,347 @@ spawnLoot = (f => function (it, x, z, still) {
   if (G.floor === 1 && !G.lobby && it && (it.kind === 'rune' || it.kind === 'guardRune' || it.kind === 'tome' && !tools93.includes(it.ab?.id))) it = supply93(pick(tools93), 2);
   return f.call(this, it, x, z, still);
 })(spawnLoot);
+
+/* ================= v115 · VESTIR AO APANHAR =================
+   Uma peça de armadura apanhada (do chão ou de um recipiente) veste-se logo se essa parte do corpo estiver livre. Nunca troca a que já trazes. */
+function wear115(it) {
+  if (it?.kind !== 'guardGear' || it.slot === 'shield' || P.guardArmor?.[it.slot]) return false;
+  (P.guardArmor ||= {})[it.slot] = it; calcStats(); updateGuardVisual34(); renderBar(); renderInv(); toast(`Vestiste ${itemName(it)}${it.def ? ` · +${it.def} de defesa` : ''}.`); return true;
+}
+// Os números de quantidade usam uma letra simples: na letra do jogo, o 7 confundia-se com o 1.
+{ const st = document.createElement('style'); st.textContent = '#dock .pxItemIcon34 b,#bag .pxItemIcon34 b,.ov .pxItemIcon34 b,.pxItemIcon34 b,#abil .ab .stock93,#dock .stock93,#bag .supplyRow34 span,#bag .supplyRow34 span *,#bag .gearPiece34 b{font-family:Verdana,Arial,sans-serif!important;font-variant-numeric:tabular-nums}'; document.head.appendChild(st); }
+
+/* ================= v115 · ALA SEM ALARME =================
+   Três salas com guardas seguidas, sem que nenhum guarda te veja: 1 ponto. Voltar para trás não conta nem estraga; salas vazias não contam.
+   Vale o mesmo para os rivais. */
+const WING115 = { rooms: 3, every: .2, near: 16 };
+const newWing115 = () => ({ cur: -1, from: -1, ok: false, done: new Set() });
+const guard115 = e => !e.rv && !e.dead && !e.tied && !e.boss;
+// um guarda que grita "Alto!", persegue ou dispara contra ti está a ver-te; o que te perdeu o rasto já não conta
+function seen115(who) {
+  if (who === P && G.alarm > 0 && G.alarmTo !== 'rival') return true;
+  return EN_L.some(e => guard115(e) && (who === P ? e.arrest47 || !e.sleep && !e.lost && (e.foe || P) === P && !e.arrR64 : e.arrR64?.V?.e === who || !e.sleep && !e.lost && e.foe === who) && dist(e, who) < WING115.near && losT(e.x, e.z, who.x, who.z));
+}
+const goalOpen115 = (id, V) => { const g = (V || G).goals114 || {}; return !G.tut115 && !g[id] && Object.keys(g).length < PVP114.goals; };
+function wing115(who, S, V) {
+  const id = regAt(who.x, who.z), seen = seen115(who);
+  if (seen) { if (S.done.size && who === P) toast('Foste visto: a ala sem alarme recomeça do zero.'); S.done.clear(); S.ok = false; }
+  if (id < 0 || id === S.cur) return;
+  const was = S.cur;
+  if (was >= 0 && S.ok && id !== S.from && !S.done.has(was)) {
+    S.done.add(was); const n = S.done.size;
+    if (n >= WING115.rooms) { goal114('ala', 'Atravessaste uma ala sem alarme', V); return; }
+    if (who === P) { SFX.press(); toast(`Ala sem alarme: ${n} de ${WING115.rooms} salas sem seres visto.`); }
+  }
+  S.from = was; S.cur = id; S.ok = !seen && EN_L.some(e => guard115(e) && regAt(e.x, e.z) === id);
+}
+reset114 = (f => function () { const r = f.apply(this, arguments); G.wing115 = newWing115(); G.wingT115 = 0; return r; })(reset114);
+updRival = (f => function (dt) {
+  f.apply(this, arguments); if (!pvp114() || !WD || G.over || G.tut115 || (G.wingT115 -= dt) > 0) return; G.wingT115 = WING115.every;
+  if (P.recapEnd114 > G.now) G.wing115 = newWing115(); else if (goalOpen115('ala')) wing115(P, G.wing115);
+  for (const e of rvAlive()) if (e.V && !(e.cellT > 0) && goalOpen115('ala', e.V)) wing115(e, e.wing115 ||= newWing115(), e.V);
+})(updRival);
+const wingTxt115 = () => { const n = G.wing115?.done.size; return n && goalOpen115('ala') ? `Ala sem alarme: ${n} de ${WING115.rooms}` : ''; };
+
+/* ================= v115 · ARMADILHAS DA PRISÃO E DESARMAR =================
+   Um arame com sino atravessa a entrada dos becos com prémio e, se forem poucos, dos cofres. Quem passa sem reparar leva dano, tropeça e faz barulho.
+   Vê-se agachado a 3 m (ou com Olho treinado a 8 m). Saltar passa por cima. Desarmar: agachado, F durante 2 s, e ficas com ele. */
+const WIRE115 = { min: 4, max: 6, inside: 2.2, half: 1.9, dmg: 12, stun: .6, noise: 12, see: 3, reach: 1.7, t: 2, spot: .6 };
+let WIRES115 = [], CHAN115 = null;
+function clearWires115() { WIRES115.forEach(w => w.g.removeFromParent()); WIRES115 = []; chanEnd115(); }
+clearTransient = (f => function () { clearWires115(); return f.apply(this, arguments); })(clearTransient);
+function placeWires115() {
+  // becos com prémio primeiro; se forem poucos, também à entrada dos cofres
+  const L = [...shuffle(MAP.list.filter(r => r.prize114 && r.gates.length === 1)).slice(0, WIRE115.max), ...shuffle(MAP.list.filter(r => r.type === 'trial'))];
+  for (const r of L.slice(0, Math.max(WIRE115.min, L.filter(q => q.prize114).length))) {
+    const gt = pick(r.gates), hor = gt.d === 'e', s = Math.sign(hor ? r.cx - gt.x : r.cz - gt.z), x = gt.x + (hor ? s * WIRE115.inside : 0), z = gt.z + (hor ? 0 : s * WIRE115.inside), h = WIRE115.half;
+    wire115(hor ? { x0: x, z0: z - h, x1: x, z1: z + h } : { x0: x - h, z0: z, x1: x + h, z1: z }, r);
+  }
+}
+function wire115(q, r) {
+  const g = new THREE.Group(), x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2, len = Math.hypot(q.x1 - q.x0, q.z1 - q.z0), line = new THREE.Group(), bell = new THREE.Group();
+  stake(g, q.x0, q.z0, .6); stake(g, q.x1, q.z1, .6);
+  line.position.set(x, .3, z); line.rotation.y = Math.atan2(q.x1 - q.x0, q.z1 - q.z0); line.add(mk(GEO.cyl, lam(0xe0e0ea, { emissive: 0x40404a }), [.025, len, .025], null, [Math.PI / 2, 0, 0]));
+  bell.position.set(q.x0, .62, q.z0); bell.add(mk(GEO.cone, lam(0xd8a040, { emissive: 0x3a2408 }), [.16, .24, .16]), mk(GEO.sph, lam(0x6a4a18), .05, [0, -.13, 0]));
+  const b = badge114('trap', 1.15); b.position.x = x; b.position.z = z; g.add(line, bell, b); g.visible = false; worldG.add(g);
+  const w = { ...q, x, z, g, r, known: false, notice: new Map() }; WIRES115.push(w); return w;
+}
+const known115 = (t, d) => fowSeen(t.x, t.z) && (d < WIRE115.see && crouched105(P) || d < TREE114.see && has114('ver'));
+function dropWire115(w) { const i = WIRES115.indexOf(w); if (i >= 0) WIRES115.splice(i, 1); w.g.removeFromParent(); if (w.it) INTER = INTER.filter(q => q !== w.it); if (CHAN115?.w === w) chanEnd115(); drawMini(); }
+function trip115(w, e) {
+  dropWire115(w); tone(1250, .5, 'triangle', .07, 1180); tone(1680, .4, 'triangle', .05, 1500, .07); ringFx(w.x, w.z, 3, 0xffc060, .7); emit(w.x, .4, w.z, 14, [0xd8a040, 0xe0e0ea], { sp: 3, up: 3, life: .5, sz: .1, solid: true });
+  if (e) { hitEnemy(e, WIRE115.dmg, { npc: true, noCrit: true }); e.stun = Math.max(e.stun || 0, WIRE115.stun); if (!e.fogHide) num(e.x, 2.7, e.z, 'Tropeçou!', 'miss'); }
+  else if (hurtPlayer(WIRE115.dmg, w.x, w.z)) { stunP23(WIRE115.stun); num(P.x, 3.1, P.z, 'Arame com sino!', 'pois'); toast('Tropeçaste num arame. Agachado, vês os arames a 3 m.'); }
+  noiseAt(w.x, w.z, WIRE115.noise);
+}
+const grounded115 = o => !(o.air > 0) && !o.jump && !o.leap && !o.blink && o.fall == null;
+function updWires115() {
+  for (const w of WIRES115.slice()) {
+    const d = dist(P, w); if (!w.known && known115(w, d)) { w.known = true; SFX.press(); if (!G.wireHint115) { G.wireHint115 = true; toast(`Viste um arame: agachado, ${keyName114('KeyF')} desarma-o e ficas com ele.`); } drawMini(); }
+    w.g.visible = w.known; if (w.known && !w.it) { w.it = { x: w.x, z: w.z, r: .2, near115: WIRE115.reach, g: w.g, name: `Desarmar o arame (agachado, ${armT115()} s)`, act: () => chanStart115(w) }; INTER.push(w.it); }
+    if (d < 4 && !(P.inv > G.now) && !(P.recapEnd114 > G.now) && grounded115(P) && segD(P.x, P.z, w) < P.r * .6 + .12) { trip115(w); continue; }
+    for (const e of rvAlive()) {
+      if (e.cellT > 0 || Math.hypot(e.x - w.x, e.z - w.z) > 4 || !grounded115(e)) continue;
+      // um rival calmo pode reparar no arame, tal como tu: desarma-o se tiver Olho treinado, senão passa por cima
+      if (!w.notice.has(e)) w.notice.set(e, !e.rfoe && !(e.huntT > 0) && (has114('ver', e) || Math.random() < (e.skill112 ?? .65) * WIRE115.spot));
+      const near = segD(e.x, e.z, w); if (w.notice.get(e)) { if (has114('ver', e) && near < 1.2 && !w.by) rivalDisarm115(w, e); continue; }
+      if (near < e.r * .6 + .12) { trip115(w, e); break; }
+    }
+  }
+  // as armadilhas dos rivais desarmam-se da mesma maneira
+  for (const t of ETRAPS) if (t.g.visible && !t.it) { t.it = { x: t.x, z: t.z, r: .2, near115: WIRE115.reach, g: t.g, name: `Desarmar a armadilha (agachado, ${armT115()} s)`, act: () => chanStart115(t) }; INTER.push(t.it); }
+  for (const it of INTER) if (it.near115 && !WIRES115.some(w => w.it === it) && !ETRAPS.some(t => t.it === it)) { INTER = INTER.filter(q => !(q.near115 && !WIRES115.some(w => w.it === q) && !ETRAPS.some(t => t.it === q))); break; }
+}
+function rivalDisarm115(w, e) {
+  w.by = e; const t = WIRE115.t * (has114('armar', e) ? TREE114.arm : 1), hp = e.hp; e.casting = t; if (!e.fogHide) num(e.x, 2.8, e.z, 'A desarmar…', 'miss');
+  after114(t, () => { w.by = null; if (!WIRES115.includes(w) || e.dead || e.stun > 0 || e.hp < hp || dist(e, w) > 2.6) return; dropWire115(w); tone(520, .1, 'triangle', .04, 700); goal114('armadilha', '', e.V); });
+}
+/* ---------- desarmar (jogador) ---------- */
+const armT115 = () => fmtN(WIRE115.t * (has114('armar') ? TREE114.arm : 1));
+{ const el = document.createElement('div'); el.id = 'chan115'; el.hidden = true; el.innerHTML = '<b></b><i><span></span></i><small>Fica agachado e parado</small>'; document.body.appendChild(el);
+  const st = document.createElement('style'); st.textContent = '#chan115{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;width:210px;padding:7px 10px;background:rgba(12,8,6,.9);border:2px solid #6e5430;color:#f3d9a1;font:700 14px var(--pxf);text-align:center;pointer-events:none}#chan115[hidden]{display:none}#chan115 i{display:block;height:9px;margin:5px 0 4px;background:#2a2118;border:1px solid #000}#chan115 span{display:block;height:100%;width:0;background:#ffc060}#chan115 small{color:#c9b48c;font-size:12px}'; document.head.appendChild(st); }
+function chanStart115(w) {
+  if (CHAN115) return; if (!crouched105(P)) { SFX.deny(); toast(`Agacha-te (${keyName114('ControlLeft')}) para a desarmares.`); return; }
+  if (!readyBody90() || stunned23()) return; keysOff(); P.dest = null;
+  CHAN115 = { w, t: 0, dur: WIRE115.t * (has114('armar') ? TREE114.arm : 1), x: P.x, z: P.z, at: G.now, wire: WIRES115.includes(w) };
+  const el = $('chan115'); el.hidden = false; el.firstChild.textContent = CHAN115.wire ? 'A desarmar o arame' : 'A desarmar a armadilha'; SFX.press();
+}
+function chanEnd115(msg) { if (!CHAN115) return; CHAN115 = null; $('chan115').hidden = true; if (msg) { toast(msg); SFX.deny(); } }
+function updChan115(dt) {
+  const C = CHAN115; if (!C) return; if (!(C.wire ? WIRES115 : ETRAPS).includes(C.w) || G.over) { chanEnd115(); return; }
+  if ((P.hurt114 ?? -9) > C.at) { chanEnd115('Levaste dano: paraste de desarmar.'); return; }
+  if (!crouched105(P) || Math.hypot(P.x - C.x, P.z - C.z) > .3 || stunned23()) { chanEnd115('Mexeste-te: paraste de desarmar.'); return; }
+  C.t += dt; $('chan115').querySelector('span').style.width = Math.min(100, C.t / C.dur * 100) + '%'; if ((C.k = (C.k || 0) - dt) <= 0) { C.k = .35; tone(R(700, 900), .03, 'square', .015); }
+  if (C.t < C.dur) return; const w = C.w; chanEnd115();
+  if (C.wire) dropWire115(w); else { scene.remove(w.g); ETRAPS.splice(ETRAPS.indexOf(w), 1); if (w.it) INTER = INTER.filter(q => q !== w.it); }
+  const id = C.wire ? 'arame' : 'estacas'; tone(520, .1, 'triangle', .05, 780); emit(w.x, .4, w.z, 10, [0xffd070, 0xe0e0ea], { sp: 2, up: 2, life: .4 }); addSupply34(id, 1, P.x, P.z); num(P.x, 2.9, P.z, C.wire ? '+1 arame' : '+1 estacas', 'coin');
+  G.disarm115 = (G.disarm115 || 0) + 1; if (goalOpen115('armadilha')) goal114('armadilha', 'Desarmaste uma armadilha'); else toast(`Ficaste com a armadilha: ${C.wire ? 'arame de tropeçar' : 'fosso de estacas'}.`);
+}
+// o arame conhecido ganha ao portão, que fica mesmo ao lado
+interNear = (f => function () {
+  let b = null, bd = 1e9; for (const it of INTER) if (it.near115) { const d = Math.hypot(P.x - it.x, P.z - it.z); if (d < it.near115 && d < bd) { b = it; bd = d; } }
+  return b || f.apply(this, arguments);
+})(interNear);
+updRival = (f => function (dt) { f.apply(this, arguments); if (!pvp114() || !WD || G.over) return; updWires115(); updChan115(dt); })(updRival);
+mapExtra114 = (f => function (x, toXY, full) {
+  f.apply(this, arguments); for (const w of WIRES115) if (w.known) { const [a, b] = toXY(w.x, w.z); glyph114(x, 'trap', a, b, full ? 6 : 5, '#ffc060'); }
+})(mapExtra114);
+
+/* ================= v115 · BARRIS DE ÓLEO =================
+   Um barril em 3 ou 4 salas, sempre ao pé de uma luz e com uma gota que todos veem. Um golpe, uma pedra ou uma seta parte-o.
+   O óleo abranda quem o pisa. Se tocar numa luz acesa, arde ao fim de 1 s; com explosões arde logo. */
+const OIL115 = { barrels: 4, r: 2.8, life: 20, fuse: 1, burn: 5, tick: .5, prisoner: 9, guard: 25, slow: .4, noise: 12, light: [1.7, 2.7] };
+let BARRELS115 = [], POOLS115 = [];
+GLYPH114.oil = ['.....##.....', '.....##.....', '....####....', '....####....', '...######...', '..########..', '..##o#####..', '..#oo#####..', '..#oo#####..', '..##oo####..', '...######...', '............'];
+function clearOil115() { POOLS115.forEach(p => scene.remove(p.g)); POOLS115 = []; BARRELS115 = []; }
+clearTransient = (f => function () { clearOil115(); return f.apply(this, arguments); })(clearTransient);
+function oilSpot115(r) {
+  for (const b of shuffle(BRAZ.filter(q => q.lit && regAt(q.x, q.z) === r.id))) for (let i = 0; i < 24; i++) {
+    const a = R(0, 6.283), d = R(...OIL115.light), x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
+    if (regAt(x, z) !== r.id || !okAt(x, z, .95) || hitObst(x, z, .9) || !losT(b.x, b.z, x, z)) continue;
+    if (GATES.some(g => Math.hypot(g.x - x, g.z - z) < 4) || INTER.some(q => !q.light && Math.hypot(q.x - x, q.z - z) < 1.7) || LOOT.some(l => Math.hypot(l.x - x, l.z - z) < 1.2)) continue;
+    return [x, z];
+  }
+}
+function placeOil115() {
+  const cells = MAP.list.filter(r => r.type === 'cell').flatMap(c => c.gates.flatMap(g => g.rooms)), left = shuffle(MAP.list.filter(r => r.type === 'normal' && !r.hall114 && !r.exit114 && !cells.includes(r) && Object.keys(r.doors).length > 1)), used = [];
+  // cada barril fica o mais longe possível dos outros
+  while (used.length < OIL115.barrels && left.length) {
+    left.sort((a, b) => Math.min(99, ...used.map(u => dist({ x: b.cx, z: b.cz }, { x: u.cx, z: u.cz }))) - Math.min(99, ...used.map(u => dist({ x: a.cx, z: a.cz }, { x: u.cx, z: u.cz })))); const r = left.shift(), s = oilSpot115(r); if (s) { barrel115(...s, r); used.push(r); }
+  }
+}
+function barrel115(x, z, r) {
+  const g = new THREE.Group(), wood = lam(0x4a2c18), band = lam(0xffa030, { emissive: 0x5a2c04 }); g.position.set(x, 0, z);
+  g.add(mk(GEO.cyl, wood, [.5, 1.05, .5], [0, .53, 0]), mk(GEO.cyl, band, [.53, .12, .53], [0, .28, 0]), mk(GEO.cyl, band, [.53, .12, .53], [0, .8, 0]), mk(GEO.circle, lam(0x140c06), .42, [0, 1.065, 0], [-Math.PI / 2, 0, 0]), badge114('oil', 1.75), blob(.65));
+  worldG.add(g); const ob = addObst({ x, z, r: .52, kind: 'barrel', low: true, g }), b = { k: 'oleo115', name: 'Barril de óleo', hp: 1, max: 1, ob, it: { x, z, r: 0, g }, g, r, x, z, items: [], movable: false, angle: 0 };
+  ob.box99 = b; boxes99.push(b); BARRELS115.push(b); navArea(x, z, 2.2); return b;
+}
+break99 = (f => function (b) { const was = b?.dead, r = f.apply(this, arguments); if (b?.k === 'oleo115' && b.dead && !was) spill115(b); return r; })(break99);
+function spill115(b) {
+  BARRELS115 = BARRELS115.filter(q => q !== b); const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0x2a1606, transparent: true, opacity: .82, depthWrite: false }), rim = new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: .55, depthWrite: false });
+  g.position.set(b.x, .035, b.z); g.add(mk(GEO.circle, m, OIL115.r, null, [-Math.PI / 2, 0, 0]), mk(GEO.ring, rim, OIL115.r, [0, .01, 0], [-Math.PI / 2, 0, 0])); g.scale.setScalar(.1); scene.add(g);
+  const p = { x: b.x, z: b.z, g, m, rim, t: OIL115.life, grow: 0, fuse: 0, burn: 0, acc: 0, by: fowSeen(b.x, b.z) && dist(P, b) < 14 ? P : null }; POOLS115.push(p); noise(.4, .12, 700, 'lowpass', 300);
+  if (!G.oilHint115 && p.by) { G.oilHint115 = true; toast('O óleo abranda quem o pisa e pega fogo se tocar numa luz acesa.'); } drawMini(); return p;
+}
+function light115(p, now) {
+  if (p.burn > 0 || p.fuse > 0) return; p.fuse = now ? .05 : OIL115.fuse; p.t = Math.max(p.t, OIL115.fuse + OIL115.burn + .2);
+  if (!now) { tele(p.x, p.z, OIL115.r, OIL115.fuse, 0xff7a20); tone(180, .5, 'sawtooth', .04, 420); }
+}
+function burn115(p) {
+  p.fuse = 0; p.burn = OIL115.burn; p.acc = 0; p.m.color.setHex(0xb03a08); p.rim.color.setHex(0xff5a1a); p.fl = [];
+  for (let i = 0; i < 13; i++) { const a = i * 2.4, d = OIL115.r * .88 * Math.sqrt((i + .5) / 13), f = mk(GEO.cone, addM(i % 2 ? 0xff7a20 : 0xffc040, .75), [.3, .9, .3], [Math.sin(a) * d, .42, Math.cos(a) * d]); p.g.add(f); p.fl.push(f); }
+  p.g.add(glow(0xff7a2a, 6, [0, .8, 0])); SFX.boom(); lightFx(p.x, p.z, 0xff7a20, 120, .8); emit(p.x, .4, p.z, 30, [0xffd060, 0xff7a20, 0xff4a10], { sp: 5, up: 5, life: .7 }); noiseAt(p.x, p.z, OIL115.noise);
+}
+const inOil115 = (o, p, m = 0) => Math.hypot(o.x - p.x, o.z - p.z) < OIL115.r * p.grow + m, oilOn115 = o => POOLS115.some(p => inOil115(o, p));
+const oilK115 = o => POOLS115.length && grounded115(o) && oilOn115(o) ? 1 - OIL115.slow : 1;
+function updOil115(dt) {
+  for (let i = POOLS115.length - 1; i >= 0; i--) {
+    const p = POOLS115[i]; p.t -= dt; p.grow = Math.min(1, p.grow + dt * 3); p.g.scale.set(p.grow, 1, p.grow);
+    if (p.t <= 0) { scene.remove(p.g); POOLS115.splice(i, 1); drawMini(); continue; }
+    if (!(p.burn > 0) && !(p.fuse > 0) && p.grow > .6) {
+      if (BRAZ.some(b => b.lit && Math.hypot(b.x - p.x, b.z - p.z) < OIL115.r + .2)) light115(p);
+      else if (POOLS115.some(q => q.burn > 0 && Math.hypot(q.x - p.x, q.z - p.z) < OIL115.r * 2) || ZONES.some(z => z.p?.burn && Math.hypot(z.x - p.x, z.z - p.z) < z.r + OIL115.r) || GTR.some(q => q.k === 'oleo' && q.burn > 0 && Math.hypot(q.x - p.x, q.z - p.z) < q.r + OIL115.r)) light115(p, true);
+    }
+    if (p.fuse > 0 && (p.fuse -= dt) <= 0) burn115(p);
+    for (const e of EN_L) if (!e.dead && !e.boss && !(e.air > 0) && inOil115(e, p)) { e.slowT = Math.max(e.slowT || 0, .3); e.slowF = Math.max(e.slowF || 0, OIL115.slow); }
+    if (p.fuse > 0 || p.burn > 0) flee115(p, dt);
+    if (!(p.burn > 0)) continue;
+    p.fl.forEach((f, n) => { f.scale.y = .7 + .5 * Math.abs(Math.sin(G.now * 7 + n * 1.7)); }); if (Math.random() < .5) emit(p.x + R(-2, 2), .3, p.z + R(-2, 2), 1, [0xffd060, 0xff7a20, 0xff4a10], { sp: .5, up: 3, life: .5, sz: .14 });
+    if ((p.acc -= dt) <= 0) {
+      p.acc = OIL115.tick; if (inOil115(P, p) && grounded115(P) && !(P.recapEnd114 > G.now)) { G.fire115 = true; try { hurtPlayer(OIL115.prisoner, p.x, p.z); } finally { G.fire115 = false; } }
+      for (const e of EN_L.slice()) if (!e.dead && inOil115(e, p) && !(e.air > 0) && !(e.cellT > 0)) hitEnemy(e, e.rv ? OIL115.prisoner : e.boss ? OIL115.prisoner : OIL115.guard, { npc: p.by === P ? undefined : true, noCrit: true, burnTick: true });
+    }
+    p.burn -= dt; if (p.burn <= 0) p.t = 0;
+  }
+}
+// Os rivais saem do óleo quando ele vai arder e esperam que o fogo apague antes de passar.
+function flee115(p, dt) {
+  for (const e of rvAlive()) {
+    if (e.dodge || e.stun > 0) continue; const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || .01;
+    if (d < OIL115.r + .2) { if (Math.random() < dt * 4 * (e.skill112 ?? .65)) for (const t of [0, .7, -.7, 1.4, -1.4, 2.4, -2.4]) { const a = Math.atan2(dx, dz) + t, ux = Math.sin(a), uz = Math.cos(a); if (okAt(e.x + ux * 1.6, e.z + uz * 1.6, e.r)) { e.casting = 0; e.dodge = { ux, uz, t: .34 }; break; } } }
+    else if (p.burn > 0 && d < OIL115.r + .9 && !(e.casting > 0) && Math.sin(e.face ?? 0) * -dx + Math.cos(e.face ?? 0) * -dz > 0) e.casting = .2;
+  }
+}
+blast99 = (f => function (x, z, rad = 2) { const r = f.apply(this, arguments); for (const p of POOLS115) if (Math.hypot(p.x - x, p.z - z) < OIL115.r + Math.max(1.2, Math.min(5, rad))) light115(p, true); return r; })(blast99);
+toggleLight = (f => function (b, by) { const r = f.apply(this, arguments); if (b.lit && !by) for (const p of POOLS115) if (Math.hypot(p.x - b.x, p.z - b.z) < OIL115.r + .2) p.by = P; return r; })(toggleLight);
+updRival = (f => function (dt) { f.apply(this, arguments); if (pvp114() && WD) updOil115(dt); })(updRival);
+mapExtra114 = (f => function (x, toXY, full) {
+  f.apply(this, arguments); for (const b of BARRELS115) if (!b.dead && fowKnown(b.x, b.z)) { const [u, v] = toXY(b.x, b.z); glyph114(x, 'oil', u, v, full ? 6 : 5, '#ffa030'); }
+})(mapExtra114);
+startFloor = (f => function (n) {
+  const r = f.apply(this, arguments); if (n === 1 && !G.lobby && !G.tut115) { placeWires115(); placeOil115(); } return r;
+})(startFloor);
+
+/* ================= v115 · 3 BUILDS PRONTAS =================
+   Quem não quer escolher talentos carrega numa build no menu e os pontos gastam-se sozinhos, por esta ordem. */
+const PLANS115 = {
+  fuga: { n: 'Fuga', c: '#7affc8', d: 'Apanhas as chaves e sais. Abres as saídas em 3 s e vês as quatro no mapa.', bad: 'Lutas pior: −35% de dano.', ids: ['soSaida', 'ligeiro', 'folego', 'solto', 'investida2', 'passos', 'vulto', 'estado', 'saltar'] },
+  furtividade: { n: 'Furtividade', c: '#c3a0f0', d: 'Passas pelos guardas agachado, sem barulho, e atacas quem não te viu.', bad: 'De frente bates menos: −30% de dano.', ids: ['fantasma', 'vulto', 'passos', 'surpresa', 'corpos', 'ligeiro', 'ver', 'folego', 'solto'] },
+  combate: { n: 'Combate', c: '#efa675', d: 'Procuras uma arma e vences os outros. Eliminar um rival cura-te 30%.', bad: 'Ouvem-te de mais longe e não te escondes atrás de móveis.', ids: ['carrasco', 'dano', 'carga', 'defesa', 'interromper', 'surpresa', 'ligeiro', 'folego', 'solto'] }
+};
+const plan115 = () => PLANS115[OPT.plan115];
+function autoBuy115() {
+  const L = plan115(); if (!L || G.tut115 || !P.sp) return; const got = [], say = toast; toast = () => {};
+  try { for (const id of L.ids) { if (known90(id)) continue; const n = window.DurnhalSkillTree.find(q => q.id === id); if (P.sp < (n.cost || 1)) break; if (buy90(id)) got.push(n.name); } } finally { toast = say; }
+  if (got.length) toast(`Build ${L.n}: ${got.join(' e ')}.`);
+}
+updRival = (f => function () { f.apply(this, arguments); if (pvp114() && !G.over && P.sp > 0 && P.sp !== G.sp115) { autoBuy115(); G.sp115 = P.sp; } else if (!P.sp) G.sp115 = 0; })(updRival);
+function planUI115() {
+  const box = $('plans115'), L = plan115(), name = id => window.DurnhalSkillTree.find(n => n.id === id).name; if (!box) return;
+  box.innerHTML = [['', 'Escolho eu'], ...Object.entries(PLANS115).map(([k, v]) => [k, v.n])].map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${(OPT.plan115 || '') === k}"${k ? ` style="--pc:${PLANS115[k].c}"` : ''}>${n}</button>`).join('');
+  $('plan115T').innerHTML = L ? `<b>${L.d}</b> ${L.bad}<br>Os pontos gastam-se sozinhos, por esta ordem: ${L.ids.map(name).join(', ')}.` : 'Gastas os pontos quando quiseres, com <kbd>Y</kbd> durante a fuga.';
+}
+$('plans115').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; SFX.press(); OPT.plan115 = b.dataset.p; applyOpt(); planUI115(); });
+showStart = (f => function () { const r = f.apply(this, arguments); planUI115(); return r; })(showStart);
+planUI115();
+
+/* ================= v115 · TREINO DE 90 SEGUNDOS =================
+   Opcional, no menu. Seis salas pequenas, uma lição em cada: abrir, esconder, esquivar, lutar, apanhar as chaves, abrir a saída.
+   Não há rivais, alarmes nem derrota: quem cai repete a lição. */
+const TUT115 = { hp: 60, dmg: .35, hear: 6, sight: 9, fov: 80, seen: .55, every: 3.8, radius: 1.9, warn: 1.1, dodges: 2 };
+const K115 = a => `<kbd>${esc(keyName114(a))}</kbd>`;
+const STEPS115 = [
+  { n: 'Sai da cela', d: () => `Anda com ${K115('KeyW')} ${K115('KeyA')} ${K115('KeyS')} ${K115('KeyD')}. Junto ao portão, carrega em ${K115('KeyF')} e fica lá 5 s até ele abrir.` },
+  { n: 'Passa sem seres visto', d: () => `${K115('ControlLeft')} agacha-te: os passos deixam de se ouvir. Passa por trás do guarda, fora do cone, até ao portão do outro lado.` },
+  { n: 'Esquiva-te', d: () => `Um círculo no chão avisa onde vai cair o golpe. Anda para um lado e carrega em ${K115('ShiftLeft')} para saíres a tempo.` },
+  { n: 'Apanha a espada e luta', d: () => `${K115('KeyF')} apanha a espada e <kbd>1</kbd> põe-na na mão. Botão esquerdo: toque curto para o golpe normal, manter até encher para o golpe carregado. Botão direito: a Estocada.` },
+  { n: 'Apanha as chaves', d: () => 'Passa por cima delas. Quem as leva anda mais devagar e, numa partida, todos veem onde está a cada 12 s.' },
+  { n: 'Abre a saída', d: () => 'Leva as chaves à saída e fica junto dela 6 s. Numa partida, o primeiro a abrir uma saída ganha.' }
+];
+{ const el = document.createElement('div'); el.id = 'tut115'; el.hidden = true; el.innerHTML = '<small></small><b></b><p></p><button type="button">Sair do treino</button>'; document.body.appendChild(el);
+  el.querySelector('button').addEventListener('click', e => { e.currentTarget.blur(); endTut115(false); });
+  const st = document.createElement('style'); st.textContent = '#tut115{position:fixed;left:14px;top:104px;z-index:6;width:min(338px,86vw);box-sizing:border-box;padding:10px 14px 11px;background:rgba(12,8,6,.93);border:2px solid #c9943f;color:#f0e6d0;font:600 15px/1.5 var(--pxf)}#tut115[hidden]{display:none}#tut115 small{display:block;color:#ffc060;font-size:12px}#tut115 b{display:block;font:400 23px/1.2 var(--pxt);color:#ffd070;margin:2px 0 4px}#tut115 p{margin:0 0 8px}#tut115 kbd{padding:0 5px;border:1px solid #8a6a38;background:#2a1f14;color:#ffe6a6}#tut115 button{font:700 12px var(--pxf);color:#c9b48c;background:none;border:1px solid #6e5430;padding:3px 9px;cursor:pointer}#tut115 button:hover{color:#ffe6a6;border-color:#c9943f}body.tut115 #objTxt,body.tut115 #match114,body.tut115 #rvTxt,body.tut115 #banner,body.tut115 #killfeed12{display:none!important}'; document.head.appendChild(st); }
+
+function genTut115() {
+  const rooms = new Map(), key = (x, y) => x + ',' + y, size = [[2.5, 2.5], [10, 6], [8, 5], [10, 7], [8, 6]], list = size.map(([hw, hd], i) => ({ x: i, y: 0, id: i, par: i ? 'w' : null, type: i ? 'normal' : 'cell', doors: { ...(i ? { w: true } : {}), ...(i < 4 ? { e: true } : {}) }, cracks: {}, gates: [], dist: 4 - i, hw, hd, pits: false, edgePits: false, cleared: true, tut115: true, mask: new Uint8Array(hw * hd * 4).fill(1) }));
+  list.forEach(r => rooms.set(key(r.x, r.y), r)); Object.assign(list[4], { type: 'start', exit114: 'n' }); return { rooms, key, list, byId: list.slice(), start: list[4], boss: list[3] };
+}
+genMap = (f => function (F) { return F === 1 && G.tut115 ? genTut115() : f.apply(this, arguments); })(genMap);
+// só paredes, luzes e o que cada lição pede
+furnish = (f => function (r) {
+  if (!r.tut115 || r.exit114) return f.apply(this, arguments); if (r.type === 'cell') return f.apply(this, arguments);
+  for (const s of [-.78, -.36, .36, .78]) {
+    const g = new THREE.Group(), x = r.cx + s * r.hw, z = r.cz - r.hd; g.position.set(x, 0, z);
+    g.add(mk(GEO.box, M_IRON, [.08, .5, .08], [0, 1.9, .14], [.5, 0, 0]), mk(GEO.cone, bas(FLOORS[0].flame), [.13, .34, .13], [0, 2.3, .28]), glow(FLOORS[0].flame, 1.3, [0, 2.35, .3])); worldG.add(g); regLight({ x, z: z + .35, y: 2.35, kind: 'archote', fl: [g.children[1], g.children[2]] });
+  }
+})(furnish);
+// salas sem rochedos soltos: a lição é sempre igual
+assignTerrain = (f => function () {
+  const q = f.apply(this, arguments); if (G.tut115) for (const r of MAP.list) for (let j = 0; j < r.hd * 2; j++) for (let i = 0; i < r.hw * 2; i++) WD.t[(r.j0 + j) * WD.W + r.i0 + i] = T_FLOOR; return q;
+})(assignTerrain);
+const off115 = f => function () { if (G.tut115) return; return f.apply(this, arguments); };
+decor99 = off115(decor99); populateWorld = off115(populateWorld); rvEnterAll = off115(rvEnterAll); tomeGuards = off115(tomeGuards); placeSurfDoors = off115(placeSurfDoors); fair114 = off115(fair114); scatter98 = off115(scatter98); spawnReinf = off115(spawnReinf);
+raiseAlarm = off115(raiseAlarm); addAlert = off115(addAlert); wake114 = off115(wake114); points114 = off115(points114); ping114 = off115(ping114); gainXp = off115(gainXp);
+rvMakeAll = (f => function () { if (!G.tut115) return f.apply(this, arguments); G.rivals = []; G.rival = null; })(rvMakeAll);
+spawnOpeningGuard34 = off115(spawnOpeningGuard34);
+// o guarda da lição 2 não anda: só ouve e vê, com o mesmo cone dos outros
+enemyStep = (f => function (e) { if (e.still115 && e.sleep && !e.tied) return 0; return f.apply(this, arguments); })(enemyStep);
+
+const tutGate115 = (i, open) => { const g = GATES.find(q => q.rooms.includes(MAP.list[i]) && q.rooms.includes(MAP.list[i + 1])); g.locked = false; g.shut114 = !open; if (!open) closeGateNow(g); else setGate(g, true); gateLook(g); if (open && i) SFX.door(); return g; };
+function startTut115() {
+  G.tut115 = { i: -1, t0: 0, tries: 0 }; startGame(); const T = G.tut115; TIMERS = []; P.sp = 0; P.pts114 = 0; document.body.classList.add('tut115');
+  EN_L.slice().forEach(e => { scene.remove(e.m.g); e.hpEl.remove(); e.awEl?.remove(); e.extra.forEach(o => scene.remove(o)); }); EN_L = []; LOOT.slice().forEach(removeLoot);
+  RL.cd = 1e9; RL.g.visible = false; if (RL.seal) RL.seal.visible = false; T.t0 = G.now; [1, 2, 3].forEach(i => tutGate115(i, i === 1));
+  T.arrow = new THREE.Group(); T.tip = mk(GEO.cone, addM(0xffc040, .95), [.28, .6, .28]); T.arrow.add(T.tip); scene.add(T.arrow); step115(0); renderBar();
+}
+function endTut115(done) {
+  const T = G.tut115; if (!T) return; const s = fmtTime(G.now - T.t0); if (T.arrow) scene.remove(T.arrow); G.tut115 = null; document.body.classList.remove('tut115'); $('tut115').hidden = true; SAVE.runActive = null; if (done) SAVE.tut115 = true; saveNow();
+  G.paused = false; enterLobby(); showStart(); $('tutT115').textContent = done ? `Treino completo em ${s}. Já sabes o essencial. O resto está em Controlos.` : 'Podes voltar ao treino quando quiseres.'; tutUI115(); if (done) SFX.lvl();
+}
+enterLobby = (f => function () { if (G.tut115) { G.tut115.arrow && scene.remove(G.tut115.arrow); G.tut115 = null; document.body.classList.remove('tut115'); $('tut115').hidden = true; } return f.apply(this, arguments); })(enterLobby);
+const at115 = (i, u, v) => { const r = MAP.list[i]; return { x: r.cx + u, z: r.cz + v }; };
+function back115(i, msg) { // volta à entrada da sala, com a vida cheia
+  const r = MAP.list[i], x = i ? r.cx - r.hw + 1.4 : r.cx; Object.assign(P, { x, z: r.cz, hp: P.maxHp, kx: 0, kz: 0, dash: null, dsh: null, dest: null, inv: G.now + 1, stun23: 0, rootT: 0, poison: null, fall: null }); P.model.g.position.set(P.x, 0, P.z); P.safe = { x: P.x, z: P.z };
+  if (G.tut115) G.tut115.tries++; if (msg) toast(msg); SFX.deny(); screenFlash('rgba(0,0,0,.7)', .7);
+}
+function tutGuard115(i, u, v, o) { const q = at115(i, u, v), e = spawnEnemy('goblin', q.x, q.z, 0, { room: i, sleep: true }); Object.assign(e, { face: Math.PI, st: 'go', aw: 0 }, o); if (!o.still115) { e.hp = e.maxHp = TUT115.hp; e.dmgM *= TUT115.dmg; } return e; }
+function gone115(e) { if (!e) return; const i = EN_L.indexOf(e); if (i >= 0) EN_L.splice(i, 1); scene.remove(e.m.g); e.hpEl.remove(); e.awEl?.remove(); e.extra.forEach(o => scene.remove(o)); }
+function step115(i) {
+  const T = G.tut115, S = STEPS115[i], el = $('tut115'); T.i = i; T.st = G.now; el.hidden = false; el.children[0].textContent = `Treino · ${i + 1} de ${STEPS115.length}`; el.children[1].textContent = S.n; el.children[2].innerHTML = S.d(); if (i) { SFX.lvl(); num(P.x, 3, P.z, 'Boa!', 'xp'); }
+  if (i === 1) T.guard = tutGuard115(1, 1, -2.6, { still115: true });
+  if (i === 2) { gone115(T.guard); T.guard = null; T.next = G.now + 1.2; T.ok = 0; }
+  if (i === 3) { tutGate115(2, true); const s = at115(3, -5, 1.4); T.sword = spawnLoot(makeWeapon34('espada', 0), s.x, s.z, true); }
+  if (i === 4) { freeRelic(true); RL.cd = 0; RL.g.visible = true; ringFx(RL.x, RL.z, 2.4, 0xffd070, .8); }
+  if (i === 5) tutGate115(3, true);
+}
+function aim115() { // para onde aponta a seta
+  const T = G.tut115, i = T.i; if (i === 0) return GATES.find(g => g.rooms.includes(MAP.list[0])); if (i === 1) return at115(1, 9.4, 0);
+  if (i === 3) return !P.weaponItem && T.sword && LOOT.includes(T.sword) ? T.sword : T.guard; if (i === 4) return RL; if (i === 5) return G.exits[0]; return null;
+}
+function updTut115(dt) {
+  const T = G.tut115, room = regAt(P.x, P.z), i = T.i; G.alert = 0; const A = aim115(); T.arrow.visible = !!A; 
+  if (A) { // perto: aponta para baixo, por cima do alvo; longe: no chão, ao teu lado, na direção dele
+    const d = dist(P, A), far = d > 5, a = Math.atan2(A.x - P.x, A.z - P.z), k = 1.9 + Math.sin(G.now * 5) * .15; T.arrow.position.set(far ? P.x + Math.sin(a) * k : A.x, far ? .4 : 2.9 + Math.sin(G.now * 5) * .18, far ? P.z + Math.cos(a) * k : A.z); T.arrow.rotation.y = a; T.tip.rotation.x = far ? Math.PI / 2 : Math.PI;
+  }
+  if (i === 0 && room === 1) return step115(1);
+  if (i === 1) {
+    const e = T.guard; if (room >= 2) return step115(2); if (!e || e.dead || e.tied) return;
+    const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz), moving = Math.hypot(P.x - (T.px ?? P.x), P.z - (T.pz ?? P.z)) > .4 * dt, sees = d < TUT115.sight && Math.cos(Math.atan2(dx, dz) - e.face) > Math.cos(TUT115.fov / 2 * Math.PI / 180) && losT(e.x, e.z, P.x, P.z), hears = !crouched105(P) && moving && d < TUT115.hear && room === 1;
+    T.px = P.x; T.pz = P.z; e.aw = clamp((e.aw || 0) + (sees || hears ? dt / TUT115.seen : -dt * .7), 0, 1); if (e.aw >= 1 || !e.sleep) { const why = !e.sleep ? 'O guarda acordou: passa por trás dele, sem lhe tocar.' : sees ? 'O guarda viu-te: passa por trás dele, fora do cone.' : `O guarda ouviu-te: agacha-te (${keyName114('ControlLeft')}) antes de passares.`; gone115(e); T.guard = tutGuard115(1, 1, -2.6, { still115: true }); T.px = T.pz = undefined; back115(1, why); } return;
+  }
+  if (i === 2) {
+    if (P.dsh || P.dash) T.dashed = true;
+    if (G.now >= T.next) {
+      T.next = G.now + TUT115.every; T.dashed = false; const x = P.x, z = P.z, r = TUT115.radius;
+      tele(x, z, r, TUT115.warn, 0xff2a2a, () => {
+        if (G.tut115 !== T || T.i !== 2) return; emit(x, .5, z, 26, [0xffe08a, 0xff9a2a, 0xff4a10], { sp: 5, up: 4, life: .5 }); shake(.2); SFX.boom();
+        if (Math.hypot(P.x - x, P.z - z) < r + P.r * .5 && !P.dsh && !P.dash) { hurtPlayer(10, x, z); toast(`Anda para um lado e carrega em ${keyName114('ShiftLeft')} a tempo.`); }
+        else if (T.dashed) { T.ok++; num(P.x, 2.9, P.z, `${T.ok} de ${TUT115.dodges}`, 'xp'); if (T.ok >= TUT115.dodges) step115(3); }
+        else toast(`Saíste a andar. Agora usa ${keyName114('ShiftLeft')}: é mais rápido.`);
+      });
+    } return;
+  }
+  if (i === 3) {
+    if (!T.guard && P.weaponItem?.key === 'espada') { T.guard = tutGuard115(3, 5, 0, { sleep: false, face: -Math.PI / 2 }); num(T.guard.x, 2.8, T.guard.z, '!', 'crit'); }
+    const e = T.guard; if (e?.dead || e?.tied) { T.guard = null; step115(4); } else if (e) { e.lost = false; e.lostT = 0; } return;
+  }
+  if (i === 4 && RL.st === 'player') return step115(5);
+}
+updRival = (f => function (dt) { f.apply(this, arguments); if (G.tut115 && G.run && !G.lobby && !G.over && WD) updTut115(dt); })(updRival);
+deliverRelic = (f => function () { if (!G.tut115) return f.apply(this, arguments); RL.st = 'done'; scene.remove(RL.g); SFX.portal(); endTut115(true); })(deliverRelic);
+die = (f => function () { const T = G.tut115; if (!T) return f.apply(this, arguments); if (G.quit) { G.quit = false; P.hp = P.maxHp; endTut115(false); return; } if (T.i === 3 && T.guard) { gone115(T.guard); T.guard = null; } back115(Math.min(T.i, 3), 'No treino não perdes: tenta outra vez.'); })(die);
+function tutUI115() { $('tutGo115').textContent = SAVE.tut115 ? 'Repetir o treino (90 s)' : 'Treino (90 s)'; }
+$('tutGo115').addEventListener('click', startTut115); tutUI115();
 
 }
 </script>
