@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v111</title>
+<title>Criptas de Durnhal v113.1</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP com dados d20 nos diálogos, gazua nas portas e uma cidade com vendedores e missões. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -4380,7 +4380,11 @@ function spawnLoot(it, x, z, still) {
   const g = lootMesh(it); g.position.set(x, 0, z); scene.add(g);
   const lb = document.createElement('div'); lb.className = 'lbl'; lb.textContent = itemName(it); lb.style.color = itemColor(it); fxL.appendChild(lb);
   const l = { it, x: o.x, z: o.z, sx: x, sz: z, t: still ? 1 : 0, g, lb };
-  lb.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); audio(); if (G.over || G.paused) return; P.pickT = l; P.tgt = null; setDest(l.x, l.z); clickMark(l.x, l.z, 0xffd070); });
+  lb.addEventListener('pointerdown', ev => {
+    ev.stopPropagation(); ev.preventDefault(); audio(); if (G.over || G.paused) return;
+    if (ev.button === 0 && Math.hypot(P.x - l.x, P.z - l.z) < 2.2) { l.skip = false; pickup(l); return; }
+    cv.dispatchEvent(new PointerEvent('pointerdown', ev)); // longe demais: conta como um clique no cenário
+  });
   lb.addEventListener('pointerenter', () => showTip(tipItem(it, true), lb));
   lb.addEventListener('pointerleave', hideTip);
   LOOT.push(l);
@@ -7104,7 +7108,7 @@ function placeStart() {
   const cells = MAP.list.filter(r => r.type === 'cell'); G.pCell = cells.length ? pick(cells) : null; // v113: calha-te qualquer cela, como aos outros
   const s = MAP.start, r = G.pCell || s; ROOM = r; r.visited = true;
   MAP.list.forEach(c => { if (c.type === 'cell' || c.type === 'house') c.gates.forEach(closeGateNow); });
-  P.x = r.cx; P.z = r.cz + (G.pCell ? .6 : 2); P.safe = { x: P.x, z: P.z }; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z);
+  P.x = r.cx; P.z = r.cz + (G.pCell ? .6 : 2); P.safe = { x: P.x, z: P.z }; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z + CAM_SOUTH);
   const gr = isCity() ? cityGateRoom() : null; G.cityGate = gr;
   if (gr) { G.home = { x: gr.cx, z: gr.cz - gr.hd + 1.5 }; cityGateModel(G.home.x, G.home.z - .7); } else G.home = { x: G.homeX ?? s.cx, z: s.cz - s.hd + 1.5 };
   homeMark(); updFow(0, true); addExitInter();
@@ -7451,7 +7455,7 @@ const aimDisc = new THREE.Group(); aimDisc.add(mk(GEO.circle, addM(0xffffff, .16
 let press96=null;
 const world96=t=>t===cv||!!t?.closest?.('.lbl');
 addEventListener('pointermove',e=>{
-  if(!(G.drag?.aim||G.aimK!=null||press96)||e.target===cv||!world96(document.elementFromPoint(e.clientX,e.clientY)))return;
+  if(e.target===cv||!G.run||G.paused)return;
   ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);G.mouseOn=true;
 },true);
 const active96=()=>G.run&&!G.over&&!G.paused&&!G.trans&&!pending;
@@ -7512,9 +7516,9 @@ function updRange() {
 /* ================= v8: controlos WASD, ataque para o cursor, o olhar segue o rato ================= */
 const KEYMAP = { KeyQ: 0, KeyE: 1, KeyR: 2 };
 const MOVEK = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
-G.keys = { u: false, d: false, l: false, r: false };
+G.keys = { u: false, d: false, l: false, r: false }; G.keyT = { u: 0, d: 0, l: 0, r: 0 }; // keyT: ordem em que foram premidas
 function keyVec() {
-  const K = G.keys, x = (K.r ? 1 : 0) - (K.l ? 1 : 0), z = (K.d ? 1 : 0) - (K.u ? 1 : 0);
+  const K = G.keys, T = G.keyT, axis = (a, b) => K[a] && K[b] ? (T[a] > T[b] ? 1 : -1) : (K[a] ? 1 : 0) - (K[b] ? 1 : 0), x = axis('r', 'l'), z = axis('d', 'u');
   if (!x && !z) return null; const l = Math.hypot(x, z); return { x: x / l, z: z / l };
 }
 function keysOff() { cancel96(); G.keys.u = G.keys.d = G.keys.l = G.keys.r = false; }
@@ -7577,7 +7581,7 @@ const MOUSE_IC = '<svg viewBox="0 0 10 14" width="10" height="14" aria-hidden="t
 function clickMark(x, z, col = 0x6dff8e) { marker.material.color.setHex(col); marker.position.set(x, .06, z); marker.visible = true; G.mk = 0; }
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointermove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); G.mouseOn = true; });
-cv.addEventListener('pointerleave', () => { G.mouseOn = false; });
+cv.addEventListener('pointerleave', e => { if (!e.relatedTarget) G.mouseOn = false; }); // só quando o rato sai mesmo da janela
 cv.addEventListener('pointerdown', e => {
   audio(); if (!G.run || G.over || G.paused || G.trans) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); G.mouseOn = true; updMouse();
   if (pending) { cancelPending(); return; }
@@ -7595,6 +7599,10 @@ addEventListener('pointerup', e => {
 
 });
 addEventListener('blur', () => { setAmove(false); G.aimK = null; keysOff(); P.chg = null; chgVis(0);  });
+// Um menu ou um arrasto do browser ficam com o teclado: a tecla largada nesse momento nunca chegava ao jogo e a personagem continuava a andar.
+addEventListener('contextmenu', e => { if (!e.target.closest?.('input,textarea')) e.preventDefault(); });
+addEventListener('dragstart', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.key === 'Alt' || e.key === 'Meta') { if (e.key === 'Alt') e.preventDefault(); keysOff(); } }, true);
 addEventListener('keyup', e => {
   const mv = MOVEK[e.code]; if (mv) G.keys[mv] = false;
   const k = KEYMAP[e.code]; if(k!=null&&G.aimK===k){
@@ -7611,7 +7619,7 @@ addEventListener('keydown', e => {
   if (!$('exitOv').hidden) { if (e.code === 'Escape') { $('exitOv').hidden = true; G.paused = false; } else if (e.key === 'Enter') doExit(); return; }
   if (!$('start').hidden) { if (e.key === 'Enter') startGame(); else if (e.code === 'Escape' && G.lobby) $('stBack').click(); return; }
   if (pickKey(e)) return;
-  const mv = MOVEK[e.code]; if (mv) { e.preventDefault(); if (!e.ctrlKey && !e.metaKey && !e.altKey) G.keys[mv] = true; return; }
+  const mv = MOVEK[e.code]; if (mv) { e.preventDefault(); if (!e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) G.keyT[mv] = Math.max(...Object.values(G.keyT)) + 1; G.keys[mv] = true; } return; }
   if (e.code === 'Tab') { e.preventDefault(); if (!e.repeat && G.run) toggleMap(); return; }
   if (e.repeat) return;
   if (!$('forge').hidden) { if (e.code === 'Escape') closeForge(); return; }
@@ -7627,7 +7635,9 @@ addEventListener('keydown', e => {
 
 /* ================= CICLO ================= */
 const camOff = new THREE.Vector3(0, 19.5, 12.5);
-const camX = () => P.x + (G.mouseOn && G.run && !G.over ? clamp((G.mouse.x - P.x) * .38, -5.5, 5.5) : 0), camZ = () => P.z + (G.mouseOn && G.run && !G.over ? clamp((G.mouse.z - P.z) * .38, -4, 4) : 0);
+// A câmara fica sempre centrada no jogador; o rato só vira o olhar. O desvio para sul é fixo e
+// serve para caberem no ecrã os 11 m de visão também na direção de baixo, onde a perspetiva mostra menos.
+const CAM_SOUTH = 2.9, camX = () => P.x, camZ = () => P.z + CAM_SOUTH;
 let last = performance.now(), domAccum = 0;
 function frame(t) {
   requestAnimationFrame(frame);
@@ -7915,7 +7925,7 @@ function enterLobby(first) {
   Object.assign(P, { lvl: 1, xp: 0, sp: 0, poison: null, chill: 0, buff: null, rejuv: null, haste: null, dash: null, rootT: 0, kx: 0, kz: 0, fall: null, hop: null, inv: 0, sh: null });
   G.hero = SAVE.hero; setHeroModel(SAVE.hero); P.lookSig = null; P.model.g.visible = true; P.model.g.scale.setScalar(1); P.model.g.rotation.z = 0;
   MAP = genLobby(); applyFloorLook(); hemi.intensity = 1.15; moon.intensity = .55; $('flName').textContent = 'O Esconderijo'; buildWorld(); placeStart(); G.home = null; if (G.homeBeam) { scene.remove(G.homeBeam); G.homeBeam = null; }
-  P.x = MAP.start.cx; P.z = MAP.start.cz + 3; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z); P.face = Math.PI;
+  P.x = MAP.start.cx; P.z = MAP.start.cz + 3; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z + CAM_SOUTH); P.face = Math.PI;
   mapInit(); lobbySync(); G.navP = bfs(P.x, P.z, 90, G.navP); updFow(0, true);
   const o = $('objTxt'); o.textContent = 'Guarda o saque no cofre · funde peças na bancada · desce pela porta grande'; o.className = 'go'; o.hidden = false; $('rvTxt').hidden = true;
   if (first && !G.intro) { banner('O Esconderijo', SAVE.runs ? 'Bem-vindo de volta' : 'Aqui guardas o que roubas. Desce pela porta quando estiveres pronto.'); if (G.restored) later(1.5, () => toast('A run anterior ficou a meio: recuperaste o que levavas.')); }
@@ -9531,7 +9541,7 @@ function sewerGo(sw) {
   if (RL && RL.st === 'player') { toast('O molho de chaves não passa nesta grade… e fazia barulho que se ouvia na rua toda.'); return; }
   const to = L[(i + 1) % L.length]; const k = nearestNav(to.x, to.z + 1.2, 4); const p = k >= 0 ? navPos(k) : { x: to.x, z: to.z + 1.2 };
   const f = $('fade'); if (f) { f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .6s'; f.style.opacity = 0; }); }
-  P.x = p.x; P.z = p.z; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z); trackRoom(); SFX.door();
+  P.x = p.x; P.z = p.z; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z + CAM_SOUTH); trackRoom(); SFX.door();
   EN_L.forEach(e => { if (e.dead || e.boss || e.rv) return; if (e.foe === P) { e.lost = true; e.aw = Math.min(e.aw, .6); e.invX = sw.x; e.invZ = sw.z; e.invT = STEALTH.search; } });
   if (G.alarm > 0 && !G.alarmPerm && G.alarmTo !== 'rival') G.alarm = Math.min(G.alarm, 4);
   G.seenN = 0; toast('Saíste por outra tampa do esgoto. Quem te seguia perdeu-te o rasto.');
@@ -12785,7 +12795,7 @@ placeStart = (f => function () {
   if (G.exitInt) { const k = INTER.indexOf(G.exitInt); if (k >= 0) INTER.splice(k, 1); G.exitInt = null; }
   const c = WD.crypt18;
   if (c && c.spawn18) {
-    P.x = c.spawn18.x; P.z = c.spawn18.z; P.safe = { x: P.x, z: P.z }; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z); G.home = { x: c.trap18.x, z: c.trap18.z };
+    P.x = c.spawn18.x; P.z = c.spawn18.z; P.safe = { x: P.x, z: P.z }; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z + CAM_SOUTH); G.home = { x: c.trap18.x, z: c.trap18.z };
     P.face = Math.atan2(c.dcs[0].x - P.x, c.dcs[0].z - P.z); if (c.gt && !c.gt.open) { setGate(c.gt, true); gateLook(c.gt); } updFow(0, true);
   }
   G.reg18 = { st: 'wait', t: G.now + R(V18.regT[0], V18.regT[1]), e: null }; G.crown18 = null; relicHud();
@@ -14397,7 +14407,7 @@ UPD22.push(dt => {
 const sewFade22 = () => { const f = $('fade'); if (f) { f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .7s'; f.style.opacity = 0; }); } };
 function placeP22(x, z) {
   let tx = x, tz = z; if (!okAt(tx, tz, P.r) || hitObst(tx, tz, P.r)) { const k = nearestNav(tx, tz, 4); if (k >= 0) ({ x: tx, z: tz } = navPos(k)); }
-  P.x = tx; P.z = tz; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.dash = null; P.safe = { x: tx, z: tz }; P.model.g.position.set(tx, 0, tz); G.cam.set(tx, 0, tz); trackRoom(); SFX.door();
+  P.x = tx; P.z = tz; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.dash = null; P.safe = { x: tx, z: tz }; P.model.g.position.set(tx, 0, tz); G.cam.set(tx, 0, tz + CAM_SOUTH); trackRoom(); SFX.door();
 }
 function sewerDown22(m) {
   if (RL && RL.st === 'player') { toast('O molho de chaves não passa pela tampa... e fazia barulho que se ouvia na rua toda.'); return; }
@@ -20769,7 +20779,7 @@ window.__g = { GUER, GUER_IDS, get GTR() { return GTR; }, get SMK() { return SMK
   scr(x, y, z) { const v = camera.position.clone().set(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, killAll() { EN_L.forEach(e => { if (e.st !== 'rise' && e.room === ROOM.id) killEnemy(e); }); },
   get EP() { return EPROJ; }, setDest, losT, clearLine, nearestNav, navPos, fallP, knockMove, get ETORN() { return ETORN; }, get RL() { return RL; }, takeRelic, dropRelic, freeRelic, deliverRelic, relicLost, relicSetup, dmgTerrain, raiseTiles, tilesDisc, tilesLine, tilesRing, rockNear, terFlush, get FOW() { return FOW; }, updFow, fowSeen, fowKnown, get PTELE() { return PTELE; }, rest, updRest, aiEvade, chase, doCast, assignTerrain, rvEntryRoom, rvGo, killEnemy, bossDie, spawnBoss, lineShot, breakTile, CAST, TERRA, AIV, RELIC, ATKS,
   cast, hitEnemy, spawnEnemy, ECAST, solidAt, voidAt, regAt, okAt, tI, fireAtk, atkClick, setAmove, pushP, wakeRoom, lockRoom, unlockRoom, trackRoom, T: { VOID: T_VOID, FLOOR: T_FLOOR, ROCK: T_ROCK, BED: T_BED, DOOR: T_DOOR, CRACK: T_CRACK },
-  tp(x, z) { P.x = x; P.z = z; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.model.g.position.set(x, 0, z); G.cam.set(x, 0, z); trackRoom(); },
+  tp(x, z) { P.x = x; P.z = z; P.dest = null; P.tgt = null; P.kx = P.kz = 0; P.model.g.position.set(x, 0, z); G.cam.set(x, 0, z + CAM_SOUTH); trackRoom(); },
   deepest() { let t; MAP.list.forEach(r => { if (r.type === 'normal' && (!t || r.dist > t.dist)) t = r; }); this.toRoom(t); },
   toType(type) { const t = MAP.list.find(r => r.type === type); if (t) this.toRoom(t); return !!t; },
   toRoom(t) { let x = t.cx, z = t.cz + (t.type === 'boss' ? 5 : t.type === 'trial' ? 2.5 : 1.5); if (!okAt(x, z, P.r)) { const k = nearestNav(x, z); if (k >= 0) ({ x, z } = navPos(k)); } this.tp(x, z); } };
