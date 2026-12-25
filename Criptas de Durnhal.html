@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v116</title>
+<title>Criptas de Durnhal v117</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -1346,12 +1346,12 @@ const known90=(id,actor=P)=>{
 };
 const has114=(id,actor=P)=>known90(id,actor)>0;
 // O que cada talento e cada escolha mestra faz, em números.
-const TREE114={lowLife:.35,lowSpeed:10,openK:.75,speed:6,land:15,landT:1,slide:1.4,seen:.8,step:.5,first:3,arm:.6,see:8,brace:2,charge:.75,dmg:.1,dmgMax:.25,
+const TREE114={lowLife:.35,lowSpeed:10,openK:.75,speed:6,land:15,landT:1,landCd:3,slide:1.4,seen:.8,step:.5,first:3,arm:.6,see:8,brace:2,charge:.75,dmg:.1,dmgMax:.25,
   fantasma:{slow:.6},maoLeve:{hold:85,ping:.67},carrasco:{melee:.2,heal:.3}};
 /* ================= v116 · ÁRVORE DE TALENTOS COM CAMINHOS =================
    O que cada talento muda, em números. mul116 multiplica os valores dos talentos que tens; os outros são condições. */
 const K116 = {
-  hp: { vento: .75, enguia: .85, maratona: .8, ceifeiro: .85, batedor: .85, saqueador: .9, reflexo: .9, sanguinario: .9 },
+  hp: { vento: .85, enguia: .85, maratona: .8, ceifeiro: .85, batedor: .85, saqueador: .9, reflexo: .9, sanguinario: .9 },
   taken: { casca: .85, muralha: .8, bombista: 1.1 },
   step: { passos: .5, carrasco: 1.6, arrombador: 1.3 },
   seen: { vulto: .8, perseguidor: 1.15 },
@@ -4370,6 +4370,7 @@ function hitEnemy(e, dmg, o = {}) {
   if (ST.hunter && !o.burnTick && !o.npc && e.hp > e.maxHp * PASR.hunterHp / 100) dmg *= 1 + ST.hunter / 100;
   if (crit) dmg *= 2 + ST.critd / 100; dmg = Math.max(1, Math.round(dmg * (e.boss && e.stunned ? 1.5 : 1) * (e.boss && e.armor && !e.stunned ? 1 - e.armor*armor106(e) : 1) * (e.arm ? 1 - e.arm*armor106(e) : 1)));
   if (e.shMax) { e.shT = G.now; if (e.sh > 0) { const a = Math.min(e.sh, dmg); e.sh -= a; dmg -= a; if (dmg <= 0) { e.flash = .05; num(e.x, 2.3, e.z, 'Escudo', 'miss'); return; } } }
+  if (e.rv && !o.burnTick) dmg = cap117(e, dmg);
   e.hp -= dmg;
   if(dmg>0&&o.arrow110)embedArrow110(o.arrow110,e);
   e.flash = .1; e.lastHit = G.now; if (e.boss && e.onHurt) e.onHurt(dmg);
@@ -4446,7 +4447,7 @@ function hurtPlayer(dmg, sx, sz, src, caster) {
   dmg = Math.max(1, Math.round(dmg * (1 - ST.arm / 100 * armor106(P)) * (P.buff ? 1 - P.buff.arm : 1)));
   P.shT = G.now;
   if (P.sh > 0) { const a = Math.min(P.sh, dmg); P.sh -= a; dmg -= a; num(P.x + .4, 2.5, P.z, 'Escudo -' + a, 'miss'); emit(P.x, 1, P.z, 8, [0x7ab8ff, 0xffffff], { sp: 3, up: 2, life: .3 }); if (P.bub) P.bub.material.opacity = .45; if (dmg <= 0) { P.inv = G.now + .25; SFX.miss(); return false; } }
-  P.hp -= dmg; P.hurt114 = G.now; if (!G.tgSwap) P.last114 = { n: dmg, k: hitBy114(src || caster), t: G.now }; P.inv = G.now + .35; P.restT = 0; if (RL && RL.st === 'player' && ce && ce.rv) keyHit113(P, P.x, P.z, dmg); num(P.x, 2.2, P.z, '-' + dmg, 'pl'); SFX.hurt(); shake(.28); hitStop(.05);
+  dmg = cap117(P, dmg); P.hp -= dmg; P.hurt114 = G.now; if (!G.tgSwap) P.last114 = { n: dmg, k: hitBy114(src || caster), t: G.now }; P.inv = G.now + .35; P.restT = 0; if (RL && RL.st === 'player' && ce && ce.rv) keyHit113(P, P.x, P.z, dmg); num(P.x, 2.2, P.z, '-' + dmg, 'pl'); SFX.hurt(); shake(.28); hitStop(.05);
   const h = $('hurt'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 80);
   emit(P.x, 1, P.z, 12, [0xb01020, 0x600810], { solid: true, sp: 4, up: 4, sz: .1 });
   if (src && ST.thorns && !src.dead) { hitEnemy(src, dmg * ST.thorns / 100, { noCrit: true }); emit(src.x, 1, src.z, 6, 0xd0b080, { sp: 3, life: .3 }); }
@@ -5055,7 +5056,7 @@ function labRestore106(){
 }
 
 // v114 · Golpe em queda, igual para todas as armas: o normal com +25% de dano. Quebra a defesa e deixa-te 0,5 s parado ao aterrar.
-const airHint114='No ar: +25% de dano, quebra a defesa e deixa-te 0,5 s parado ao aterrar. Depois do dash: +20% de alcance.';
+const airHint114='No ar: +25% de dano (não soma com o golpe carregado), quebra a defesa e deixa-te 0,5 s parado ao aterrar. Depois do dash: +20% de alcance.';
 function airMove103(id){
  if(id==='varinha')return {id,title:'Impacto arcano',hint:'Faz explodir um projétil arcano no ponto escolhido.',shape:'zone',area:10,mul:1.65,kb:11,color:0xd193ff,radius:2.35};
  const W=window.WF41[id];if(!W)return;
@@ -5119,7 +5120,9 @@ function beginAir103(p,tx,tz,aspd){
  P.lunge=P.stroke93=P.airAnim62=null;P.swingToken90++;
  if(shoot)m.area=q.alc;else m.area=q.area;
  const profile={...q.profile90,...m,near:0,inner:0};
- const a=J.attack103={...m,off,face:P.face,start:J.t,profile,it,hit:new Set(),p:{...q,dmg:q.dmg*m.mul,area:shoot?q.area:m.area,alc:m.area,profile90:profile,plunge103:true}};
+ // v117 · O bónus no ar (+25%) e o do golpe carregado não se somam: conta só o maior.
+ const charged117=1+(p.strong90||0)*(shoot?FAM114[id]?.more||0:ARM114.charge),air117=Math.max(m.mul,charged117)/charged117;
+ const a=J.attack103={...m,off,face:P.face,start:J.t,profile,it,hit:new Set(),p:{...q,dmg:q.dmg*air117,area:shoot?q.area:m.area,alc:m.area,profile90:profile,plunge103:true}};
  if(shoot){a.released=true;launch104(a,tx,tz)}
  return true
 }
@@ -7958,7 +7961,7 @@ Object.assign(CAST, {
 // movimentos especiais do jogador (avanço, salto, estocada), chamados no início do updPlayer
 function updPlayerX(dt) {
   const m = P.model;
-  retreat103(dt);updDash(dt); if (P.jump) { const J = P.jump; J.t += dt; tickAir104(J);if (J.t >= J.dur) { P.jump = null; P.land114 = G.now; if (!has114('gato')) noiseAt(P.x, P.z, V10.jumpNoise); SFX.step(); emit(P.x, .1, P.z, 10, [0x8a7a68, 0x5a4a40], { solid: true, sp: 2, up: 1.5, life: .35, sz: .1 }); if (voidAt(P.x, P.z)) { fallP(); return true; } landOut();land103(J); } }
+  retreat103(dt);updDash(dt); if (P.jump) { const J = P.jump; J.t += dt; tickAir104(J);if (J.t >= J.dur) { P.jump = null; if (G.now - P.land114 >= TREE114.landCd || G.now < P.land114) P.land114 = G.now; if (!has114('gato')) noiseAt(P.x, P.z, V10.jumpNoise); SFX.step(); emit(P.x, .1, P.z, 10, [0x8a7a68, 0x5a4a40], { solid: true, sp: 2, up: 1.5, life: .35, sz: .1 }); if (voidAt(P.x, P.z)) { fallP(); return true; } landOut();land103(J); } }
   if (P.leap) {
     const L = P.leap; L.t += dt; const k = clamp(L.t / L.dur, 0, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; P.x = L.sx + (L.tx - L.sx) * e; P.z = L.sz + (L.tz - L.sz) * e;
     m.g.position.set(P.x, jumpH(), P.z); m.g.rotation.y = P.face; if (Math.random() < .6) emit(P.x, jumpH() + .5, P.z, 1, [0xffcf6a, 0xffffff], { sp: .5, up: 0, life: .3, sz: .1 });
@@ -9526,7 +9529,7 @@ Object.assign(ABIL, {
   laco: { n: 'Laço de Corda', g: 'm', arq: 'Patrulheiro', forma: 'armadilha (laço)', c: '#d8b878', cd: 10, dmg: 24, area: 1.2, count: 1, cn: 'laço', alc: 8, dur: 30, brk: 0, ct: .15, ter: 0, d: 'Armas um laço escondido no chão. Quem lhe tocar é puxado pela corda até onde estavas quando o armaste. Um guarda distraído fica amarrado e amordaçado sem dar alarme; um em combate fica preso uns segundos.', nv: GNV },
   oleo: { n: 'Óleo no Chão', g: 'm', arq: 'Ladino', forma: 'poça no cursor', c: '#c8a040', cd: 12, dmg: 30, area: 2.8, count: 1, cn: 'bilha', alc: 9, dur: 14, brk: 0, ct: .2, ter: 0, d: 'Atiras uma bilha de óleo: quem pisar a poça anda muito mais devagar e pode escorregar e cair. Se uma explosão lhe tocar, a poça pega fogo e queima quem lá estiver.', nv: GNV },
   estrepes: { n: 'Estrepes', g: 'm', arq: 'Ladino', forma: 'chão no cursor', c: '#b8b8c8', cd: 9, dmg: 12, area: 2.2, count: 1, cn: 'punhado', alc: 8, dur: 22, brk: 0, ct: .15, ter: 0, d: 'Espalhas estrepes de ferro pelo chão: quem passar por cima fere os pés a cada passo e abranda. Ficam lá muito tempo.', nv: GNV },
-  estacas: { n: 'Fosso de Estacas', g: 'm', arq: 'Patrulheiro', forma: 'armadilha (fosso)', c: '#a8d070', cd: 14, dmg: 120, area: 1, count: 1, cn: 'fosso', alc: 6, dur: 45, brk: 0, ct: .35, ter: 0, d: 'Cavas um fosso tapado com folhas e estacas afiadas no fundo. É silencioso: quem cair fica preso e muito ferido, e mal se ouve.', nv: GNV },
+  estacas: { n: 'Fosso de Estacas', g: 'm', arq: 'Patrulheiro', forma: 'armadilha (fosso)', c: '#a8d070', cd: 14, dmg: 120, area: 1, count: 1, cn: 'fosso', alc: 6, dur: 45, brk: 0, ct: .35, ter: 0, d: 'Cavas um fosso tapado com folhas e estacas afiadas no fundo. É silencioso: quem cair fica preso e muito ferido, e mal se ouve. Um prisioneiro com a vida cheia sobrevive.', nv: GNV },
   relogio: { n: 'Bomba-Relógio', g: 'f', arq: 'Ladino', forma: 'carga com rastilho', c: '#ff7040', cd: 16, dmg: 150, area: 3.4, count: 1, cn: 'carga', alc: 3, dur: 4, brk: 1, ct: .3, ter: 700, d: 'Deixas uma carga de pólvora com rastilho. Explode 4 segundos depois com muita força (até parte paredes) e o estrondo atrai os guardas para ali: serve para emboscadas e para distrair.', nv: GNV },
   arame: { n: 'Arame de Tropeçar', g: 'm', arq: 'Patrulheiro', forma: 'linha (de ti ao cursor)', c: '#d0d0d8', cd: 10, dmg: 20, area: 1, count: 2, cn: 'tropeção', alc: 6, dur: 35, brk: 0, ct: .2, ter: 0, d: 'Esticas um arame à altura do tornozelo entre ti e o cursor. Quem o atravessar tropeça e cai, atordoado. Aguenta dois tropeções.', nv: GNV },
   isco: { n: 'Chocalho de Isco', g: 'm', arq: 'Ladino', forma: 'objeto no cursor', c: '#e8c070', cd: 14, dmg: 0, area: 13, count: 1, cn: 'chocalho', alc: 10, dur: 10, brk: 0, ct: .15, ter: 0, d: 'Atiras um chocalho de latas que faz barulho de tempos a tempos: os guardas calmos ao alcance vão ver o que é. Leva-os para as tuas armadilhas ou para longe da tua passagem.', nv: GNV },
@@ -9624,12 +9627,13 @@ CAST.estacas = (p, a) => {
   emit(A.x, .2, A.z, 14, [0x5a4a30, 0x3a2a1a], { solid: true, sp: 2, up: 2, life: .5, sz: .1 });
   gAdd({ k: 'estacas', x: A.x, z: A.z, p, g, sp, t: p.dur, arm: .8 });
 };
+const PIT117 = { dmg: 70, dps: 10, t: 4 }; // v117 · contra prisioneiros: 70 mais 35 a sangrar (sete vezes 5)
 function punjiGo(t, e) {
   t.done = true; t.t = 2.5; t.sp.visible = true; t.g.children[0].visible = false; tone(180, .2, 'square', .03, 90); emit(t.x, .4, t.z, 14, [0xc8b070, 0x8a1a10], { sp: 3, up: 3, life: .5, sz: .1 });
   if (e.boss) { e.slowT = 2; e.slowF = .4; trapHit(e, t.p.dmg * .5, t.p, t.x, t.z); return; }
-  const calm = e.sleep && !e.rv; trapHit(e, t.p.dmg, t.p, t.x, t.z); if (e.dead) return;
+  const calm = e.sleep && !e.rv; trapHit(e, e.rv ? PIT117.dmg : t.p.dmg, t.p, t.x, t.z); if (e.dead) return;
   e.rootT = Math.max(e.rootT || 0, GUER.punjiRoot); e.x = t.x; e.z = t.z; num(e.x, 2.4, e.z, 'Caiu no fosso!', 'crit');
-  if (!calm) e.burn = { dps: t.p.dmg * GUER.bleed / 100, t: 4, acc: 0 };
+  if (!calm) e.burn = { dps: e.rv ? PIT117.dps : t.p.dmg * GUER.bleed / 100, t: PIT117.t, acc: 0 };
 }
 /* ---- bomba-relógio ---- */
 CAST.relogio = (p, a) => {
@@ -18060,7 +18064,7 @@ body:not(.run49) #log49{display:none}`;
     if(!e.melee)return null;
     const hurt=e.cd>.12;
     e.wait112??=G.now+R(...D112.bait);
-    if(!hurt&&!(e.back112>G.now)&&(!ready||G.now>e.wait112)){
+    if(!hurt&&!(e.back112>G.now)&&(!ready||G.now>e.wait112||e.chg117&&G.now>=e.chg117.at)){
       if(range<mine+.3)e.wait112=null;
       else if(!ready&&range<mine+V10.dashDist&&range>mine+.8&&Math.random()<e.skill112*dt*4&&dash112(e,-ux,-uz))return .1;
       return null;
@@ -20855,7 +20859,7 @@ const TREE116=[
         ['sobrevivente','Sobrevivente','Uma vez por partida, abaixo de 25% de vida, recuperas 40% da vida. Perdes 10% de dano.','motim']]]]]]},
   {name:'Mobilidade',tint:'#96cdf0',icon:'botas',kids:[
     ['ligeiro','Passo leve','Andas e corres 6% mais depressa.','botas',[
-      ['saltar','Balanço','Depois de um salto corres 15% mais depressa durante 1 s.','botas',[
+      ['saltar','Balanço','Depois de um salto corres 15% mais depressa durante 1 s. Uma vez a cada 3 s.','botas',[
         ['gato','Pés de gato','Saltar e cair não faz barulho, e o Balanço dura 2 s. Perdes 10% de dano.','botas'],
         ['falcao','Voo picado','Os golpes no ar causam mais 30%. Os golpes no chão causam menos 10%.','lanca']]],
       ['fundista','Fundista','Se não levares um golpe há 8 s, corres mais 5%.','botas',[
@@ -20866,7 +20870,7 @@ const TREE116=[
         ['rasteira','Rasteira','O teu deslize derruba durante 1,6 s em vez de 0,9 s e causa 25 de dano. As investidas recarregam 20% mais devagar.','punhos'],
         ['porbaixo','Por baixo','A deslizar, os guardas não te veem. Perdes 10% de dano.','adaga']]],
       ['ritmo','Ritmo','As investidas recarregam 20% mais depressa.','charge',[
-        ['vento','Vento','As investidas recarregam mais 25% depressa. Perdes 25% da vida máxima.','botas'],
+        ['vento','Vento','As investidas recarregam mais 25% depressa. Perdes 15% da vida máxima.','botas'],
         ['evasao','Evasão','Ficas intocável durante mais 50% do tempo em cada investida. Perdes 10% de dano.','charge']]]]]]},
   {name:'Sombra',tint:'#c3a0f0',icon:'adaga',kids:[
     ['vulto','Vulto','Os guardas detetam-te a uma distância 20% menor.','adaga',[
@@ -21275,6 +21279,8 @@ newGame=function(){
    pontos por tempo e objetivos, 20 talentos com escolhas mestras e 8 famílias de armas.
    Os números estão em PVP114, TREE114 e ARMS114. */
 const pvp114 = () => G.floor === 1 && G.run && !G.lobby && !isCity();
+// v117 · Na prisão, nenhum golpe tira mais de 90% da vida máxima a um prisioneiro: com a vida cheia há sempre resposta.
+const HIT117 = .9, cap117 = (who, dmg) => pvp114() ? Math.min(dmg, Math.floor(who.maxHp * HIT117)) : dmg;
 const matchT114 = () => G.now - (G.t0_114 || 0);
 const prisoners114 = () => [...(G.over || P.recapEnd114 > G.now ? [] : [P]), ...rvAlive()];
 const dirName114 = (x, z, o = P) => ['sul', 'sudeste', 'este', 'nordeste', 'norte', 'noroeste', 'oeste', 'sudoeste'][(Math.round(Math.atan2(x - o.x, z - o.z) / (Math.PI / 4)) + 8) % 8];
@@ -21856,17 +21862,37 @@ function rivalPlan114(e, id, d) {
   if (F.r?.rv && G.now >= (e.spc114 || 0) && d >= F.r.rv[0] && d <= F.r.rv[1] && Math.random() < e.skill112 * .6) return 'r';
   return Math.random() < (T.block41?.end > G.now ? .6 : ARM114.rivalCharge) ? 'c' : 'n';
 }
+// v117 · Golpe carregado de um rival: o mesmo tempo que o teu (1,1 s mais 0,15 s até bater; arco e besta 0,8 s). Primeiro carrega
+// a andar a 55%, com o anel a encher; no fim fixa a área no chão. Atordoar, interromper ou obrigá-lo a desviar-se cancela a carga.
+function chargeRival117(e, id) { const F = FAM114[id], k = has114('carga', e) ? TREE114.charge : 1; return V9.chgMin + (F?.aim ? F.aim * (has114('franco', e) ? K116.aim : 1) : V9.chgFull - V9.chgMin) * k + .15; }
+function charged117(e, id, part) {
+  const c = e.chg117; if (c) { if (G.now < c.at) return false; dropChg117(e); return true; }
+  const pre = chargeRival117(e, id) - Math.max(ARM114.rivalWarn, warn114(part, window.WF41[id].ct)); if (pre <= .05) return true;
+  e.chg117 = { t0: G.now, at: G.now + pre, end: G.now + pre + 2, epoch: e.interrupt90, hand: hands90(e)[0] }; return false;
+}
+function dropChg117(e, lost) { const c = e.chg117; if (!c) return; e.chg117 = null; if (c.ring) { scene.remove(c.ring); c.ring.children.forEach(m => m.material.dispose()); } if (lost) { e.plan114 = null; e.cd = Math.max(e.cd, .3); } }
+function tickChg117(e) {
+  const c = e.chg117; if (!c) return;
+  if (e.dead || e.tied || e.cellT > 0 || e.stun > 0 || e.dodge || e.dash || e.interrupt90 !== c.epoch || hands90(e)[0] !== c.hand || G.now > c.end || G.now < c.t0) { dropChg117(e, true); return; }
+  if (!(e.slowT > 0) || e.slowF < 1 - V9.chgMove / 100) { e.slowF = 1 - V9.chgMove / 100; e.slowT = Math.max(e.slowT || 0, .08); }
+  if (!c.ring) { c.ring = new THREE.Group(); c.ring.add(mk(GEO.ring, addM(0xff8a3a, .8), 1, [0, .09, 0], [-Math.PI / 2, 0, 0]), mk(GEO.circle, addM(0xff8a3a, .12), 1, [0, .08, 0], [-Math.PI / 2, 0, 0])); scene.add(c.ring); }
+  const k = clamp((G.now - c.t0) / (c.at - c.t0), 0, 1); c.ring.visible = !e.fogHide; c.ring.position.set(e.x, 0, e.z); c.ring.scale.setScalar(.6 + k * 1.2 + (k >= 1 ? Math.sin(G.now * 18) * .08 : 0));
+  c.ring.children.forEach((m, n) => { m.material.opacity = n ? .1 + k * .12 : .5 + k * .4; });
+  if (k >= 1 && !c.full) { c.full = true; if (!e.fogHide) { flashFx(e.x, 1.2, e.z, 0xff8a3a, 2.2, .2); if (dist(e, P) < 14) tone(880, .14, 'square', .025, 1320); } }
+}
+updRival = (f => function () { for (const e of EN_L) if (e.rv && e.chg117) tickChg117(e); return f.apply(this, arguments); })(updRival);
 // Devolve true se começou um golpe. d = distância ao alvo.
 function rivalBlow114(e, d, dx, dz) {
   const id = window.WF41[e.wKey53] ? e.wKey53 : 'punhos', W = window.WF41[id], F = FAM114[id], T = G.tgSwap || P;
   if (!losT(e.x, e.z, P.x, P.z)) return false; e.skill112 ??= .65;
-  if (e.plan114 == null || e.planW114 !== id || G.now > e.planT114) { e.plan114 = rivalPlan114(e, id, d); e.planW114 = id; e.planT114 = G.now + 1; }
+  if (!e.chg117 && (e.plan114 == null || e.planW114 !== id || G.now > e.planT114)) { e.plan114 = rivalPlan114(e, id, d); e.planW114 = id; e.planT114 = G.now + 1; }
   let kind = e.plan114; if (kind === 'r' && (d < F.r.rv[0] || d > F.r.rv[1])) kind = 'n';
   const r = kind === 'r' ? F.r : null, c = { ...W, ...(kind === 'c' ? F.c : r) }, reach = W.ranged ? W.reach + (kind === 'c' ? F.far || 0 : 0) : c.reach;
   if (W.ranged ? d > reach || !e.los : d > (r ? r.rv[1] : Math.min(reach, e.reach53 + .3))) return false;
   const base = eDmg(e, e.atk) * (W.ranged ? .8 : 1), full = kind === 'c' ? (1 + (W.ranged ? F.more : ARM114.charge)) * (has114('demolidor', e) ? 1 + K116.big : 1) : r ? r.mul || 1 : has114('demolidor', e) ? 1 - K116.small : 1;
+  if (kind === 'c' && !charged117(e, id, base * full / (T.maxHp || 130), r)) return false;
   const dmg = base * full, fa = Math.atan2(dx, dz), epoch = e.interrupt90, hand = hands90(e)[0], sc = 0xff8a3a, shown = !e.fogHide;
-  const wait = Math.max(ARM114.rivalWarn, warn114(dmg / (T.maxHp || 130), r?.wait || W.ct)) + (kind === 'c' ? .35 : 0);
+  const wait = Math.max(ARM114.rivalWarn, warn114(dmg / (T.maxHp || 130), r?.wait || W.ct));
   e.cd = Math.max(e.d.acd / (e.atkSpd || 1), wait + .15); e.casting = wait + .02; e.face = fa; e.plan114 = null; if (r) { e.spc114 = G.now + V18.rmbCd; if (shown) num(e.x, 2.9, e.z, r.n, 'xp'); }
   const ready = () => !(e.dead || e.tied || e.stun > 0 || e.interrupt90 !== epoch || hand !== hands90(e)[0]);
   const hurt = (k, brk) => { const was = G.break114; G.break114 = !!brk; try { return hurtPlayer(dmg * k, e.x, e.z, e); } finally { G.break114 = was; } };
