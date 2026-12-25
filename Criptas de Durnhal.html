@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v115.2</title>
+<title>Criptas de Durnhal v115.3</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -6533,7 +6533,7 @@ function updPlayer(dt) {
   if (P.haste) { P.haste.t -= dt; if (Math.random() < .3) emit(P.x, .3, P.z, 1, [0x9fe8ff, 0xffffff], { sp: .5, up: 1, life: .4, sz: .08 }); if (P.haste.t <= 0) P.haste = null; }
   if (P.buff) { P.buff.t -= dt; if (Math.random() < .35) emit(P.x + R(-.3, .3), 1.2, P.z + R(-.3, .3), 1, [0xff5a3a, 0xffd0a0], { sp: .4, up: 2, life: .5, sz: .1 }); if (P.buff.t <= 0) P.buff = null; }
   if (P.rejuv) { P.rejuv.t -= dt; heal(P.rejuv.rate * dt, true); if (Math.random() < .4) emit(P.x + R(-.4, .4), .3, P.z + R(-.4, .4), 1, [0x6dff8e, 0xa8e878], { sp: .3, up: 3, life: .7, sz: .12 }); if (P.rejuv.t <= 0) P.rejuv = null; }
-  const rooted = P.recapEnd114>G.now||!!P.jump?.attack103?.vault||recovery103()||!!P.retreat103||P.rootT > 0 || !!P.cw || P.air > 0; if (P.rootT > 0) { P.rootT -= dt; if (Math.random() < .3) emit(P.x + R(-.4, .4), .2, P.z + R(-.4, .4), 1, [0x5a8a2a, 0x8a6a40], { solid: true, sp: .3, up: 1, life: .4, sz: .1 }); }
+  const rooted = P.recapEnd114>G.now||!!P.cuff116||!!P.jump?.attack103?.vault||recovery103()||!!P.retreat103||P.rootT > 0 || !!P.cw || P.air > 0; if (P.rootT > 0) { P.rootT -= dt; if (Math.random() < .3) emit(P.x + R(-.4, .4), .2, P.z + R(-.4, .4), 1, [0x5a8a2a, 0x8a6a40], { solid: true, sp: .3, up: 1, life: .4, sz: .1 }); }
   if (P.poison) { const q = P.poison; q.t -= dt; q.acc += dt; if (q.acc >= .5) { q.acc = 0; dot(q.dps * .5, 'pois'); } if (Math.random() < .3) emit(P.x + R(-.3, .3), 1.3, P.z + R(-.3, .3), 1, [0x8dff5a, 0x3f9a18], { sp: .4, up: 1.5, life: .5, sz: .1 }); if (q.t <= 0) P.poison = null; }
   if (P.chill > 0) { P.chill -= dt; if (Math.random() < .25) emit(P.x + R(-.4, .4), .4, P.z + R(-.4, .4), 1, [0xd8f2ff, 0x6ad0ff], { sp: .3, up: 1, life: .5, sz: .1 }); }
   // empurrões: podem atirar-te para um fosso
@@ -17445,7 +17445,7 @@ invClick = function(e, fromBag) {
     if (inCalm47 && e && e.sleep && !e.arrest47 && !(G.alarm > 0 && G.alarmTo !== 'rival') && !isCity() && !e.boss && !e.prov56) {
       e.arrest47 = { t: AR47.t, lost: 0 }; e.aw = 1;
       num(e.x, 2.7, e.z, 'Alto!', 'crit'); SFX.spot(); spotBump();
-      if (!G.arrestSaid47) { G.arrestSaid47 = true; toast('"Alto!" — o guarda dá-te voz de prisão. Tens uns 2 segundos: foge da vista dele ou esconde-te, senão dá o alarme e passas a ser procurado.'); }
+      if (!G.arrestSaid47) { G.arrestSaid47 = true; toast('"Alto!" — o guarda dá-te voz de prisão. Tens 2 segundos para sair da vista dele, senão algema-te.'); }
       EN_L.forEach(o => { if (o !== e && o.sleep && !o.dead && Math.hypot(o.x - e.x, o.z - e.z) < STEALTH.shout) { o.aw = Math.max(o.aw, .5); o.invX = P.x; o.invZ = P.z; o.invT = STEALTH.search; } });
       return;
     }
@@ -18058,6 +18058,7 @@ body:not(.run49) #log49{display:none}`;
     return _hitEnemy112(e,dmg,o);
   };
   function prison95(e,dt,d){
+    if(e.jail116>0){e.jail116-=dt;return 0;}
     const V=e.V,I=V.inv53,L=RL;
     const holder=L?.st==='player'?P:L?.st==='rival'?L.by:null,carry=holder===e;
     e.visits95??=new Map();e.skip95??=new Map();
@@ -21307,15 +21308,19 @@ function dropAll114(x, z) {
   I.forEach((it, n) => after114(.2 + n * .08, () => spawnLoot(it, x, z)));
   syncAtk90(); updateWeaponVisual34(); renderBar(); renderInv();
 }
-function recapture114() {
-  const x = P.x, z = P.z, c = farCell114(), T = PVP114.recapT; P.recap114 = true;
-  formEnd(true); cancel96(); closePanel(); dropAll114(x, z);
-  if (G.alarm > 0 && G.alarmTo !== 'rival') endAlarm(); G.alert = 0; G.alertMax = 0; G.al64 = 0;
-  Object.assign(P, { hp: P.maxHp, x: c.cx, z: c.cz, kx: 0, kz: 0, vx: 0, vz: 0, dest: null, poison: null, chill: 0, fall: null, dsh: null, dash: null, jump: null, leap: null, lunge: null, chg: null, aw: null, cw: null, block41: null, rootT: 0, stun23: 0, top55: null, slide55: null, retreat103: null, follow106: null, safe: { x: c.cx, z: c.cz } });
+// Mete-te numa cela fechada durante T segundos, sem te mexeres.
+function intoCell116(c, T) {
+  Object.assign(P, { x: c.cx, z: c.cz, kx: 0, kz: 0, vx: 0, vz: 0, dest: null, poison: null, chill: 0, fall: null, dsh: null, dash: null, jump: null, leap: null, lunge: null, chg: null, aw: null, cw: null, block41: null, rootT: 0, stun23: 0, top55: null, slide55: null, retreat103: null, follow106: null, safe: { x: c.cx, z: c.cz } });
   P.recapEnd114 = G.now + T; P.model.g.visible = true; P.model.g.position.set(P.x, 0, P.z); P.model.g.scale.setScalar(1); G.cam.set(P.x, 0, P.z + CAM_SOUTH);
   c.gates.forEach(closeGateNow); c.gates.forEach(gateLook); P.hideObj = P.tie = P.carry = null;
   EN_L.forEach(e => { if (e.rv) { if (e.rfoe === P) e.rfoe = null; e.huntT = 0; return; } if (!e.dead && e.foe === P && !e.boss) { e.lost = true; e.lostT = 99; e.lastX = null; calmDown(e); } });
   ROOM = c; trackRoom(); updFow(0, true); SFX.close(); screenFlash('rgba(0,0,0,.8)', .9); drawMini();
+}
+function recapture114() {
+  const x = P.x, z = P.z, c = farCell114(), T = PVP114.recapT; P.recap114 = true;
+  formEnd(true); cancel96(); closePanel(); dropAll114(x, z);
+  if (G.alarm > 0 && G.alarmTo !== 'rival') endAlarm(); G.alert = 0; G.alertMax = 0; G.al64 = 0;
+  P.jail116 = false; P.hp = P.maxHp; intoCell116(c, T);
   banner('Recapturado', (P.why114 ? P.why114 + ' ' : '') + 'Os guardas levaram-te para a cela mais longe da chave. Perdeste os objetos e ficas com os teus pontos. Só acontece uma vez.');
 }
 die = (f => function () {
@@ -21371,7 +21376,7 @@ function wake114() {
   const st = document.createElement('style'); st.textContent = `#match114{position:fixed;right:14px;top:184px;z-index:4;font:700 14px var(--pxf);color:#f3d9a1;background:rgba(12,8,6,.86);border:2px solid #6e5430;padding:5px 10px;pointer-events:none;text-align:right;max-width:250px}#match114 small{display:block;color:#c9b48c;font-size:12px}#match114.late{border-color:#c0452e;color:#ffb39a}#recap114{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(6,4,8,.72);pointer-events:none;color:#f0e6d0;font:700 18px var(--pxf)}#recap114[hidden],#match114[hidden]{display:none}#recap114 b{font:400 72px var(--pxt);color:#ffd070}body.lobby #match114{display:none}`; document.head.appendChild(st); }
 function clock114() {
   const el = $('match114'), on = pvp114() && !G.over; el.hidden = !on; const R = $('recap114'), left = P.recapEnd114 - G.now; R.hidden = !(on && left > 0); if (!on) return;
-  if (left > 0) R.firstChild.textContent = Math.ceil(left);
+  if (left > 0) { R.firstChild.textContent = Math.ceil(left); R.lastChild.textContent = P.jail116 ? 'Vais algemado para a cela mais próxima' : 'Voltas à cela mais longe da chave'; }
   const t = matchT114(), L = RL, w = L?.st === 'rival' && L.ping ? `Chave: ${Math.round(dist(P, L.ping))} m a ${dirName114(L.ping.x, L.ping.z)}` : L?.st === 'player' ? `Próximo sinal: ${Math.max(0, Math.ceil(G.pingT114))} s` : L?.st === 'ground' ? 'Chave no chão' : '';
   const html = `${fmtTime(Math.max(0, PVP114.endAt - t))}<small>${P.pts114 || 0} de ${PVP114.cap} pontos${w ? '<br>' + w : ''}${wingTxt115() ? '<br>' + wingTxt115() : ''}</small>`;
   el.classList.toggle('late', t >= PVP114.wakeAt); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
@@ -22290,6 +22295,87 @@ deliverRelic = (f => function () { if (!G.tut115) return f.apply(this, arguments
 die = (f => function () { const T = G.tut115; if (!T) return f.apply(this, arguments); if (G.quit) { G.quit = false; P.hp = P.maxHp; endTut115(false); return; } if (T.i === 3 && T.guard) { gone115(T.guard); T.guard = null; } back115(Math.min(T.i, 3), 'No treino não perdes: tenta outra vez.'); })(die);
 function tutUI115() { $('tutGo115').textContent = SAVE.tut115 ? 'Repetir o treino (90 s)' : 'Treino (90 s)'; }
 $('tutGo115').addEventListener('click', startTut115); tutUI115();
+
+/* ================= v115.3: quem ignora o "Alto!" é algemado =================
+   Acabada a contagem, o guarda que está ao pé de ti agarra-te. Tens 2 s para te soltares com uma investida ou um golpe,
+   e aí ele luta contigo. Se não te soltares, acordas na cela mais próxima e as armas das mãos ficam no chão. Vale para os 10. */
+const CUFF116 = { reach: 2.1, hold: 2, jail: 5 }; // distância a que agarra (m), segundos a algemar, segundos até estares na cela
+function nearCell116(o) {
+  const pass = WD.nav.slice(); for (const g of GATES) for (const k of g.tiles) pass[k] = 1;
+  const D = bfs(o.x, o.z, 1200, null, pass), way = c => { const d = D[tI(c.cx, c.cz)]; return d < 0 ? 1e9 : d; };
+  const busy = c => G.cellBusy114 === c || prisoners114().some(q => q !== o && regAt(q.x, q.z) === c.id);
+  return MAP.list.filter(r => r.type === 'cell' && !busy(r)).sort((a, b) => way(a) - way(b))[0] || farCell114();
+}
+const alertFloor116 = n => 20 * Math.min(4, n || 0);
+const arrestOut116 = window.arrestOut65;
+window.arrestOut65 = function (e, T) {
+  T = T || P; if (!pvp114() || G.tut115 || isCity() || e.boss || T.dead) return arrestOut116(e, T);
+  if (T.cuff116) return;
+  // quem leva a chave não é algemado: atacam-no
+  if (carries114(T)) { wake116(e, T); return arrestOut116(e, T); }
+  if (dist(e, T) > CUFF116.reach || T.dodge || T === P && (P.dsh || P.dash || P.jump || P.air > 0 || P.fall != null || P.recapEnd114 > G.now)) return arrestOut116(e, T);
+  // os rivais tentam soltar-se quase sempre, conforme a perícia de cada um
+  T.cuff116 = { e, t: 0, x: T.x, z: T.z, hp: T.hp, res: T !== P && Math.random() < (T.skill112 ?? .65) ? R(.5, 1.6) : 0 }; e.cuff116by = T;
+  if (!e.fogHide) { num(e.x, 2.7, e.z, 'Estás preso!', 'crit'); SFX.close(); }
+};
+function wake116(e, T) { e.arrest47 = e.arrR64 = null; if (T === P) e.prov56 = true; if (e.sleep) wakeE(e, T); }
+// solto: resististe (luta contigo e chama os outros); senão foi só interrompido
+function free116(T, solto) {
+  const e = T.cuff116.e; T.cuff116 = null; e.cuff116by = null; if (!solto) return;
+  if (T === P || !T.fogHide) num(T.x, 2.9, T.z, 'Solto!', 'xp');
+  arrestOut116(e, T); wake116(e, T);
+}
+// a cela fica trancada: quem lá está abre-a em 5 s, como no início
+function lockCell116(c) { for (const g of c.gates) { g.locked = true; g.pins = 3; gateLook(g); } }
+function jail116(T) {
+  const { e, x, z } = T.cuff116, c = nearCell116(T); T.cuff116 = null; e.cuff116by = null;
+  for (const o of EN_L) if (!o.dead && !o.rv && (T === P ? o.arrest47 : o.arrR64?.V === T)) { o.arrest47 = o.arrR64 = null; o.aw = 0; o.invT = 0; o.ret = true; o.stuck = 0; }
+  if (T === P) {
+    const drop = [P.weaponItem, P.offhand41].filter((it, i, a) => it && !stone94(it) && a.indexOf(it) === i);
+    formEnd(true); cancel96(); closePanel(); P.weaponItem = P.offhand41 = P.heldItem39 = null; refreshHands90();
+    drop.forEach(it => spawnLoot(it, x, z, true)); G.alert = Math.min(G.alert, alertFloor116(G.al64));
+    P.jail116 = true; intoCell116(c, CUFF116.jail); lockCell116(c);
+    banner('Algemado', `Os guardas levaram-te para a cela mais próxima.${drop.length ? ' A tua arma ficou onde te apanharam.' : ''} Não gastaste a recaptura.`);
+    return;
+  }
+  const V = T.V, I = V.inv53, ranged = T.useR53 && I.ranged, drop = (ranged ? [I.ranged] : [I.melee, I.off]).filter(it => it && !stone94(it));
+  if (ranged) I.ranged = null; else { if (!stone94(I.melee)) I.melee = null; I.off = null; }
+  drop.forEach(it => spawnLoot(it, x, z, true)); window.__v53.apply53(T);
+  T.alert114 = Math.min(T.alert114 || 0, alertFloor116(T.alarms114));
+  Object.assign(T, { x: c.cx, z: c.cz, kx: 0, kz: 0, rfoe: null, huntT: 0, task95: null, path95: null, retreat95: null, restMode: false, hideT: 0, casting: 0, dash: null, dodge: null, scan95: 0, exit98: c, jail116: CUFF116.jail });
+  V.cell = c; c.gates.forEach(closeGateNow); lockCell116(c);
+}
+function cuffs116(dt) {
+  for (const T of [P, ...rvAlive()]) {
+    const c = T.cuff116; if (!c) continue; const e = c.e;
+    if (!EN_L.includes(e) || e.dead || e.tied || e.stun > 0 || e.carried || carries114(T)) { free116(T); continue; }
+    if (T === P ? P.dsh || P.dash : T.dodge) { free116(T, true); continue; }
+    if (!e.sleep) { if (e.foe === T) free116(T, true); else free116(T); continue; } // levou um golpe
+    if (T.hp < c.hp - .5) { free116(T); continue; } // outro prisioneiro meteu-se
+    T.x = c.x; T.z = c.z; c.hp = T.hp; c.t += dt;
+    if (c.res && c.t >= c.res) {
+      c.res = 0; const a = Math.atan2(T.x - e.x, T.z - e.z), go = dashReady114(T) && [0, .7, -.7, 1.4, -1.4].find(o => clearLine(T.x, T.z, T.x + Math.sin(a + o) * V10.dashDist, T.z + Math.cos(a + o) * V10.dashDist, T.r));
+      if (go !== false && go !== undefined) { dashUse114(T); T.inv112 = G.now + V10.dashInv; T.dodge = { ux: Math.sin(a + go), uz: Math.cos(a + go), t: V10.dashDist / 10 }; }
+      else hitEnemy(e, eDmg(T, T.atk), { npc: T });
+      continue;
+    }
+    if (c.t >= CUFF116.hold) jail116(T);
+  }
+}
+updRival = (f => function (dt) { f.apply(this, arguments); if (pvp114() && WD && !G.over) cuffs116(dt); })(updRival);
+calmAI = (f => function (e, dt, i) {
+  const T = e.cuff116by; if (!T || T.cuff116?.e !== e) return f.apply(this, arguments);
+  turnTo(e, Math.atan2(T.x - e.x, T.z - e.z), dt * 8); e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.face; return true;
+})(calmAI);
+jump = (f => function () { return P.cuff116 ? false : f.apply(this, arguments); })(jump);
+newGame = (f => function () { P.cuff116 = null; P.jail116 = false; return f.apply(this, arguments); })(newGame);
+{ const el = document.createElement('div'); el.id = 'cuff116'; el.hidden = true; el.setAttribute('role', 'status'); el.innerHTML = '<b>O guarda está a algemar-te</b><i><u></u></i><span></span>'; document.body.appendChild(el);
+  const st = document.createElement('style'); st.textContent = '#cuff116{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:6;display:grid;justify-items:center;gap:7px;padding:10px 18px;pointer-events:none;color:#ffe3b0;background:rgba(14,8,6,.92);border:2px solid #c0452e;font:700 18px var(--pxf)}#cuff116[hidden]{display:none}#cuff116 i{display:block;width:260px;height:9px;background:#2a1712;border:1px solid #6e3527}#cuff116 u{display:block;height:100%;width:0;background:#e8705c}#cuff116 span{color:#fff;font:700 16px "Alegreya Sans",sans-serif}'; document.head.appendChild(st);
+  updDom = (f => function () {
+    f.apply(this, arguments); const c = P.cuff116, on = !!c && !G.over; if (el.hidden === on) el.hidden = !on; if (!on) return;
+    el.children[1].firstChild.style.width = Math.min(100, c.t / CUFF116.hold * 100) + '%'; const t = `${keyName114('ShiftLeft')} ou um golpe no guarda para te soltares`; if (el.lastChild.textContent !== t) el.lastChild.textContent = t;
+  })(updDom); }
+
 
 }
 </script>
