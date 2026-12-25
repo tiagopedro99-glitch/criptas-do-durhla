@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v115</title>
+<title>Criptas de Durnhal v115.1</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -19798,7 +19798,7 @@ function disturb99(b){
 }
 function open99(b){
  disturb99(b);
- cancelInspect99();keysOff();G.paused=true;opened99=b;hideTip();
+ cancelInspect99();keysOff();G.paused=true;opened99=b;b.full115=false;hideTip();
  if(b.it.lid){b.it.lid.rotation.x=-1.24;b.it.gl.visible=false;b.r.opened=true}
  if(b.it===b.r?.poiInt)b.r.poiUsed=true;
  // Um recipiente vazio fecha logo. Voltar a inspecioná-lo abre-o para guardar objetos.
@@ -19821,7 +19821,7 @@ function draw99(note='Clica num item para o transferir para o outro lado.'){
  $('boxTitle99').textContent=b.name;$('hp99').textContent=b.hp+' / '+b.max+' PV · '+(b.hp===1?'Parte-se ao próximo impacto.':'Cai ao primeiro impacto e parte-se ao segundo.');
  $('life99').max=b.max;$('life99').value=b.hp;
  $('count99').textContent='Inventário · '+EQUIP.filter(Boolean).length+' / '+EQUIP.length;
- $('hint99').textContent=note;$('all99').disabled=!b.items.length;
+ $('hint99').textContent=note;$('all99').disabled=!b.items.length;$('all99').textContent='Tirar tudo · '+keyName114('KeyF');
  for(const [key,arr] of [['inside99',b.items],['mine99',EQUIP]]){
    const root=$(key);root.replaceChildren();
    arr.forEach((it,i)=>{
@@ -19836,6 +19836,7 @@ function draw99(note='Clica num item para o transferir para o outro lado.'){
 }
 function transfer99(src,i,batch=false){
  const b=opened99,it=src[i];if(!b||!it)return false;
+ if(!batch)b.full115=false;
  if(src===EQUIP){
   if(it.id==='pedra'&&hands90().some(stone94)){P.weaponItem=stone94(P.weaponItem)?null:P.weaponItem;P.offhand41=stone94(P.offhand41)?null:P.offhand41;refreshHands90()}
   if(P.gearRunePending34===i)P.gearRunePending34=null;
@@ -19851,11 +19852,19 @@ function transfer99(src,i,batch=false){
 }
 $('close99').onclick=close99;
 panel99.oncancel=e=>{e.preventDefault();close99()};
-$('all99').onclick=()=>{
+function takeAll99(){
  const a=opened99.items;
  for(const it of a.slice().sort((x,y)=>Number(['mochila','sacola'].includes(y.id))-Number(['mochila','sacola'].includes(x.id))))transfer99(a,a.indexOf(it),true);
  if(!emptied111(opened99))draw99('O que não coube continua aqui.')
-};
+}
+$('all99').onclick=takeAll99;
+// F tira tudo o que couber. Se sobrar alguma coisa, o ecrã diz porquê e o F seguinte fecha.
+function grab99(){
+ const b=opened99,n=b.items.length,k=keyName114('KeyF');
+ if(!n||b.full115){close99();return}
+ takeAll99();if(opened99!==b)return;
+ b.full115=true;draw99(b.items.length===n?'Inventário cheio. Guarda algo aqui ou carrega em '+k+' para fechar.':'O que não coube continua aqui. '+k+' fecha o ecrã.')
+}
 function detach99(b){
  falling102.delete(b);b.support102=null;freeTray102(b);
  if(P.top55?.ob===b.ob)P.top55=null;
@@ -20328,7 +20337,11 @@ function press99(e){
  if(lift99||P.hold14||P.carry){stop();return}
 }
 function key99(e){
- if(opened99){if(e.code==='Escape'){e.preventDefault();close99()}e.stopImmediatePropagation();return}
+ if(opened99){
+  if(e.code==='Escape'){e.preventDefault();close99()}
+  else if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)grab99()}
+  e.stopImmediatePropagation();return
+ }
  if(!G.run||G.lobby||G.paused||G.over)return;
  if(opening99&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancelInspect99();return}
  if(lift99&&e.code==='KeyF'){
