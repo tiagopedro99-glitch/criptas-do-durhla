@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criptas de Durnhal v115.3</title>
+<title>Criptas de Durnhal v116</title>
 <meta name="claude:search" content="Jogo de furtividade e PvP: dez prisioneiros, uma chave e quatro saídas. Roguelike de fantasia sombria em pixel art no browser, ao estilo dos ARPG clássicos (globos de vida e de sombra, painel de pedra, ícones pintados). És um prisioneiro a fugir das masmorras de Durnhal contra outros nove prisioneiros: rouba habilidades aos guardas, tira as chaves ao carcereiro-mor e foge primeiro pelo portão. Depois vem a cidade, onde és procurado: civis que te denunciam, esconderijos em casas abandonadas e o capitão da guarda com as chaves do portão da cidade.">
 <style>@font-face {
   font-family: 'Alegreya Sans';
@@ -1148,7 +1148,7 @@ body.lobby #qt13{display:none}
     <span>Ataque depois da esquiva</span><span>+20% de alcance durante 0,5 s. Igual em todas as armas.</span>
     <span><kbd>Shift</kbd> · <kbd>Espaço</kbd> · <kbd>Ctrl</kbd></span><span>esquivar na direção do movimento · saltar · agachar (atrás de um móvel baixo ninguém te vê)</span>
     <span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>C</kbd></span><span>mantém para apontar e larga para usar uma técnica, uma armadilha ou uma bomba</span>
-    <span><kbd>Y</kbd></span><span>talentos. Começas com 3 pontos, ganhas 1 por minuto nos primeiros 4 minutos e 1 por cada objetivo, até 3: abrir um cofre, estudar na biblioteca, vencer um rival, desarmar uma armadilha, atravessar três salas com guardas seguidas sem seres visto.</span>
+    <span><kbd>Y</kbd></span><span>talentos. Cada um abre dois e fecha o do lado: um ramo até ao final e outro até meio. Começas com 2 pontos, ganhas 1 ao minuto 1, 1 ao minuto 2 e 1 por objetivo, até 2: abrir um cofre, estudar na biblioteca, vencer um rival, desarmar uma armadilha, atravessar três salas com guardas seguidas sem seres visto.</span>
     <span><kbd>F</kbd></span><span>usar, revistar ou apanhar o que estiver perto. Por trás de um guarda calmo ou atordoado: amarrar sem alarme. Depois F carrega o corpo e F larga-o.</span>
     <span>Despistar guardas</span><span>só sabem onde estás enquanto te veem. Sai da vista: vão ao último sítio onde te viram e procuram à volta. Fecha um portão, atira uma pedra ou passa junto de outro prisioneiro.</span>
     <span>Cones dos guardas</span><span>lisos: calmos. Às riscas com ?: desconfiam ou procuram. Cheios com !: estão a ver-te.</span>
@@ -1262,10 +1262,16 @@ body.lobby #qt13{display:none}
 #skillTreeD78 .node111.locked111 b{color:#a99b86}
 #skillTreeD78 .node111.sel111{outline:3px solid #fff2c4;outline-offset:4px}
 #skillTreeD78 .far111 .node111 b,#skillTreeD78 .far111 .node111 small{display:none}
-#skillTreeD78 .far111 .hub111 b{font-size:27px;max-width:none}
+#skillTreeD78 .far111 .hub111 b{font-size:33px;max-width:none}
+#skillTreeD78 .far111 .core111 b{display:none}
+#skillTreeD78 [data-hub]{pointer-events:auto;cursor:pointer}
+#skillTreeD78 .links111 .shut116{stroke:#3a3028;opacity:.7}
+#skillTreeD78 .node111.shut116{opacity:.62;filter:grayscale(1)}
+#skillTreeD78 .node111.shut116::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;font:700 34px/1 "Alegreya Sans",sans-serif;color:#e8dcc8;text-shadow:0 0 4px #000,0 0 4px #000}
+#skillTreeD78 .node111.shut116 b{text-decoration:line-through}
 @keyframes pulse111{50%{box-shadow:0 0 0 3px #0b0806,0 0 17px var(--tint)}}
 @media(prefers-reduced-motion:reduce){#skillTreeD78 .node111.buy111{animation:none}}
-#skillTreeD78 .zoom111{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
+#skillTreeD78 .zoom111{position:absolute;right:10px;top:10px;display:flex;gap:5px}
 #skillTreeD78 .zoom111 button{padding:5px 12px;font:700 18px/1.1 var(--pxf)}
 #skillTreeD78 .float111{position:absolute;z-index:3;width:270px;padding:9px 12px;background:#0f0b08f5;border:1px solid var(--tint);pointer-events:none}
 #skillTreeD78 .float111[hidden]{display:none}
@@ -1341,7 +1347,26 @@ const known90=(id,actor=P)=>{
 const has114=(id,actor=P)=>known90(id,actor)>0;
 // O que cada talento e cada escolha mestra faz, em números.
 const TREE114={lowLife:.35,lowSpeed:10,openK:.75,speed:6,land:15,landT:1,slide:1.4,seen:.8,step:.5,first:3,arm:.6,see:8,brace:2,charge:.75,dmg:.1,dmgMax:.25,
-  soSaida:{open:3,dmg:.35},vento:{cd:.7,cdBoth:.6,hp:.25},fantasma:{slow:.6,dmg:.3},maoLeve:{hold:85,ping:.67},carrasco:{melee:.2,heal:.3,step:1.6}};
+  fantasma:{slow:.6},maoLeve:{hold:85,ping:.67},carrasco:{melee:.2,heal:.3}};
+/* ================= v116 · ÁRVORE DE TALENTOS COM CAMINHOS =================
+   O que cada talento muda, em números. mul116 multiplica os valores dos talentos que tens; os outros são condições. */
+const K116 = {
+  hp: { vento: .75, enguia: .85, maratona: .8, ceifeiro: .85, batedor: .85, saqueador: .9, reflexo: .9, sanguinario: .9 },
+  taken: { casca: .85, muralha: .8, bombista: 1.1 },
+  step: { passos: .5, carrasco: 1.6, arrombador: 1.3 },
+  seen: { vulto: .8, perseguidor: 1.15 },
+  dash: { ritmo: .8, vento: .75, contragolpe: 1.2, rasteira: 1.2 },
+  lock: { tranca: .5, arrombador: .4 },
+  spd: { ligeiro: 6, maratona: 8, casca: -6, carcereiro: -6, muralha: -8, devolver: -5, bolsos: -4 },
+  dmg: { soSaida: .35, fantasma: .3, campo: .15, sobrevivente: .1, gato: .1, porbaixo: .1, evasao: .1, estrangular: .1, disfarce: .1, sabotador: .1, boticario: .1 },
+  exit: 12, exitUp: .2, exitDown: .1, after: 1.5, afterUp: .3, airUp: .3, airDown: .1, crouchUp: .25, crouchDown: .1, lowUp: .3, ranged: .12, melee: .2, condMax: .4, // golpes com condição
+  back: 1.35, front: .85, duel: 1.4, duelOff: .9, duelT: 3, big: .25, small: .1,
+  slipUp: 25, slipT: 1.5, calmUp: 5, calmT: 8, huntUp: 12, huntR: 12, keyDown: 5, cuff: 1.75, inv: 1.5, rest: .5, once: .25, onceHeal: .4,
+  shade: 1 / 1.4, disg: .5, disgT: 15, hear: 1.5, scout: 15, scoutT: 4, keyHold: 35, ping: 2, reap: .2, search: .5, tie: .5, food: 1.5, loot: 2, bomb: 1.4,
+  arc: 40, leak: .5, perfect: .4, perfectStun: .9, slideStun: 1.6, slideDmg: 25, guards: 4, rivals: 5, aim: .7, far: 1.2
+};
+const list116 = (who, k, start, f) => { let v = start; for (const id in K116[k]) if (has114(id, who)) v = f(v, K116[k][id]); return v; };
+const mul116 = (who, k) => list116(who, k, 1, (a, b) => a * b), sum116 = (who, k) => list116(who, k, 0, (a, b) => a + b);
 const chgT114=()=>V9.chgMin+(V9.chgFull-V9.chgMin)*(has114('carga')?TREE114.charge:1);
 const def90=it=>it && WP34[it.key];
 const has90=(it,tag)=>!!(it&&!it.broken&&def90(it)?.tags?.includes(tag));
@@ -1614,7 +1639,7 @@ function melee90(p,it,k=0){
   const F=FAM114[p.id],W=window.WF41[p.id],form=p.rmb114?F.r:k>=1&&F?F.c:null,c={...W,...form};
   // O golpe carregado só muda de forma com a carga completa. Antes disso é o normal com mais dano.
   const area=p.area*(form?.reach?form.reach/W.reach:1),bonus=it&&it.key===p.id?it.dmgBonus||0:0;
-  const hitDmg=(p.dmg+bonus)*(p.rmb114?F.r.mul||1:1+k*ARM114.charge);
+  const hitDmg=(p.dmg+bonus)*(p.rmb114?F.r.mul||1:1+k*ARM114.charge)*(p.rmb114?1:chgK116(k));
   const hits=form?.twice?2:1+Number(!k&&!p.rmb114&&!p.chgFull&&P.path39==='combatente');
   if(k)c.ct=Math.min(c.ct,.15);
   const blows=Array.from({length:hits},(_,j)=>hitDmg*(form?.twice?.5:j?.38:1));
@@ -1636,17 +1661,19 @@ function guardHit90(victim,amount,sx,sz,projectile,src){
   if(victim===P&&B.hold99&&!projectile&&src&&Number.isFinite(src.x+src.z)){sx=src.x;sz=src.z}
   if(Math.abs(sx-victim.x)+Math.abs(sz-victim.z)<.00001)return amount;
   const a=Math.atan2(sx-victim.x,sz-victim.z);
-  if(angD(a,victim.face)>B.arc90*Math.PI/360)return amount;
+  if(angD(a,victim.face)>(B.arc90+(has114('firme',victim)?K116.arc:0))*Math.PI/360)return amount;
   if(G.break114){victim.block41=null;num(victim.x,2.7,victim.z,'Defesa quebrada','crit');SFX.erupt();return amount}
   if(B.hold99){
     B.stopped103=true;B.flash103=G.now+.12;
     emit(victim.x+Math.sin(a)*.75,1.05,victim.z+Math.cos(a)*.75,9,[0xbbefff,0xf2ffff],{sp:2.5,up:2,life:.17,sz:.06})
   }
-  const timed=known90('timed',victim)&&G.now-B.t0<=.25;
-  if(timed&&src===P&&!projectile)stunP23(.55);
-  if(timed&&src&&src!==P&&!src.boss&&!projectile)src.stun=Math.max(src.stun||0,.55);
+  const sharp=has114('reflexo',victim),timed=known90('timed',victim)&&G.now-B.t0<=(sharp?K116.perfect:.25),stun=sharp?K116.perfectStun:.55;
+  if(timed)victim.duel116=G.now+K116.duelT;
+  if(timed&&src===P&&!projectile)stunP23(stun);
+  if(timed&&src&&src!==P&&!src.boss&&!projectile)src.stun=Math.max(src.stun||0,stun);
+  if(timed&&src&&!projectile&&has114('devolver',victim)){if(src===P)hurtPlayer(amount,victim.x,victim.z,victim);else hitEnemy(src,amount,{npc:victim===P?undefined:victim,noCrit:true});}
   num(victim.x,2.5,victim.z,timed?'Defesa perfeita':'Bloqueio','miss');SFX.miss();
-  return projectile||timed?0:amount*(1-B.guard);
+  return projectile||timed?0:amount*(1-B.guard)*(has114('firme',victim)?K116.leak:1);
 }
 function defend90(actor,p){
   actor.block41={...p,t0:G.now,end:G.now+p.dur};actor.dest=null;
@@ -1952,7 +1979,7 @@ const PVP114 = {
   exits: 4, exitKey: 120, exitCell: 2, openT: 6, openPause: 1,       // saídas; distância mínima à chave (m) e às celas (salas); segundos a abrir; pausa quando levas dano
   recapT: 12, wakeAt: 480, warnT: 20, endAt: 720,                    // recaptura; a prisão acorda; aviso dos becos; fim
   ping: 12, pingLate: 6, pingSee: 14, sense: 30, exitGuard: 22, exitSpot: 1.5, // sinal da chave (s), distâncias (m) e guardas junto às saídas
-  start: 3, perMin: 1, minutes: 4, goals: 3, cap: 10                  // pontos de talento
+  start: 2, perMin: 1, minutes: 2, goals: 2, cap: 6                  // pontos de talento
 };
 // Despistar guardas: know = s em que ainda sabem onde estás; search = raio da procura (m); hear = a que distância ouvem correr;
 // gate = s que um portão fechado os atrasa; gateMax = vez em que o arrombam; stone/stoneT = alcance e duração da pista falsa;
@@ -2468,7 +2495,7 @@ function calcStats() {
   if (L.bifurcado) ST.multi += LEG.bifurcado.v; if (L.espinhos) ST.thorns += LEG.espinhos.v; if (L.sede) ST.ls += LEG.sede.v; if (L.gigante) ST.hpPct += LEG.gigante.v;
   if (L.ampulheta) { ST.cdr += LEG.ampulheta.v; ST.as += LEG.ampulheta.v2; } if (L.repouso) { ST.restQ += LEG.repouso.v; ST.restPow += LEG.repouso.v2; }
   formStats(); ST.cdr = Math.min(ST.cdr, 45); ST.eva = Math.min(ST.eva, 50); ST.arm = Math.min(ST.arm, 50);
-  const old = P.maxHp; P.maxHp = Math.round((PROG.hpBase + (P.lvl - 1) * PROG.hpPerLvl + ST.hp + 0) * (1 + ST.hpPct / 100) * (has114('vento') ? 1 - TREE114.vento.hp : 1)); if (P.maxHp > old) P.hp += P.maxHp - old; P.hp = Math.min(P.hp, P.maxHp);
+  const old = P.maxHp; P.maxHp = Math.round((PROG.hpBase + (P.lvl - 1) * PROG.hpPerLvl + ST.hp + 0) * (1 + ST.hpPct / 100) * mul116(P, 'hp')); if (P.maxHp > old) P.hp += P.maxHp - old; P.hp = Math.min(P.hp, P.maxHp);
 }
 function abParams(ab) {
   if (isPas(ab.id)) { const A = PASV[ab.id]; return { ab, id: ab.id, pas: true, val: pasVal(ab), area: pasArea(ab), dmg: 0, cd: 0, count: 1, dur: 0, alc: 0, brk: false, ef: A.ef, ter: 0, ric: 0, ct: 0 }; }
@@ -3775,7 +3802,7 @@ function patrolStep(e, dt, sp, i) {
 function guardSeesAt(e, x, z, rival) {
   if(hidden99(e,rival||G.rivals?.find(v=>v.e?.x===x&&v.e?.z===z)?.e||{x,z}))return false;
   const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz);
-  if (d > STEALTH.view * (e.elite ? 1.15 : 1) * (rival && has114('vulto', rival) ? TREE114.seen : 1)) return false;
+  if (d > STEALTH.view * (e.elite ? 1.15 : 1) * (rival ? mul116(rival, 'seen') : 1)) return false;
   if (d > STEALTH.near && angD(Math.atan2(dx, dz), e.face) > STEALTH.fov * Math.PI / 360) return false;
   return losT(e.x, e.z, x, z);
 }
@@ -3794,7 +3821,7 @@ function calmAI(e, dt, i) {
     if (T === P && G.cloakT > 0) rate /= V9.cloakMult / 100;
     if (T === P) rate *= spotMul();
     if (T !== P) rate /= V9.rvSpot / 100;
-    if (has114('fantasma', T) && (T === P ? crouched105(P) : T.sneak16) && !carries114(T)) rate *= TREE114.fantasma.slow;
+    rate *= rate116(T);
     if (e.aw < .05 && !e.fogHide) num(e.x, 2.4, e.z, '?', 'miss');
     e.aw = Math.min(1, e.aw + rate * dt); e.invX = T.x; e.invZ = T.z; e.invT = STEALTH.search; e.stuck = 0; e.ret = false;
     turnTo(e, Math.atan2(T.x - e.x, T.z - e.z), dt * 4);
@@ -3906,7 +3933,7 @@ function updCones(dt) {
   while (CONES.length < list.length) CONES.push(mkCone());
   CONES.forEach((m, n) => {
     const e = list[n]; if (!e) { m.visible = false; return; }
-    const pos = m.geometry.attributes.position.array, col = m.geometry.attributes.color.array, hunt = !e.sleep, look = coneLook114(e), uv = m.geometry.attributes.uv.array, half = (hunt ? JUKE114.fov : STEALTH.fov) * Math.PI / 360, Rv = hunt ? Math.min(AIV.sight, 8) : STEALTH.view*(has114('vulto')?TREE114.seen:1) * (e.elite ? 1.15 : 1) * (window.crV55 ? window.crV55() : 1);
+    const pos = m.geometry.attributes.position.array, col = m.geometry.attributes.color.array, hunt = !e.sleep, look = coneLook114(e), uv = m.geometry.attributes.uv.array, half = (hunt ? JUKE114.fov : STEALTH.fov) * Math.PI / 360, Rv = hunt ? Math.min(AIV.sight, 8) : STEALTH.view*mul116(P,'seen') * (e.elite ? 1.15 : 1) * (window.crV55 ? window.crV55() : 1);
     m.material = look.stripe ? coneStripe114 : coneMat;
     const blocks=coneBlocks105(e,Rv);
     const [cr, cg, cb] = look.c, ic = look.ic, rim = hunt ? .06 : .2;
@@ -3932,7 +3959,7 @@ function updAlertHud() {
     if (!show) { if (e.awEl) e.awEl.style.display = 'none'; continue; }
     if (!e.awEl) { e.awEl = document.createElement('div'); e.awEl.className = 'awm'; e.awEl.innerHTML = '<b></b>'; fxL.appendChild(e.awEl); e.extraEl = true; }
     const [x, y, ok] = toScreen(e.x, (e.r > .7 ? 2.9 : 2.3) * (e.elite ? 1.3 : 1), e.z); e.awEl.style.display = ok ? 'block' : 'none'; e.awEl.style.left = x + 'px'; e.awEl.style.top = y + 'px';
-    const sp = !e.sleep && !e.lost; e.awEl.classList.toggle('sp', sp); e.awEl.firstChild.textContent = sp ? '!' : '?'; e.awEl.style.setProperty('--k', sp ? 1 : e.aw.toFixed(2));
+    const sp = !e.sleep && !e.lost; e.awEl.classList.toggle('sp', sp); e.awEl.firstChild.textContent = sp ? '!' : '?'; e.awEl.style.setProperty('--k', sp ? 1 : (e.aw || 0).toFixed(2));
   }
 }
 /* ================= ARTEFACTO: rouba-o ao carcereiro-mor e leva-o à entrada (captura da bandeira com o rival) ================= */
@@ -3973,7 +4000,7 @@ function keyHit113(who, x, z, dmg) {
   keyHits113 = keyHits113.filter(h => h.who === who && h.run === RL && G.now - h.t < RELIC.holdT && G.now >= h.t);
   keyHits113.push({ who, run: RL, t: G.now, dmg });
   const sum = Math.round(keyHits113.reduce((s, h) => s + h.dmg, 0));
-  const hold = has114('maoLeve', who) ? TREE114.maoLeve.hold : RELIC.hold;
+  const hold = has114('maoLeve', who) ? TREE114.maoLeve.hold : has114('estafeta', who) ? K116.keyHold : RELIC.hold;
   if (sum >= hold) { keyHits113 = []; dropRelic(x, z); }
   else num(x, 2.9, z, `Chave ${sum}/${hold}`, 'coin');
 }
@@ -4051,7 +4078,7 @@ function updHomeArrow() {
   el.querySelector('span').textContent = (L.st === 'done' ? 'Saída · ' : G.home.dir ? `Saída ${EXITN114[G.home.dir]} · ` : 'Portão da saída · ') + Math.round(d) + ' m';
 }
 /* ---------- descanso: sem poções, a vida só volta se ficares parado ---------- */
-const restNeed = () => PROG.restDelay * (1 - ST.restQ / 100);
+const restNeed = () => PROG.restDelay * (1 - ST.restQ / 100) * (has114('recuperar') ? K116.rest : 1);
 function updRest(dt, moving) {
   const busy = P.cw || P.aw || P.whirl || P.atk > -.2 || P.kx || P.kz || P.fall != null || (!G.lobby && inCombat());
   if (busy) P.restT = 0; else P.restT = (P.restT || 0) + dt;
@@ -4915,7 +4942,7 @@ function cast(i, src) {
   if(food98(ab.id)){
     const arr=[...kept116(),EQUIP].find(a=>a.some(o=>matches98(o,ab.id)));if(!arr)return;const k=arr.findIndex(o=>matches98(o,ab.id));
     if(arr[k].kind==='cons25')consUse25(k,arr);
-    else if(P.hp<P.maxHp){heal(Math.round(P.maxHp*.38));arr[k]=null;SFX.potion();renderInv()}else toast('A vida já está completa.');
+    else if(P.hp<P.maxHp){heal(Math.round(P.maxHp*.38*(has114('boticario')?K116.food:1)));arr[k]=null;SFX.potion();renderInv()}else toast('A vida já está completa.');
     return;
   }
   if(ab.id==='pedra'&&src==='click')return;
@@ -5394,7 +5421,7 @@ function toggleGate(gt) {
     const s = gt.d === 'e' ? Math.sign(P.x - gt.x) || 1 : Math.sign(P.z - gt.z) || 1;
     if (gt.tiles.includes(tI(P.x, P.z)) || (gt.d === 'e' ? Math.abs(P.x - gt.x) : Math.abs(P.z - gt.z)) < 1) { if (gt.d === 'e') P.x = gt.x + s * 1.3; else P.z = gt.z + s * 1.3; P.model.g.position.set(P.x, 0, P.z); }
   }
-  gt.brace114 = !open && has114('reforco') ? G.now + 30 : 0;
+  gt.brace114 = !open && has114('reforco') ? G.now + 30 : 0; gt.braceG116 = has114('carcereiro') ? K116.guards : 2; gt.braceR116 = has114('carcereiro') ? K116.rivals : TREE114.brace;
   setGate(gt, open); gateLook(gt); open ? SFX.door() : SFX.close(); reveal114(P); shake(.12); noiseAt(gt.x, gt.z, STEALTH.noiseGate);
 }
 function gateInter(gt) {
@@ -6150,7 +6177,7 @@ function updEnemyStuff(dt) {
   for (let i = ETRAPS.length - 1; i >= 0; i--) {
     const t = ETRAPS[i]; t.t -= dt; t.arm -= dt; t.led.material.opacity = t.arm > 0 ? .3 : .6 + Math.sin(G.now * 10) * .4;
     if (t.t <= 0) { scene.remove(t.g); ETRAPS.splice(i, 1); continue; }
-    if (t.arm <= 0 && inP(t.x, t.z, .55)) { scene.remove(t.g); ETRAPS.splice(i, 1); emit(t.x, .4, t.z, 40, [0xff5a3a, 0xffd0a0, 0x8a8a98], { sp: 7, up: 5, life: .6, sz: .14 }); flashFx(t.x, 1, t.z, 0xff5a3a, 4, .3); blast99(t.x,t.z,1.7);SFX.boom(); shake(.3); if (hurtPlayer(t.D, t.x, t.z, null, t.src)) rootP(1.2); }
+    if (t.arm <= 0 && inP(t.x, t.z, .55) && !(has114('pisar') && crouched105(P))) { scene.remove(t.g); ETRAPS.splice(i, 1); emit(t.x, .4, t.z, 40, [0xff5a3a, 0xffd0a0, 0x8a8a98], { sp: 7, up: 5, life: .6, sz: .14 }); flashFx(t.x, 1, t.z, 0xff5a3a, 4, .3); blast99(t.x,t.z,1.7);SFX.boom(); shake(.3); if (hurtPlayer(t.D, t.x, t.z, null, t.src)) rootP(1.2); }
   }
 }
 
@@ -6386,7 +6413,7 @@ function rivalAI(e, dt, d) {
       heroTick(e, dt); e.abs.forEach(a => a.acd = Math.max(0, a.acd - dt));
       const at = rvGo(e, dt, e.restTo.cx, e.restTo.cz, 1);
       if (at && th.length) e.restTo = rvHideRoom(e); // ainda o seguem: muda de esconderijo
-      if (at && G.now - (e.lastHit || -99) > PROG.restDelay) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * RIVAL.rest / 100 * dt); if (Math.random() < .3 && !e.fogHide) emit(e.x + R(-.4, .4), .2, e.z + R(-.4, .4), 1, [0x6dff8e, 0xa8ffb8], { sp: .2, up: 2, gr: 0, life: .8, sz: .1 }); }
+      if (at && G.now - (e.lastHit || -99) > PROG.restDelay * (has114('recuperar', e) ? K116.rest : 1)) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * RIVAL.rest / 100 * dt); if (Math.random() < .3 && !e.fogHide) emit(e.x + R(-.4, .4), .2, e.z + R(-.4, .4), 1, [0x6dff8e, 0xa8ffb8], { sp: .2, up: 2, gr: 0, life: .8, sz: .1 }); }
       return at ? 0 : bob;
     }
   }
@@ -6526,7 +6553,7 @@ function updPlayer(dt) {
   if (tieTick(dt)) return;
   if (hideTick(dt)) return;
   if (updPlayerX(dt)) return;
-  const ap = abParams(ATK), chill = P.chill > 0, hs = P.haste ? P.haste.v : 0, ms = 6 * MV() * speedK114(P) * oilK115(P) * (1 + ST.ms / 100 + hs) * (chill ? .6 : 1) * (P.buff ? 1.1 : 1) * (RL && RL.st === 'player' && !has114('maoLeve') ? 1 - RELIC.carrySlow / 100 : 1) * (P.carry ? TIE.carrySlow / 100 : 1), range = ap.alc, aspd = ap.vel * (chill ? .8 : 1);
+  const ap = abParams(ATK), chill = P.chill > 0, hs = P.haste ? P.haste.v : 0, ms = 6 * MV() * speedK114(P) * oilK115(P) * (1 + ST.ms / 100 + hs) * (chill ? .6 : 1) * (P.buff ? 1.1 : 1) * (RL && RL.st === 'player' && !keySteady116(P) ? 1 - RELIC.carrySlow / 100 : 1) * (P.carry ? TIE.carrySlow / 100 : 1), range = ap.alc, aspd = ap.vel * (chill ? .8 : 1);
   P.atk -= dt; P.swing = Math.max(0, P.swing - dt); if (P.atkLock > 0) P.atkLock -= dt;
   if (ST.regen) heal(ST.regen * dt, true);
   updPas(dt); updWind(dt);
@@ -7931,7 +7958,7 @@ Object.assign(CAST, {
 // movimentos especiais do jogador (avanço, salto, estocada), chamados no início do updPlayer
 function updPlayerX(dt) {
   const m = P.model;
-  retreat103(dt);updDash(dt); if (P.jump) { const J = P.jump; J.t += dt; tickAir104(J);if (J.t >= J.dur) { P.jump = null; P.land114 = G.now; noiseAt(P.x, P.z, V10.jumpNoise); SFX.step(); emit(P.x, .1, P.z, 10, [0x8a7a68, 0x5a4a40], { solid: true, sp: 2, up: 1.5, life: .35, sz: .1 }); if (voidAt(P.x, P.z)) { fallP(); return true; } landOut();land103(J); } }
+  retreat103(dt);updDash(dt); if (P.jump) { const J = P.jump; J.t += dt; tickAir104(J);if (J.t >= J.dur) { P.jump = null; P.land114 = G.now; if (!has114('gato')) noiseAt(P.x, P.z, V10.jumpNoise); SFX.step(); emit(P.x, .1, P.z, 10, [0x8a7a68, 0x5a4a40], { solid: true, sp: 2, up: 1.5, life: .35, sz: .1 }); if (voidAt(P.x, P.z)) { fallP(); return true; } landOut();land103(J); } }
   if (P.leap) {
     const L = P.leap; L.t += dt; const k = clamp(L.t / L.dur, 0, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; P.x = L.sx + (L.tx - L.sx) * e; P.z = L.sz + (L.tz - L.sz) * e;
     m.g.position.set(P.x, jumpH(), P.z); m.g.rotation.y = P.face; if (Math.random() < .6) emit(P.x, jumpH() + .5, P.z, 1, [0xffcf6a, 0xffffff], { sp: .5, up: 0, life: .3, sz: .1 });
@@ -8352,8 +8379,8 @@ const DASHM = {
 const IC_DASH = (c = '#c8ccd8') => `<svg viewBox="0 0 64 64"><path d="M12 22h18M8 32h22M12 42h18" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const dashMods = () => (G.lobby ? SAVE.dashM : P.dashM) || [];
 const hasDM = k => dashMods().includes(k);
-const dashCdMax = () => V10.dashCd * (hasDM('ligeiro') ? .65 : 1) * (has114('vento') ? has114('investida2') ? TREE114.vento.cdBoth : TREE114.vento.cd : 1);
-const dashCharges = () => hasDM('duplo') || has114('investida2') || has114('vento') ? 2 : 1;
+const dashCdMax = () => V10.dashCd * (hasDM('ligeiro') ? .65 : 1) * mul116(P, 'dash');
+const dashCharges = () => hasDM('duplo') || has114('investida2') ? 2 : 1;
 function dash() {if(P.rootT>0&&has114('solto')&&!stunned23()&&(P.dshN??1)>0){P.rootT=0;P.poison=null;num(P.x,2.7,P.z,'Soltaste-te','xp');}if(recovery103()||P.retreat103||P.jump?.attack103)return false;
   if (P.block41||P.dash||!G.run || G.over || G.paused || P.dsh || P.fall != null || P.leap || P.thrust || P.rootT > 0 || P.cw || (P.form && P.form.k === 'forma_corvo')) return false;
   if (P.dshN == null) P.dshN = dashCharges(); if (P.dshN <= 0) { SFX.deny(); return false; }
@@ -8362,8 +8389,8 @@ function dash() {if(P.rootT>0&&has114('solto')&&!stunned23()&&(P.dshN??1)>0){P.r
   P.follow106=null;
   P.atkQ=0;P.aimQ96=null;
   P.dsh = { ux, uz, left: dist, sp: dist / V10.dashT, hit: new Set(),path106:P.jump?null:[{x:P.x,z:P.z}] }; P.lunge = null; P.restT = 0; P.dest = null;
-  P.inv = Math.max(P.inv, G.now + V10.dashInv + (hasDM('silencioso') ? .3 : 0));
-  P.evaded90=false;P.dodgeEnd90=G.now+V10.dashInv;
+  P.inv = Math.max(P.inv, G.now + V10.dashInv * (has114('evasao') ? K116.inv : 1) + (hasDM('silencioso') ? .3 : 0));
+  P.evaded90=false;P.dodgeEnd90=G.now+V10.dashInv*(has114('evasao')?K116.inv:1);
   SFX.whoosh(); flashFx(P.x, 1, P.z, 0xc8ccd8, 2.2, .15); emit(P.x, .3, P.z, 10, [0xc8ccd8, 0x8a7a68], { solid: true, sp: 2.5, up: 1, life: .3, sz: .1 });
   if (!hasDM('silencioso')&&!hasDM('sombrio')) noiseAt(P.x, P.z, V10.dashNoise);
   if(hasDM('sombrio')&&!G.lobby)P.quiet90=G.now+2;
@@ -9309,7 +9336,7 @@ function bodyNear() {
   return b;
 }
 function fAction() {
-  if (P.tie) return { x: P.tie.o.x, z: P.tie.o.z, name: `A amarrar… ${Math.min(99, Math.round(P.tie.t / TIE.dur * 100))}%`, act: () => {} };
+  if (P.tie) return { x: P.tie.o.x, z: P.tie.o.z, name: `A amarrar… ${Math.min(99, Math.round(P.tie.t / tieT116() * 100))}%`, act: () => {} };
   if (P.carry) return { x: P.x, z: P.z, name: hayNear() ? 'Esconder o corpo no feno' : sewerNear() ? 'Atirar o corpo para o esgoto' : cellAt(P.x, P.z) ? 'Deixá-lo na cela (passa por preso)' : 'Largar o corpo', act: dropBody };
   const b = bodyNear(); if (b) return { x: b.x, z: b.z, name: b.civ ? 'Carregar o civil amarrado' : 'Carregar o corpo amarrado', act: () => carryStart(b) };
   const t = tieTarget(); if (t) return { x: t.x, z: t.z, name: t.civ ? 'Amarrar o civil' : t.sleep || t.civ ? 'Amarrar por trás' : 'Amarrar (rendeu-se)', act: () => tieStart(t) };
@@ -9325,7 +9352,7 @@ function tieTick(dt) {
   if (G.keys.u || G.keys.d || G.keys.l || G.keys.r || gone) { P.tie = null; if (gone && !o.dead) toast('Deu por ti antes de o amarrares!'); return false; }
   T.t += dt; P.face = Math.atan2(o.x - P.x, o.z - P.z); P.model.g.rotation.y = P.face; pLight.position.set(P.x + .3, 2.4, P.z + .3);
   if (Math.random() < .25) emit(o.x, 1, o.z, 1, 0xc8a870, { sp: 1, up: 1, life: .3, sz: .06 });
-  if (T.t >= TIE.dur) { P.tie = null; setTied(o); }
+  if (T.t >= tieT116()) { P.tie = null; setTied(o); }
   return true;
 }
 function tiePose(o, on) {
@@ -9525,7 +9552,7 @@ Object.assign(ECAST, { laco: (e, D) => ECAST.trap(e, D), estrepes: (e, D) => ECA
 let GTR = [], DRAGS = [], SMK = new Map(), SMK_WD = null;
 function gAdd(o) {
   const same = GTR.filter(t => t.k === o.k), mx = o.k === 'remota' ? 1 : o.k === 'isco' || o.k === 'fumo' ? 2 : o.k === 'relogio' ? 3 : GUER.max;
-  if (pvp114() && TRAPS114.has(o.k)) { const mine = GTR.filter(t => TRAPS114.has(t.k)); if (mine.length >= (has114('armadilha2') ? 2 : 1)) { gDel(mine[0]); toast('A tua armadilha anterior desarmou-se.'); } }
+  if (pvp114() && TRAPS114.has(o.k)) { const mine = GTR.filter(t => TRAPS114.has(t.k)); if (mine.length >= trapMax116()) { gDel(mine[0]); toast('A tua armadilha anterior desarmou-se.'); } }
   if (same.length >= mx) gDel(same[0]); scene.add(o.g); GTR.push(o); return o;
 }
 function gDel(t) { const i = GTR.indexOf(t); if (i >= 0) GTR.splice(i, 1); if (t.g) scene.remove(t.g); if (t.k === 'fumo') smokeOff(t); }
@@ -10155,7 +10182,7 @@ const _updPrompt13 = updPrompt;
 updPrompt = function () {
   _updPrompt13(); const el = $('iprompt'); if (!el || el.style.display === 'none') return;
   const it = G.run && !G.over ? interNear() : null, lk = it && it.gate && it.gate.locked && !it.gate.open;
-  if (lk) { if (!el.innerHTML.includes('Arrombar')) el.innerHTML = el.innerHTML.replace('Abrir o portão', 'Arrombar a fechadura (5 s)'); }
+  if (lk) { if (!el.innerHTML.includes('Arrombar')) el.innerHTML = el.innerHTML.replace('Abrir o portão', 'Arrombar a fechadura ('+fmtN(5*mul116(P,'lock'))+' s)'); }
   else if (el.innerHTML.includes('Arrombar')) el.dataset.n = '';
 };
 const _placeStart13 = placeStart;
@@ -15941,7 +15968,7 @@ const _queuePick34=queuePick;queuePick=function(src,o={}){return _queuePick34(sr
 const _takeTome34=takeTome;takeTome=function(r){return _takeTome34(r);};
 const _genMap34=genMap;genMap=function(F){const m=_genMap34(F);if(F===2){const rich=m.list.filter(r=>r.type==='house'&&r.kind==='home').sort((a,b)=>b.dist-a.dist).slice(0,2);rich.forEach(r=>{r.hw=7;r.hd=5;r.richHouse34=true;r.mask=genMask(r);});}return m;};
 // O guarda inicial tem arma de guarda, os antigos conjuradores passam a usar armas convencionais.
-EN.shaman.ai='melee';EN.shaman.dmg=10;EN.shaman.n='Guarda do escudo';EN.shaman.ty='Espada e escudo';EN.cultist.ai='ranged';EN.cultist.n='Arqueiro da guarda';EN.cultist.ty='Arco e flechas';EN.necro.ai='smash';EN.necro.n='Capitão da guarda';EN.necro.ty='Lança e escudo';
+EN.shaman.ai='melee';EN.shaman.dmg=10;EN.shaman.n='Guarda do escudo';EN.shaman.ty='Espada e escudo';EN.cultist.ai='ranged';EN.cultist.n='Arqueiro da guarda';EN.cultist.ty='Arco e flechas';EN.necro.ai='smash';EN.necro.dmg=16;EN.necro.n='Capitão da guarda';EN.necro.ty='Lança e escudo';
 const _shopStock34=shopStock;shopStock=function(kind){if(kind==='magia')return [{it:genTome(1,'poison'),p:85},{it:genTome(1,'rejuv'),p:95},{it:genTome(2,'blades'),p:145},{it:makeWeapon34('varinha',1),p:90},{it:makeRune34(1),p:65},{it:makeRune34(2),p:125}];const out=_shopStock34(kind);if(kind==='ferro'){out.push({it:makeWeapon34('fisga',0),p:22},{it:makeWeapon34('adaga',0),p:28},{it:makeWeapon34('espada',0),p:32},{it:makeWeapon34('escudo',0),p:34},{it:makeWeapon34('machado1',0),p:45},{it:makeWeapon34('lanca',0),p:48},{it:makeWeapon34('arco',0),p:55},{it:makeWeapon34('alabarda',1),p:78},{it:makeWeapon34('machado2',1),p:90},{it:makeWeapon34('besta',1),p:95},{it:makeGear34('head',0),p:26},{it:makeGear34('hands',0),p:18},{it:makeGear34('feet',0),p:20},{it:makeGear34('chest',1),p:70},{it:makeRune34(1),p:50},{it:makeWeapon34('machado2',2),p:185},{it:makeWeapon34('besta',2),p:205},{it:makeGear34('chest',2),p:155},{it:makeGear34('head',2),p:95},{it:{kind:'supply',id:'pedra',qty:8},p:8},{it:{kind:'supply',id:'seta',qty:12},p:18});}return out;};
 NPCDEF.arcanista={name:'Mestre Veyr, o arcanista',kind:'shop',shop:'magia',icon:'✧',col:'#b88cff',look:{cloth:0x29233e,sleeve:0x3a2a58,pants:0x211c30,skin:0xd0b090,hood:true}};
 const _spawnNpc13_34=spawnNpc13;spawnNpc13=function(){_spawnNpc13_34();if(!isCity())return;const st=MAP.start,streets=MAP.list.filter(r=>r.type==='normal'&&r!==G.cityGate).sort((a,b)=>Math.hypot(a.cx-st.cx,a.cz-st.cz)-Math.hypot(b.cx-st.cx,b.cz-st.cz));const room=streets[streets.length-1]||streets[0];if(room)spawnNpc('arcanista',room);};
@@ -16433,10 +16460,10 @@ invClick = function(e, fromBag) {
     if (!e || e.guardLootGiven34 || e.npcKill || e.minion || e.boss || e.rv) return;
     const key = e.weaponKey34 || ({ goblin: 'espada', skeleton: 'espada', archer: 'besta', brute: 'alabarda', golemling: 'machado2', shaman: 'machado1', cultist: 'arco', necro: 'lanca', wraith: 'adaga' }[e.type]);
     if (!key) return; e.guardLootGiven34 = true;
-    const weaponChance = e.elite ? .34 : (e.security39 ? .15 : .17);
+    const luck = (e.saq116 ?? has114('saqueador')) ? K116.loot : 1, weaponChance = luck * (e.elite ? .34 : (e.security39 ? .15 : .17));
     if (Math.random() < weaponChance) spawnLoot(makeWeapon34(key, e.elite ? 1 : 0), e.x, e.z);
     const slots = ['head', 'chest', 'hands', 'feet'].concat(['skeleton', 'shaman', 'necro', 'brute'].includes(e.type) ? ['shield'] : []);
-    const gearChance = e.elite ? .38 : .16;
+    const gearChance = luck * (e.elite ? .38 : .16);
     if (Math.random() < gearChance) spawnLoot(makeGear34(pick(slots), e.elite ? 1 : 0, e.guardColor34), e.x + .35, e.z + .2);
     if ((e.type === 'archer' || e.type === 'cultist') && Math.random() < .62) {
       spawnLoot({ kind: 'supply', id: 'seta', qty: RI(2, 4) }, e.x - .35, e.z + .25);
@@ -16798,10 +16825,10 @@ invClick = function(e, fromBag) {
     const key = e.weaponKey34 || ({ goblin: 'espada', skeleton: 'espada', archer: 'besta', brute: 'alabarda', golemling: 'machado2', shaman: 'machado1', cultist: 'arco', necro: 'lanca', wraith: 'adaga' }[e.type]);
     if (!key) return;
     e.guardLootGiven34 = true;
-    const weaponChance = e.elite ? .34 : (e.security39 ? .15 : .17);
+    const luck = (e.saq116 ?? has114('saqueador')) ? K116.loot : 1, weaponChance = luck * (e.elite ? .34 : (e.security39 ? .15 : .17));
     if (Math.random() < weaponChance) spawnLoot(makeWeapon34(key, e.elite ? 1 : 0), e.x, e.z);
     const slots = ['head', 'chest', 'hands', 'feet'].concat(['skeleton', 'shaman', 'necro', 'brute'].includes(e.type) ? ['shield'] : []);
-    const gearChance = e.elite ? .38 : .16;
+    const gearChance = luck * (e.elite ? .38 : .16);
     if (Math.random() < gearChance) spawnLoot(makeGear34(pick(slots), e.elite ? 1 : 0, e.guardColor34), e.x + .35, e.z + .2);
     if ((e.type === 'archer' || e.type === 'cultist') && Math.random() < .48) {
       spawnLoot({ kind: 'supply', id: 'seta', qty: RI(2, 3) }, e.x - .35, e.z + .25);
@@ -17640,14 +17667,14 @@ body:not(.run49) #log49{display:none}`;
     const hp0 = T && T.hp, r = _hurtNpc53(T, dmg, src);
     if (isP53(T) && T.dead && hp0 > 0) (window.__d53 = window.__d53 || []).push({ n: T.name, by: src && src !== true ? (src.rv ? 'rival' : src.type) : String(src), dmg: Math.round(dmg), alarm: G.alarmTo, rest: !!T.restMode, th: rvThreats(T).length });
     // um guarda morto por um rival larga o mesmo que largaria para ti (e o rival vai buscá-lo)
-    if (T && hp0>0 && T.dead && !T.rv && isP53(src) && !T.guardLootGiven34 && typeof dropGuardLoot34 === 'function') { const nk = T.npcKill; T.npcKill = false; T.guardDropBonusD78=src.talentsD78&&src.talentsD78.scavenger||0; try { dropGuardLoot34(T); } catch (err) { /* sem saque */ } T.npcKill = nk; }
+    if (T && hp0>0 && T.dead && !T.rv && isP53(src) && !T.guardLootGiven34 && typeof dropGuardLoot34 === 'function') { const nk = T.npcKill; T.npcKill = false; T.saq116=has114('saqueador',src); try { dropGuardLoot34(T); } catch (err) { /* sem saque */ } T.npcKill = nk; }
     return r;
   };
   window.armorOf53 = e => (isP53(e) ? e.armL53 || 0 : null);
 
   // 2. apanhar coisas
   function space98(I,e){
-    const capacity=3+(I.sup.mochila?6:0)+(I.sup.sacola?3:0);
+    const capacity=3+(I.sup.mochila?6:0)+(I.sup.sacola?3:0)+(has114('bolsos',e)?3:0);
     const stacks=Object.keys(I.sup).filter(k=>I.sup[k]>0&&k!=='mochila'&&k!=='sacola'&&!(tools93.includes(k)&&e.abs.some(a=>a.id===k))).length;
     return capacity-stacks-I.pots-Number(!!I.pull95&&I.pull95.key!=='corda')-Number(!!I.ranged&&!!I.melee&&!stone94(I.melee));
   }
@@ -17827,7 +17854,7 @@ body:not(.run49) #log49{display:none}`;
         e.lockPos98={x:e.x,z:e.z,gt:gate};e.unlock95=0;
       }
       e.lockPos98.t=G.now;
-      if(e.unlock95>=(gate.locked?(gate.treasure99?10:5):gate.brace114>G.now?TREE114.brace:0)){
+      if(e.unlock95>=(gate.locked?(gate.treasure99?10:5)*mul116(e,'lock'):gate.brace114>G.now?gate.braceR116||TREE114.brace:0)){
         gate.locked=false;npcOpen(gate,e);if(gate.treasure99)goal114('cofre','',e.V);e.open95=null;e.unlock95=0;e.progress95=null;
       }
       return false;
@@ -17956,7 +17983,7 @@ body:not(.run49) #log49{display:none}`;
     for(const off of [0,.6,-.6,1.2,-1.2]){
       const x=Math.cos(a+off),z=Math.sin(a+off);
       if(!clearLine(e.x,e.z,e.x+x*reach,e.z+z*reach,e.r))continue;
-      dashUse114(e);e.inv112=G.now+V10.dashInv;e.dodge={ux:x,uz:z,t:reach/10};
+      dashUse114(e);e.inv112=G.now+V10.dashInv*(has114('evasao',e)?K116.inv:1);e.dodge={ux:x,uz:z,t:reach/10};
       if(!e.fogHide){SFX.whoosh();emit(e.x,.3,e.z,10,[0xc8ccd8,0x8a7a68],{solid:true,sp:2.5,up:1,life:.3,sz:.1});}
       return true;
     }
@@ -18094,7 +18121,7 @@ body:not(.run49) #log49{display:none}`;
       e.task95=carry?null:consider95(e);
     }
     if(I.pots>0&&e.hp<e.maxHp*.53&&G.now>=(e.pot95||0)){
-      I.pots--;e.pot95=G.now+6;e.hp=Math.min(e.maxHp,e.hp+Math.round(.38*e.maxHp));
+      I.pots--;e.pot95=G.now+6;e.hp=Math.min(e.maxHp,e.hp+Math.round(.38*e.maxHp*(has114('boticario',e)?K116.food:1)));
       if(!e.fogHide)num(e.x,2.4,e.z,'Poção','heal');
     }
     e.pots=I.pots;
@@ -18107,7 +18134,7 @@ body:not(.run49) #log49{display:none}`;
       if(task.obj.box99){
         if(danger){e.task95=null;e.skip95.set(task.obj,G.now+4);return .01}
         if(!e.look99)e.look99={o:task.obj,since:G.now};
-        if(G.now-e.look99.since<inspectTime111){e.mode95='a inspecionar';return .02}
+        if(G.now-e.look99.since<inspT116(e)){e.mode95='a inspecionar';return .02}
         e.look99=null
       }
       collect95(e,task);e.task95=null;e.scan95=0;e.progress95=null;
@@ -18125,7 +18152,7 @@ body:not(.run49) #log49{display:none}`;
     if(!carry&&!committed&&foe&&foe!==P&&!foe.rv){
       const th=rvThreats(e);
       if((th.length>1||th.length&&(e.wKey53==='punhos'||e.hp<e.maxHp*.5))&&rvEscape(e,th)){
-        e.inv112=G.now+V10.dashInv;
+        e.inv112=G.now+V10.dashInv*(has114('evasao',e)?K116.inv:1);
         e.retreat95=chooseRoom95(e,true);e.restUntil95=G.now+7;e.nextRetreat95=G.now+9;return .12;
       }
     }
@@ -18172,7 +18199,7 @@ body:not(.run49) #log49{display:none}`;
     }else if(carry){
       e.mode95='a fugir com as chaves';
       const way=exitFor114(e);
-      if(walk95(e,dt,way,2.4,has114('maoLeve',e)?1:1-RELIC.carrySlow/100)&&openExit114(e,way,dt)){G.home=way;relicLost();}
+      if(walk95(e,dt,way,2.4,keySteady116(e)?1:1-RELIC.carrySlow/100)&&openExit114(e,way,dt)){G.home=way;relicLost();}
     }else if(collect){
       e.mode95=task.kind==='search'?'a revistar':'a recolher equipamento';
       walk95(e,dt,task.obj,task.r);
@@ -18393,7 +18420,7 @@ body:not(.run49) #log49{display:none}`;
     if (P.slide55) {
       if (!P.dsh) { P.slide55 = null; P.dashEnd55 = null; emit(P.x, .1, P.z, 8, [0x8a7a68, 0x5a4a40], { solid: true, sp: 1.5, up: .5, life: .35, sz: .09 }); }
       else { if (Math.random() < .7) emit(P.x, .08, P.z, 1, [0x8a7a68, 0x5a4a40], { solid: true, sp: .6, up: .3, life: .4, sz: .09 });
-        for (const e of alive()) { if (P.slide55.hit.has(e) || e.boss || Math.hypot(e.x - P.x, e.z - P.z) > e.r + .55) continue; P.slide55.hit.add(e); e.stun = Math.max(e.stun || 0, .9); hitEnemy(e, 6, { kb: 3, kx: P.dsh.ux, kz: P.dsh.uz, noCrit: true }); if (!e.fogHide) num(e.x, 2.6, e.z, 'Derrubado!', 'crit'); } }
+        for (const e of alive()) { if (P.slide55.hit.has(e) || e.boss || Math.hypot(e.x - P.x, e.z - P.z) > e.r + .55) continue; P.slide55.hit.add(e); e.stun = Math.max(e.stun || 0, has114('rasteira') ? K116.slideStun : .9); hitEnemy(e, has114('rasteira') ? K116.slideDmg : 6, { kb: 3, kx: P.dsh.ux, kz: P.dsh.uz, noCrit: true }); if (!e.fogHide) num(e.x, 2.6, e.z, 'Derrubado!', 'crit'); } }
     }
     return r;
   };
@@ -19033,8 +19060,8 @@ V10.dashT = V10.dashT * 2; V10.dashInv = Math.max(V10.dashInv, V10.dashT + .05);
     if (it && it.kind === 'supply' && it.id === 'gazua') it = Object.assign({}, it, { id: 'pedra', qty: 1 }); return _spawnLoot71(it, x, z, still); };
   // arrombar = esperar 5 s junto da fechadura (o jogo não pára: um guarda pode ver-te)
   function draw71() {
-    const el = $('lock13'); if (!el || !LOCK.on) return; const k = clamp(LOCK.el71 / (LOCK.o?.treasure99?10:L71.t), 0, 1);
-    el.innerHTML = `<b>${esc(LOCK.o.name || 'Fechadura')}</b><small>A forçar a fechadura… ${Math.ceil(Math.max(0, (LOCK.o?.treasure99?10:L71.t) - LOCK.el71))} s</small>
+    const el = $('lock13'); if (!el || !LOCK.on) return; const k = clamp(LOCK.el71 / ((LOCK.o?.treasure99?10:L71.t)*mul116(P,'lock')), 0, 1);
+    el.innerHTML = `<b>${esc(LOCK.o.name || 'Fechadura')}</b><small>A forçar a fechadura… ${Math.ceil(Math.max(0, ((LOCK.o?.treasure99?10:L71.t)*mul116(P,'lock')) - LOCK.el71))} s</small>
       <div class="lbar"><span class="zone" style="left:0;width:${(k * 100).toFixed(1)}%"></span></div><p>Fica junto da porta · <kbd>Esc</kbd> ou afastar-te desiste</p>`;
   }
   function tick71(t) {
@@ -19042,7 +19069,7 @@ V10.dashT = V10.dashT * 2; V10.dashInv = Math.max(V10.dashInv, V10.dashT + .05);
     if (!G.paused) LOCK.el71 += dt;
     if (G.over || Math.hypot(P.x - LOCK.x, P.z - LOCK.z) > L71.r) { lockEnd(false, 'Paraste de forçar a fechadura.'); return; }
     if (Math.random() < .08) tone(R(380, 520), .04, 'square', .02);
-    if (LOCK.el71 >= (LOCK.o?.treasure99?10:L71.t)) { if (LOCK.o?.treasure99) goal114('cofre', 'Abriste um cofre'); lockEnd(true); return; }
+    if (LOCK.el71 >= ((LOCK.o?.treasure99?10:L71.t)*mul116(P,'lock'))) { if (LOCK.o?.treasure99) goal114('cofre', 'Abriste um cofre'); lockEnd(true); return; }
     draw71(); requestAnimationFrame(tick71);
   }
   lockStart = function (o) {
@@ -19727,7 +19754,7 @@ function eat99(id){
 }
 function restore99(a,dt){
  const h=a.heal99;if(!h||a.dead)return;h.t+=dt;
- if(h.t>=1){h.t--;if(a===P)heal(4);else a.hp=Math.min(a.maxHp,a.hp+4);if(--h.left<=0)a.heal99=null}
+ if(h.t>=1){h.t--;const v=4*(has114('boticario',a)?K116.food:1);if(a===P)heal(v);else a.hp=Math.min(a.maxHp,a.hp+v);if(--h.left<=0)a.heal99=null}
 }
 document.body.insertAdjacentHTML('beforeend','<div id="status99" hidden></div><div id="signal99" hidden></div><div id="power99" hidden></div><dialog id="stash99" aria-labelledby="boxTitle99"><header><div><h2 id="boxTitle99"></h2><small id="hp99"></small><progress id="life99"></progress></div><button id="close99">Fechar · Esc</button></header><main><section><h3>Conteúdo</h3><div id="inside99"></div></section><section><h3 id="count99"></h3><div id="mine99"></div></section></main><footer><small id="hint99" role="status"></small><button id="all99">Tirar tudo</button></footer></dialog>');
 const panel99=$('stash99'),signal99=$('signal99'),meter99=$('power99');
@@ -19804,7 +19831,7 @@ function canReach99(b){return b&&!b.dead&&!b.flying&&!b.lifted&&inReach(b.it)&&l
 function inspect99(b){
  if(!readyBody90()||!canReach99(b)||lift99||LOCK.on||P.carry||opening99||opened99)return;
  keysOff();P.dest=null;P.heldItem39=null;opening99={b,t:0,hp:P.hp};signal99.hidden=false;
- signal99.innerHTML='A inspecionar · '+b.name+'<progress max="'+inspectTime111+'" value="0"></progress>'
+ signal99.innerHTML='A inspecionar · '+b.name+'<progress max="'+inspT116(P)+'" value="0"></progress>'
 }
 function cancelInspect99(){opening99=null;signal99.hidden=true}
 function disturb99(b){
@@ -20122,7 +20149,7 @@ function protection105(){
    for(const e of EN_L){
      if(e.dead||e.tied||e.fall!=null||e.st==='rise'||e.cellT>0||e.stun>0||e.civ||e.mob19||e.boss)continue;
      const d=dist(e,P);
-     if(d>(e.rv?9:e.sleep?STEALTH.view*(has114('vulto')?TREE114.seen:1)*(e.elite?1.15:1)*.65:AIV.sight))continue;
+     if(d>(e.rv?9:e.sleep?STEALTH.view*mul116(P,'seen')*(e.elite?1.15:1)*.65:AIV.sight))continue;
      if(e.sleep&&angD(Math.atan2(P.x-e.x,P.z-e.z),e.face)>STEALTH.fov*Math.PI/360)continue;
      if(!losT(e.x,e.z,P.x,P.z))continue;
      const ob=shelter105(e,P);
@@ -20172,7 +20199,7 @@ function tick99(dt){
  if(opening99){
   const s=opening99;
   if(!canReach99(s.b)||P.hp<s.hp||stunned23()||P.aw||P.cw||P.dsh||P.fall!=null||LOCK.on)cancelInspect99();
-  else if((s.t+=dt)>=inspectTime111)open99(s.b);
+  else if((s.t+=dt)>=inspT116(P))open99(s.b);
   else signal99.querySelector('progress').value=s.t
  }else{
    const b=G.hoverInt?.box99;
@@ -20509,6 +20536,8 @@ window.__g = { GUER, GUER_IDS, get GTR() { return GTR; }, get SMK() { return SMK
     else if(D78_TRAPS.has(id)) p.dmg *= 1 + (t.traps||0)*.04;
     if(bows111.includes(id)&&t.quick) p.vel *= 1.22;
     if(id==='pedra'&&t.arm) p.alc *= 1.25;
+    if(has114('bombista')&&(id==='bomb'||id==='remota')) p.area*=K116.bomb;
+    if(has114('franco')&&bows111.includes(id)) p.alc*=K116.far;
     if(p.slow) p.slow *= 1 + (t.control||0)*.03;
     if(p.stun) p.stun *= 1 + (t.control||0)*.03;
     return p;
@@ -20516,7 +20545,7 @@ window.__g = { GUER, GUER_IDS, get GTR() { return GTR; }, get SMK() { return SMK
   const _guardSeesD78=guardSees;
   guardSees=function(e){
     const old=STEALTH.view;
-    STEALTH.view=old*(has114('vulto')?TREE114.seen:1);
+    STEALTH.view=old*mul116(P,'seen');
     try{return _guardSeesD78(e);}finally{STEALTH.view=old;}
   };
   const _hitEnemyD78=hitEnemy;
@@ -20805,47 +20834,93 @@ window.__g = { GUER, GUER_IDS, get GTR() { return GTR; }, get SMK() { return SMK
   }
   console.info('Criptas v83: spells habilitadas em todos os pisos; níveis de habilidades bloqueados, pontos só na skill tree.');
 })();
-// v114 · 5 ramos com 4 talentos de 1 ponto. No topo de cada ramo, uma escolha mestra de 2 pontos que também tira alguma coisa.
-const branches90=[
-  {name:'Fuga',tint:'#7affc8',icon:'chave',legacy:['folego']},
-  {name:'Mobilidade',tint:'#96cdf0',icon:'botas',legacy:['ligeiro']},
-  {name:'Sombra',tint:'#c3a0f0',icon:'adaga',legacy:['vulto']},
-  {name:'Engenho',tint:'#e6c27b',icon:'corda',legacy:['armadilha2']},
-  {name:'Combate',tint:'#efa675',icon:'espada',legacy:['carga']}
+// v116 · A árvore é mesmo uma árvore: cada talento abre dois só dele. Em cada ramo há 2, depois 4, depois 8 finais.
+// Escolher um lado fecha o outro. No máximo dois ramos, e só um chega ao fim (um final por partida, 2 pontos).
+// [id, nome, efeito, ícone, [os dois que abre], técnica]. O ícone é o de sempre.
+const TREE116=[
+  {name:'Fuga',tint:'#7affc8',icon:'chave',kids:[
+    ['abrir','Mãos rápidas','Abres as saídas 25% mais depressa: 4,5 s em vez de 6 s.','luvas',[
+      ['estado','Olho na saída','O mapa mostra quanto falta para abrir cada saída.','motim',[
+        ['soSaida','Só a Saída','Abres as saídas em 3 s e vês as quatro no mapa desde o início. Perdes 35% de dano.','chave'],
+        ['porteiro','Porteiro','A menos de 12 m de uma saída causas mais 20% de dano. No resto do mapa, menos 10%.','escudo']]],
+      ['tranca','Dedos finos','Celas, cofres e portões trancados abrem em metade do tempo.','luvas',[
+        ['arrombador','Arrombador','As fechaduras abrem em 1 s. Os teus passos ouvem-se 30% mais longe.','chave'],
+        ['estafeta','Estafeta','A chave não te abranda, mas cai com 35 de dano em vez de 50.','botas']]]]],
+    ['folego','Último fôlego','Com menos de 35% de vida, corres 10% mais depressa.','botas',[
+      ['solto','Escorregadio','Se ficares preso, o Shift solta-te e gasta uma investida. Algemar-te demora 3,5 s em vez de 2 s.','corda',[
+        ['enguia','Enguia','Depois de levares um golpe corres 25% mais depressa durante 1,5 s. Perdes 15% da vida máxima.','botas'],
+        ['contragolpe','Contragolpe','Até 1,5 s depois de uma investida, os teus golpes causam mais 30%. As investidas recarregam 20% mais devagar.','espada']]],
+      ['recuperar','Segundo fôlego','Longe do combate, começas a recuperar vida em metade do tempo.','motim',[
+        ['casca','Casca dura','Sofres menos 15% de dano. Corres 6% mais devagar.','escudo'],
+        ['sobrevivente','Sobrevivente','Uma vez por partida, abaixo de 25% de vida, recuperas 40% da vida. Perdes 10% de dano.','motim']]]]]]},
+  {name:'Mobilidade',tint:'#96cdf0',icon:'botas',kids:[
+    ['ligeiro','Passo leve','Andas e corres 6% mais depressa.','botas',[
+      ['saltar','Balanço','Depois de um salto corres 15% mais depressa durante 1 s.','botas',[
+        ['gato','Pés de gato','Saltar e cair não faz barulho, e o Balanço dura 2 s. Perdes 10% de dano.','botas'],
+        ['falcao','Voo picado','Os golpes no ar causam mais 30%. Os golpes no chão causam menos 10%.','lanca']]],
+      ['fundista','Fundista','Se não levares um golpe há 8 s, corres mais 5%.','botas',[
+        ['maratona','Maratonista','Corres mais 8%, sempre. Perdes 20% da vida máxima.','botas'],
+        ['perseguidor','Perseguidor','Corres mais 12% com um rival a menos de 12 m. Os guardas detetam-te 15% mais longe.','adaga']]]]],
+    ['investida2','Segunda investida','Guardas duas investidas em vez de uma.','charge',[
+      ['deslize','Deslize longo','O deslize vai 40% mais longe.','botas',[
+        ['rasteira','Rasteira','O teu deslize derruba durante 1,6 s em vez de 0,9 s e causa 25 de dano. As investidas recarregam 20% mais devagar.','punhos'],
+        ['porbaixo','Por baixo','A deslizar, os guardas não te veem. Perdes 10% de dano.','adaga']]],
+      ['ritmo','Ritmo','As investidas recarregam 20% mais depressa.','charge',[
+        ['vento','Vento','As investidas recarregam mais 25% depressa. Perdes 25% da vida máxima.','botas'],
+        ['evasao','Evasão','Ficas intocável durante mais 50% do tempo em cada investida. Perdes 10% de dano.','charge']]]]]]},
+  {name:'Sombra',tint:'#c3a0f0',icon:'adaga',kids:[
+    ['vulto','Vulto','Os guardas detetam-te a uma distância 20% menor.','adaga',[
+      ['surpresa','Primeiro golpe','O primeiro golpe em quem não te viu causa ×3 de dano com armas de uma mão. A adaga já o faz sem este talento.','adaga',[
+        ['assassino','Assassino','Pelas costas causas mais 35% com qualquer arma. De frente, menos 15%.','adaga'],
+        ['estrangular','Estrangular','Amarras em metade do tempo. Perdes 10% de dano.','corda']]],
+      ['corpos','Sem rasto','Eliminar um guarda não faz barulho nem chama os outros.','corda',[
+        ['ceifeiro','Ceifeiro','Eliminar um guarda cura 20% da vida. Perdes 15% da vida máxima.','machado1'],
+        ['disfarce','Disfarce','Depois de eliminares um guarda, os outros demoram o dobro a detetar-te durante 15 s. Perdes 10% de dano.','motim']]]]],
+    ['passos','Pés de lã','Os teus passos ouvem-se a metade da distância.','botas',[
+      ['penumbra','Penumbra','Na sombra, os guardas demoram mais 40% a detetar-te.','adaga',[
+        ['fantasma','Fantasma','Agachado não fazes barulho e demoram mais 67% a detetar-te. Perdes 30% de dano. Com a chave, só fica a penalização.','adaga'],
+        ['apagado','Sinal apagado','Com a chave, o teu sinal aparece metade das vezes, mas corres 5% mais devagar.','chave']]],
+      ['ouvido','Ouvido apurado','Ouves passos e golpes a 18 m em vez de 12 m.','motim',[
+        ['batedor','Batedor','De 4 em 4 s vês os rivais a menos de 15 m, mesmo atrás de paredes. Perdes 15% da vida máxima.','motim'],
+        ['emboscada','Emboscada','Agachado, os teus golpes causam mais 25%. De pé, menos 10%.','adaga']]]]]]},
+  {name:'Engenho',tint:'#e6c27b',icon:'corda',kids:[
+    ['armadilha2','Segunda armadilha','Podes ter duas armadilhas armadas em vez de uma.','trap',[
+      ['armar','Mãos hábeis','Preparas e desarmas armadilhas, bombas e fumo 40% mais depressa.','luvas',[
+        ['campo','Campo minado','Podes ter três armadilhas armadas. Perdes 15% de dano com armas.','trap'],
+        ['bombista','Bombista','As tuas bombas rebentam numa área 40% maior. Sofres mais 10% de dano.','bomb']]],
+      ['reforco','Tranca reforçada','Os portões que fechas atrasam os guardas 4 s em vez de 2 s, e os rivais 2 s.','escudo',[
+        ['carcereiro','Carcereiro','Os portões que fechas atrasam os guardas 8 s e os rivais 5 s. Corres 6% mais devagar.','escudo'],
+        ['bolsos','Bolsos fundos','Levas mais 3 objetos. Corres 4% mais devagar.','corda']]]]],
+    ['ver','Olho treinado','Vês as armadilhas a 8 m, mesmo de pé.','trap',[
+      ['pisar','Pé leve','Agachado, passas por arames e armadilhas sem os disparar.','botas',[
+        ['maoLeve','Mão Leve','A chave não te abranda e só cai com 85 de dano em vez de 50. Com ela não podes atacar e o teu sinal aparece mais vezes.','luvas'],
+        ['sabotador','Sabotador','Desarmas em metade do tempo e ficas com duas armadilhas em vez de uma. Perdes 10% de dano.','trap']]],
+      ['revista','Mãos no saque','Revistas em metade do tempo.','luvas',[
+        ['saqueador','Saqueador','Os guardas que eliminas largam armas e armaduras duas vezes mais. Perdes 10% da vida máxima.','machado1'],
+        ['boticario','Boticário','Poções e comida curam mais 50%. Perdes 10% de dano.','motim']]]]]]},
+  {name:'Combate',tint:'#efa675',icon:'espada',kids:[
+    ['defesa','Defesa perfeita','Dá a técnica Bloqueio. Nos primeiros 0,25 s anulas o golpe e atordoas quem te atacou.','escudo',[
+      ['interromper','Interromper','Dá a técnica Pontapé. Interrompe ataques, desfaz a defesa e empurra.','punhos',[
+        ['duelista','Duelista','Depois de uma defesa perfeita ou de interromperes alguém, o golpe seguinte causa mais 40%. Os outros causam menos 10%.','espada'],
+        ['muralha','Muralha','Sofres menos 20% de dano. Corres 8% mais devagar.','escudo']],'pontape'],
+      ['firme','Guarda firme','O Bloqueio cobre mais 40° e deixa passar metade do dano que deixava.','escudo',[
+        ['reflexo','Reflexo','A defesa perfeita passa a 0,4 s e atordoa mais tempo. Perdes 10% da vida máxima.','escudo'],
+        ['devolver','Devolver','A defesa perfeita devolve o dano a quem te atacou. Corres 5% mais devagar.','escudo']]]],'bloqueio'],
+    ['dano','Mão pesada','Causas mais 10% de dano com armas.','espada',[
+      ['carga','Braço treinado','Carregas os golpes 25% mais depressa.','machado1',[
+        ['carrasco','Carrasco','Mais 20% de dano corpo a corpo, e eliminar um rival cura 30% da vida. Ouvem-te de mais longe e não te escondes atrás de móveis.','machado2'],
+        ['demolidor','Demolidor','Os golpes carregados causam mais 25%. Os normais, menos 10%.','machado2']]],
+      ['atirador','Pontaria','Arcos e bestas causam mais 12% de dano.','arco',[
+        ['franco','Olho de falcão','Arcos e bestas apontam 30% mais depressa e chegam 20% mais longe. Corpo a corpo, menos 20% de dano.','arco'],
+        ['sanguinario','Sede de sangue','Com menos de 35% de vida causas mais 30% de dano. Perdes 10% da vida máxima.','machado1']]]]]]}
 ];
-const talents90=window.DurnhalSkillTree;
-const nodes90=[
-  [0,'folego','Último fôlego','Com menos de 35% de vida, corres 10% mais depressa.','botas'],
-  [0,'abrir','Mãos rápidas','Abres as saídas 25% mais depressa: 4,5 s em vez de 6 s.','luvas'],
-  [0,'solto','Escorregadio','Se ficares preso, o Shift solta-te e gasta uma investida.','corda'],
-  [0,'estado','Olho na saída','O mapa mostra quanto falta para abrir cada saída.','motim'],
-  [1,'ligeiro','Passo leve','Andas e corres 6% mais depressa.','botas'],
-  [1,'investida2','Segunda investida','Guardas duas investidas em vez de uma.','charge'],
-  [1,'saltar','Balanço','Depois de um salto corres 15% mais depressa durante 1 s.','botas'],
-  [1,'deslize','Deslize longo','O deslize vai 40% mais longe.','botas'],
-  [2,'vulto','Vulto','Os guardas detetam-te a uma distância 20% menor.','adaga'],
-  [2,'passos','Pés de lã','Os teus passos ouvem-se a metade da distância.','botas'],
-  [2,'corpos','Sem rasto','Eliminar um guarda não faz barulho nem chama os outros.','corda'],
-  [2,'surpresa','Primeiro golpe','O primeiro golpe em quem não te viu causa ×3 de dano com armas de uma mão. A adaga já o faz sem este talento.','adaga'],
-  [3,'armadilha2','Segunda armadilha','Podes ter duas armadilhas armadas em vez de uma.','trap'],
-  [3,'armar','Mãos hábeis','Preparas e desarmas armadilhas, bombas e fumo 40% mais depressa.','luvas'],
-  [3,'ver','Olho treinado','Vês as armadilhas a 8 m, mesmo de pé.','trap'],
-  [3,'reforco','Tranca reforçada','Os portões que fechas atrasam os guardas 4 s em vez de 2 s, e os rivais 2 s.','escudo'],
-  [4,'carga','Braço treinado','Carregas os golpes 25% mais depressa.','machado1'],
-  [4,'defesa','Defesa perfeita','Dá a técnica Bloqueio. Nos primeiros 0,25 s anulas o golpe e atordoas quem te atacou.','escudo',null,'bloqueio'],
-  [4,'dano','Mão pesada','Causas mais 10% de dano com armas.','espada'],
-  [4,'interromper','Interromper','Dá a técnica Pontapé. Interrompe ataques, desfaz a defesa e empurra.','punhos',null,'pontape']
-];
-const masters114=[
-  [0,'soSaida','Só a Saída','Abres as saídas em 3 s e vês as quatro no mapa desde o início. Perdes 35% de dano.','chave'],
-  [1,'vento','Vento','Tens duas investidas que recarregam 30% mais depressa. Perdes 25% da vida máxima.','botas'],
-  [2,'fantasma','Fantasma','Agachado não fazes barulho e demoram mais 40% a detetar-te. Perdes 30% de dano. Com a chave, só fica a penalização.','adaga'],
-  [3,'maoLeve','Mão Leve','A chave não te abranda e só cai com 85 de dano em vez de 50. Com ela não podes atacar e o teu sinal aparece mais vezes.','luvas'],
-  [4,'carrasco','Carrasco','Mais 20% de dano corpo a corpo, e eliminar um rival cura 30% da vida. Ouvem-te de mais longe e não te escondes atrás de móveis.','machado2']
-];
-talents90.length=0;
-for(const [branch,id,name,desc,icon,req,tech] of nodes90)talents90.push({branch,id,name,desc,icon,req:req||undefined,tech,max:1,cost:1});
-for(const [branch,id,name,desc,icon] of masters114)talents90.push({branch,id,name,desc,icon,max:1,cost:2,master:true});
+const talents90=window.DurnhalSkillTree;talents90.length=0;
+const branches90=TREE116.map(b=>({name:b.name,tint:b.tint,icon:b.icon,legacy:[b.kids[0][0]]}));
+TREE116.forEach((b,branch)=>{const add=([id,name,desc,icon,kids,tech],i,all,req,lv,at)=>{
+  const master=lv===3;talents90.push({branch,id,name,desc,icon,req,tech,lv,at:at*2+i,sib:all[1-i][0],max:1,cost:master?2:1,master});
+  (kids||[]).forEach((k,j,l)=>add(k,j,l,id,lv+1,at*2+i));
+};b.kids.forEach((k,i,l)=>add(k,i,l,undefined,1,0));});
+const masters114=talents90.filter(n=>n.master).map(n=>[n.branch,n.id]);
 const master114=(actor=P)=>masters114.find(m=>has114(m[1],actor))?.[1];
 // Técnicas dadas por um talento ou por um utensílio: vão para a primeira tecla livre.
 function tech114(id){
@@ -20867,21 +20942,24 @@ let tab90=-1, assigning90=null, pick111='folego';
 const node90=id=>talents90.find(n=>n.id===id);
 /* v111 · A árvore é um mapa único: centro, ramos e nódulos em coordenadas fixas.
    Cada ligação sai do nódulo exigido (req) ou do emblema do ramo, que é gratuito. */
-const hubs111={
-  core:{x:0,y:-250,name:'Prisioneiro',icon:'punhos',tint:'#f0d79a'},
-  ...Object.fromEntries(branches90.map((b,i)=>['r'+i,{x:(i-2)*360,y:-130,name:b.name,icon:b.icon,branch:i,from:'core'}]))
-};
-const places111=Object.fromEntries(branches90.flatMap((b,i)=>{
-  const x=(i-2)*360,own=talents90.filter(n=>n.branch===i&&!n.master),top=talents90.find(n=>n.branch===i&&n.master);
-  return [...own.map((n,k)=>[n.id,[x+(k%2?112:-112),k<2?-5:130,'r'+i]]),[top.id,[x,62,'r'+i]]];
-}));
-const links111=[
-  ...Object.entries(hubs111).filter(([,h])=>h.from).map(([id,h])=>({a:hubs111[h.from],b:h,branch:h.branch,hub:id})),
-  ...talents90.map(n=>{
-    const [x,y,hub]=places111[n.id],p=n.req&&places111[n.req];
-    return {a:p?{x:p[0],y:p[1]}:hubs111[hub],b:{x,y},branch:n.branch,id:n.id,req:n.req};
-  })
-];
+const hubs111={},places111={},links111=[];
+function layout116(tab){
+  for(const o of [hubs111,places111])for(const k in o)delete o[k];links111.length=0;
+  const leaf=n=>(n.at+.5)*8/2**n.lv-4; // -3,5 a 3,5: a posição entre os oito finais
+  if(tab<0)hubs111.core={x:0,y:0,name:'Prisioneiro',icon:'punhos',tint:'#f0d79a'};
+  branches90.forEach((b,i)=>{
+    if(tab>=0&&tab!==i)return;const a0=(i*72-90)*Math.PI/180;
+    hubs111['r'+i]=tab<0?{x:Math.cos(a0)*150,y:Math.sin(a0)*150,name:b.name,icon:b.icon,branch:i,from:'core'}:{x:0,y:0,name:b.name,icon:b.icon,branch:i};
+    for(const n of talents90)if(n.branch===i){
+      const u=leaf(n);if(tab<0){const a=a0+u*7.9*Math.PI/180,r=[0,265,385,520][n.lv];places111[n.id]=[Math.cos(a)*r,Math.sin(a)*r,'r'+i];}
+      else places111[n.id]=[u*172,[0,112,226,344][n.lv],'r'+i];
+    }
+  });
+  for(const [id,h] of Object.entries(hubs111))if(h.from)links111.push({a:hubs111[h.from],b:h,branch:h.branch,hub:id});
+  for(const n of talents90){const q=places111[n.id];if(!q)continue;const p=n.req&&places111[n.req];
+    links111.push({a:p?{x:p[0],y:p[1]}:hubs111[q[2]],b:{x:q[0],y:q[1]},branch:n.branch,id:n.id,req:n.req});}
+}
+layout116(-1);
 const view111={x:0,y:0,k:1};
 let drag111=null,moved111=false;
 const map111=()=>tree90.querySelector('.map111');
@@ -20893,8 +20971,8 @@ function applyView111(){
 }
 function clampView111(){
   const el=map111();
-  view111.x=clamp(view111.x,60-900*view111.k,el.clientWidth-60+800*view111.k);
-  view111.y=clamp(view111.y,60-440*view111.k,el.clientHeight-60+560*view111.k);
+  view111.x=clamp(view111.x,60-700*view111.k,el.clientWidth-60+700*view111.k);
+  view111.y=clamp(view111.y,60-560*view111.k,el.clientHeight-60+560*view111.k);
 }
 // Enquadra um ramo. Com -1 mostra a árvore inteira.
 function frame111(branch){
@@ -20921,23 +20999,24 @@ function reveal111(id){
   applyView111();
 }
 function state111(n){
-  const rank=known90(n.id),locked=!!n.req&&!known90(n.req)||!!n.master&&!rank&&!!master114();
-  return {rank,locked,done:rank>=n.max,buy:!locked&&rank<n.max&&P.sp>=n.cost};
+  const rank=known90(n.id),shut=shut116(n),locked=!!shut||!!n.req&&!known90(n.req);
+  return {rank,locked,shut,done:rank>=n.max,buy:!locked&&rank<n.max&&P.sp>=n.cost};
 }
 function status111(n){
   const s=state111(n),ab=P.tech90[n.tech];
-  if(n.master&&!s.rank)return master114()?'Já tens uma escolha mestra':'Escolha mestra · 2 pontos · só uma por partida';
+  if(s.shut)return s.shut;
+  if(n.master&&!s.rank)return 'Final · 2 pontos · só um por partida';
   if(ab)return techInfo90(ab);
   if(n.max>1)return 'Nível '+s.rank+' de '+n.max;
-  return (n.tech?'Dá uma técnica':n.master?'Escolha mestra':'Passiva')+(s.rank?' · aprendida':'');
+  return (n.tech?'Dá uma técnica':n.master?'Final':'Passiva')+(s.rank?' · escolhido':'');
 }
 function detail111(){
   const n=node90(pick111),s=state111(n),ab=P.tech90[n.tech],idx=ab?SLOTS.indexOf(ab):-1;
   const next=talents90.filter(o=>o.req===n.id).map(o=>o.name);
-  const way=[n.req&&!s.locked&&'Antes: '+node90(n.req).name,next.length&&'Depois: '+next.join(', ')].filter(Boolean).join(' · ');
+  const way=s.shut?'':[n.req&&!s.rank&&!known90(n.req)&&'Precisa de '+node90(n.req).name,next.length&&'Abre '+next.join(' ou '),!s.rank&&'Fecha '+node90(n.sib).name].filter(Boolean).join(' · ');
   const action=ab?'<button data-assign="'+n.tech+'">'+(idx<0?'Atribuir tecla':KEYS[idx]+' · mudar')+'</button>'
-    :s.done?'<span class="learned90">✓ Aprendida</span>'
-    :'<button data-t="'+n.id+'" '+(s.buy?'':'disabled')+'>'+(s.locked?'Bloqueada':P.sp<n.cost?'Faltam pontos':(n.master?'Escolher':'Aprender')+' · '+n.cost+(n.cost===1?' ponto':' pontos'))+'</button>';
+    :s.done?'<span class="learned90">✓ Escolhido</span>'
+    :'<button data-t="'+n.id+'" '+(s.buy?'':'disabled')+'>'+(s.shut?'Fechado':s.locked?'Ainda não':P.sp<n.cost?'Faltam pontos':'Escolher'+' · '+n.cost+(n.cost===1?' ponto':' pontos'))+'</button>';
   return '<i>'+iconFor90(n.icon)+'</i><div><h3>'+n.name+'</h3><p>'+n.desc+'</p><small>'+status111(n)+(way?' · '+way:'')+'</small></div>'+action;
 }
 function drawTree90(){
@@ -20948,21 +21027,21 @@ function drawTree90(){
   }).join('')+'<button data-branch="-1" style="--tint:#f0d79a" aria-pressed="'+(tab90<0)+'">Árvore inteira</button>';
   const tint=b=>branches90[b]?.tint||hubs111.core.tint;
   const lines=links111.map(l=>{
-    const on=l.hub||known90(l.id),open=!l.req||known90(l.req);
+    const on=l.hub?branchOn116(l.branch):known90(l.id),open=!l.req||known90(l.req);
     const path=!on&&l.id===pick111;
-    return '<path class="'+(path?'path111':on?'on111':open?'open111':'')+'" style="--tint:'+tint(l.branch)+'" d="M'+l.a.x+' '+l.a.y+'L'+l.b.x+' '+l.b.y+'"/>';
+    return '<path class="'+(path?'path111':on?'on111':l.id&&shut116(node90(l.id))?'shut116':open?'open111':'')+'" style="--tint:'+tint(l.branch)+'" d="M'+l.a.x+' '+l.a.y+'L'+l.b.x+' '+l.b.y+'"/>';
   }).join('');
-  const hubs=Object.entries(hubs111).map(([id,h])=>'<div class="hub111 '+(id==='core'?'core111':'')+'" style="left:'+h.x+'px;top:'+h.y+'px;--tint:'+(h.tint||tint(h.branch))+'"><i>'+icon34(h.icon,h.tint||tint(h.branch))+'</i><b>'+h.name+'</b></div>').join('');
-  const nodes=talents90.map(n=>{
+  const hubs=Object.entries(hubs111).map(([id,h])=>'<div '+(id==='core'?'':'data-hub="'+h.branch+'" ')+'class="hub111 '+(id==='core'?'core111':'')+'" style="left:'+h.x+'px;top:'+h.y+'px;--tint:'+(h.tint||tint(h.branch))+'"><i>'+icon34(h.icon,h.tint||tint(h.branch))+'</i><b>'+h.name+'</b></div>').join('');
+  const nodes=talents90.filter(n=>places111[n.id]).map(n=>{
     const s=state111(n),[x,y]=places111[n.id];
-    const cls=[s.rank?'owned111':s.locked?'locked111':'free111',s.buy&&!s.rank&&'buy111',n.tech&&'tech111',n.master&&'master114',n.id===pick111&&'sel111'].filter(Boolean).join(' ');
+    const cls=[s.rank?'owned111':s.shut?'locked111 shut116':s.locked?'locked111':'free111',s.buy&&!s.rank&&'buy111',n.tech&&'tech111',n.master&&'master114',n.id===pick111&&'sel111'].filter(Boolean).join(' ');
     return '<button class="node111 '+cls+'" data-node="'+n.id+'" style="left:'+x+'px;top:'+y+'px;--tint:'+tint(n.branch)+'" aria-label="'+esc(n.name+' · '+status111(n))+'"><i>'+iconFor90(n.icon)+'</i>'+(n.max>1?'<small>'+s.rank+'/'+n.max+'</small>':'')+'<b>'+n.name+'</b></button>';
   }).join('');
   const bar=SLOTS.map((ab,i)=>'<button data-bind="'+i+'" '+(assigning90?'':'disabled')+'><kbd>'+KEYS[i]+'</kbd>'+(ab?esc(isTech90(ab.id)?abParams(ab).variant:AB(ab.id).n):'Livre')+'</button>').join('');
   tree90.innerHTML='<section style="--tint:'+tint(node90(pick111).branch)+'"><header><div><small>'+(isCity()?'PRISIONEIRO · NÍVEL '+P.lvl:'PRISIONEIRO · '+(P.pts114||0)+' DE '+PVP114.cap+' PONTOS')+'</small><h2>Árvore de talentos</h2></div><strong id="treePointsD78">'+P.sp+(P.sp===1?' ponto':' pontos')+'</strong><button class="close90" aria-label="Fechar">×</button></header><nav>'+titles+'</nav>'+
     '<div class="map111"><div class="world111"><svg class="links111" aria-hidden="true">'+lines+'</svg>'+hubs+nodes+'</div><div class="zoom111"><button data-zoom="0.8" aria-label="Afastar">−</button><button data-zoom="1.25" aria-label="Aproximar">+</button></div><div class="float111" hidden></div></div>'+
     '<div class="detail111" aria-live="polite">'+detail111()+'</div>'+
-    '<footer><div>'+(assigning90?'Escolhe a tecla de <b>'+AB(assigning90).n+'</b>. Um tomo substituído volta ao inventário.':'<b>Pontos</b> · 3 no início, 1 por minuto nos primeiros 4 minutos e até 3 por objetivos: abrir um cofre, ler na biblioteca, eliminar um rival, desarmar uma armadilha, atravessar três salas com guardas sem seres visto. Duplo clique para aprender.')+'</div><div class="keys90">'+bar+'</div><button class="back90">'+(assigning90?'Cancelar':'Voltar ao jogo')+'</button></footer></section>';
+    '<footer><div>'+(assigning90?'Escolhe a tecla de <b>'+AB(assigning90).n+'</b>. Um tomo substituído volta ao inventário.':'<b>Caminho</b> · cada talento abre dois e fecha o do lado. Podes seguir dois ramos, mas só um chega ao final. Duplo clique para escolher.<br><b>Pontos</b> · 2 no início, 1 ao minuto 1, 1 ao minuto 2 e até 2 por objetivos: cofre, biblioteca, eliminar um rival, desarmar uma armadilha ou passar três salas com guardas sem seres visto.')+'</div><div class="keys90">'+bar+'</div><button class="back90">'+(assigning90?'Cancelar':'Voltar ao jogo')+'</button></footer></section>';
   applyView111();
   if(focus)tree90.querySelector('[data-node="'+focus+'"]')?.focus({preventScroll:true});
 }
@@ -20975,7 +21054,7 @@ function openTree90(){
   if(pending)cancelPending();
   if(panelI>=0)closePanel();
   G.paused=true;G.aimK=null;keysOff();setAmove(false);P.chg=null;chgVis(0);hideTip();
-  tree90.hidden=false;drawTree90();frame111(tab90);tree90.querySelector('.close90').focus();
+  tree90.hidden=false;layout116(tab90);drawTree90();frame111(tab90);tree90.querySelector('.close90').focus();
 }
 function toggleTree90(){tree90.hidden?openTree90():closeTree90();}
 function assign90(i){
@@ -20988,6 +21067,7 @@ function learn111(id){
 }
 tree90.onclick=e=>{
   if(moved111){moved111=false;return;}
+  const hub=e.target.closest('[data-hub]');if(hub&&tab90<0)return tree90.querySelector('[data-branch="'+hub.dataset.hub+'"]').click();
   const b=e.target.closest('button');
   if(!b){if(e.target===tree90)closeTree90();return;}
   if(b.classList.contains('close90'))return closeTree90();
@@ -20996,7 +21076,7 @@ tree90.onclick=e=>{
   if(b.dataset.branch!=null){
     tab90=+b.dataset.branch;assigning90=null;
     if(tab90>=0&&node90(pick111).branch!==tab90)pick111=branches90[tab90].legacy[0];
-    drawTree90();frame111(tab90);return;
+    layout116(tab90);drawTree90();frame111(tab90);return;
   }
   if(b.dataset.node){
     // Segundo clique seguido, ou Enter no nódulo já escolhido, aprende.
@@ -21066,8 +21146,8 @@ function bind90(id,i){
 }
 function buy90(id){
   const n=window.DurnhalSkillTree.find(n=>n.id===id);
-  if(!G.run||G.over||G.lobby||!n||P.sp<(n.cost||1)||known90(id)>=(n.max||5)||n.req&&!known90(n.req)||n.master&&master114())return false;
-  P.talentsD[id]=known90(id)+1;P.sp-=n.cost||1;calcStats();if(n.tech)tech114(n.tech);
+  if(!G.run||G.over||G.lobby||!n||P.sp<(n.cost||1)||known90(id)>=(n.max||5)||n.req&&!known90(n.req)||shut116(n))return false;
+  P.talentsD[id]=known90(id)+1;P.sp-=n.cost||1;calcStats();if(n.tech)tech114(n.tech);if(id==='bolsos'){EQUIP.push(null,null,null);renderInv();toast('Bolsos fundos: tens mais 3 espaços.');}
   if(isTech90(id)){
     const ab=P.tech90[id]={id,lvl:1,mods:[],ch:capacity90(id),ready:0,cdT:0,next90:null};
     if(SLOTS.includes(null))bind90(id,SLOTS.indexOf(null));
@@ -21386,7 +21466,7 @@ updRival = (f => function (dt) {
   if (!G.over) {
     wake114(); points114();
     for (const e of rvAlive()) { e.quiet114 = (e.quiet114 || 0) + dt; if (e.quiet114 > STEALTH.quietT && e.alert114 > 0) e.alert114 = Math.max(20 * Math.min(4, e.alarms114 || 0), e.alert114 - STEALTH.alertDecay * dt); }
-    if (RL && (RL.st === 'player' || RL.st === 'rival')) { G.pingT114 -= dt; if (G.pingT114 <= 0) { G.pingT114 = (matchT114() >= PVP114.wakeAt ? PVP114.pingLate : PVP114.ping) * (has114('maoLeve', RL.st === 'player' ? P : RL.by) ? .67 : 1); ping114(); } }
+    if (RL && (RL.st === 'player' || RL.st === 'rival')) { G.pingT114 -= dt; if (G.pingT114 <= 0) { G.pingT114 = (matchT114() >= PVP114.wakeAt ? PVP114.pingLate : PVP114.ping) * (q => has114('maoLeve', q) ? TREE114.maoLeve.ping : has114('apagado', q) ? K116.ping : 1)(RL.st === 'player' ? P : RL.by); ping114(); } }
     if (P.recapEnd114 > G.now) P.inv = G.now + .3;
   }
   sense114();
@@ -21460,7 +21540,7 @@ function hold114(g, e) {
   const H = g.hold114 && G.now >= g.hold114.last && G.now - g.hold114.last < .6 ? g.hold114 : g.hold114 = { t0: G.now, last: G.now, hit: 0 }, S = g.slam114 && G.now >= g.slam114.t && G.now - g.slam114.t < AIV.forget + 5 ? g.slam114 : g.slam114 = { n: 0, t: G.now };
   H.last = G.now; const kick = S.n >= JUKE114.gateMax - 1;
   if (G.now >= H.hit) { H.hit = G.now + .55; if (dist(P, g) < 16) { tone(90, .12, 'square', .08, 50); noise(.1, .12, 500, 'lowpass'); } if (fowSeen(g.x, g.z)) { emit(g.x, 1.4, g.z, 6, [0xc8b090, 0x8a7a68], { solid: true, sp: 2, up: 2, life: .4, sz: .08 }); num(g.x, 2.6, g.z, 'Pum!', 'miss'); } }
-  if (G.now - H.t0 < (kick ? .4 : JUKE114.gate * (g.brace114 > G.now ? 2 : 1))) return false;
+  if (G.now - H.t0 < (kick ? .4 : JUKE114.gate * (g.brace114 > G.now ? g.braceG116 || 2 : 1))) return false;
   S.n++; S.t = G.now; g.hold114 = null; g.brace114 = 0;
   if (kick) { g.broken114 = true; g.slam114 = null; shake(dist(P, g) < 12 ? .25 : 0); if (dist(P, g) < 20) { SFX.erupt(); toast('Um guarda arrombou o portão. Já não fecha.'); } }
   return true;
@@ -21486,7 +21566,7 @@ updRival = (f => function (dt) {
 })(updRival);
 
 /* ================= v114 · PONTOS DE TALENTO =================
-   3 no início, 1 por minuto nos primeiros 4 minutos a quem está vivo e 1 por cada objetivo diferente. Os guardas não dão pontos. */
+   2 no início, 1 ao minuto 1 e outro ao minuto 2 a quem está vivo, e 1 por objetivo, até 2. Os guardas não dão pontos. */
 function give114(V, n) {
   const T = V || P, k = Math.min(n, PVP114.cap - (T.pts114 || 0)); if (k <= 0) return 0; T.pts114 = (T.pts114 || 0) + k;
   if (!V) { P.sp += k; renderBar(); return k; }
@@ -21524,38 +21604,82 @@ updDom = (f => function () {
 
 /* ================= v114 · EFEITOS DOS TALENTOS E DAS ESCOLHAS MESTRAS ================= */
 const carries114 = who => !!RL && (who === P ? RL.st === 'player' : RL.st === 'rival' && RL.by === who);
-// Bónus de dano com teto de 25%; as escolhas mestras de fuga e de sombra tiram dano.
+const crouch116 = who => who === P ? crouched105(P) : !!who.sneak16;
+const hurtAt116 = who => (who === P ? P.hurt114 : who.hurt116) ?? -99, dashAt116 = who => (who === P ? P.dashAt116 : who.dashAt114) ?? -99;
+const armK116 = who => (has114('armar', who) ? TREE114.arm : 1), disarmK116 = who => armK116(who) * (has114('sabotador', who) ? .5 : 1);
+const keySteady116 = who => has114('maoLeve', who) || has114('estafeta', who);
+const inspT116 = who => inspectTime111 * (has114('revista', who) ? K116.search : 1);
+const tieT116 = () => TIE.dur * (has114('estrangular') ? K116.tie : 1);
+const cuffT116 = who => CUFF116.hold * (has114('solto', who) ? K116.cuff : 1);
+const trapMax116 = () => 1 + has114('armadilha2') + has114('campo');
+const chgK116 = k => has114('demolidor') ? k > 0 ? 1 + K116.big * Math.min(1, k) : 1 - K116.small : 1;
+// Bónus de dano: os fixos têm teto de 25%, os que pedem uma condição somam até 40% no total. As penalizações são sempre tiradas.
 function dmgK114(who, melee) {
-  const T = TREE114, up = (has114('dano', who) ? T.dmg : 0) + (melee && has114('carrasco', who) ? T.carrasco.melee : 0), down = (has114('soSaida', who) ? T.soSaida.dmg : 0) + (has114('fantasma', who) ? T.fantasma.dmg : 0);
-  return 1 + Math.min(T.dmgMax, up) - down;
+  const T = TREE114, K = K116, now = G.now;
+  let k = 1 + Math.min(T.dmgMax, (has114('dano', who) ? T.dmg : 0) + (melee ? has114('carrasco', who) ? T.carrasco.melee : 0 : has114('atirador', who) ? K.ranged : 0));
+  if (has114('porteiro', who)) k += nearExit114(who, K.exit) ? K.exitUp : -K.exitDown;
+  if (has114('contragolpe', who) && now - dashAt116(who) < K.after) k += K.afterUp;
+  if (has114('falcao', who)) k += who === P && (P.jump || P.air > 0) ? K.airUp : -K.airDown;
+  if (has114('emboscada', who)) k += crouch116(who) ? K.crouchUp : -K.crouchDown;
+  if (has114('sanguinario', who) && who.hp < who.maxHp * T.lowLife) k += K.lowUp;
+  return Math.min(1 + K.condMax, k) - sum116(who, 'dmg') - (melee && has114('franco', who) ? K.melee : 0);
 }
-const speedK114 = who => 1 + ((has114('ligeiro', who) ? TREE114.speed : 0) + (has114('folego', who) && who.hp < who.maxHp * TREE114.lowLife ? TREE114.lowSpeed : 0) + (who === P && has114('saltar') && G.now - (P.land114 ?? -9) < TREE114.landT && G.now >= P.land114 ? TREE114.land : 0)) / 100;
-const stepK114 = who => (inHall114(who || P) ? 1.5 : 1) * (has114('passos', who) ? TREE114.step : 1) * (has114('carrasco', who) ? TREE114.carrasco.step : 1);
-// Com Mão Leve não se ataca enquanto se leva a chave.
-function canHit114() { if (!(carries114(P) && has114('maoLeve'))) return true; if (G.now - (G.noHit114 || -9) > 1.5) { G.noHit114 = G.now; toast('Mão Leve: com a chave não podes atacar.'); SFX.deny(); } return false; }
-/* ---------- rivais: cinco formas de jogar, com os mesmos talentos ---------- */
-const BUILDS114 = [
-  ['soSaida', 'folego', 'ligeiro', 'solto', 'passos', 'investida2', 'vulto', 'estado'],
-  ['vento', 'ligeiro', 'solto', 'folego', 'investida2', 'deslize', 'saltar', 'dano', 'passos'],
-  ['fantasma', 'vulto', 'passos', 'surpresa', 'corpos', 'ligeiro', 'ver', 'folego', 'solto'],
-  ['maoLeve', 'ligeiro', 'folego', 'abrir', 'vulto', 'investida2', 'solto', 'passos', 'reforco'],
-  ['carrasco', 'dano', 'defesa', 'interromper', 'carga', 'surpresa', 'ligeiro', 'folego', 'solto']
-];
+// O que depende de quem leva o golpe: costas ou frente, e o golpe a seguir a uma defesa perfeita.
+function hitK116(A, e) {
+  let k = 1; const K = K116;
+  if (has114('assassino', A)) { const off = angD(Math.atan2(A.x - e.x, A.z - e.z), e.face || 0); k *= off > 2.1 ? K.back : off < 1.05 ? K.front : 1; }
+  if (has114('duelista', A)) { if (A.duel116 > G.now) { A.duel116 = 0; k *= K.duel; num(e.x, 3, e.z, 'Resposta!', 'crit'); } else k *= K.duelOff; }
+  return k;
+}
+function speedK114(who) {
+  const T = TREE114, K = K116, now = G.now; let s = sum116(who, 'spd');
+  if (has114('folego', who) && who.hp < who.maxHp * T.lowLife) s += T.lowSpeed;
+  if (who === P && has114('saltar') && now >= P.land114 && now - P.land114 < T.landT * (has114('gato') ? 2 : 1)) s += T.land;
+  if (has114('enguia', who) && now - hurtAt116(who) < K.slipT) s += K.slipUp;
+  if (has114('fundista', who) && now - hurtAt116(who) > K.calmT) s += K.calmUp;
+  if (has114('perseguidor', who) && prisoners114().some(q => q !== who && dist(q, who) < K.huntR)) s += K.huntUp;
+  if (has114('apagado', who) && carries114(who)) s -= K.keyDown;
+  return 1 + s / 100;
+}
+const stepK114 = who => (inHall114(who || P) ? 1.5 : 1) * mul116(who, 'step');
+// quanto mais devagar os guardas calmos dão por ti
+function rate116(who) {
+  let k = 1; const K = K116;
+  if (has114('fantasma', who) && crouch116(who) && !carries114(who)) k *= TREE114.fantasma.slow;
+  if (has114('penumbra', who) && (who === P ? G.pLit || 0 : litAt(who.x, who.z)) < .06) k *= K.shade;
+  if (has114('disfarce', who) && who.disg116 > G.now) k *= K.disg;
+  return k;
+}
+/* ---------- caminhos: cada talento abre dois; escolher um fecha o outro; no máximo dois ramos e um final ---------- */
+const branchOn116 = b => talents90.some(n => n.branch === b && !n.req && known90(n.id));
+function shut116(n) { // devolve porque está fechado, ou ''
+  if (known90(n.id)) return '';
+  for (let q = n; q; q = q.req && node90(q.req)) if (known90(q.sib)) return `Fechado: escolheste ${node90(q.sib).name}`;
+  if (!branchOn116(n.branch) && branches90.filter((_, b) => branchOn116(b)).length >= 2) return 'Fechado: já tens dois ramos';
+  return n.master && master114() ? `Fechado: o teu final é ${node90(master114()).name}` : '';
+}
+/* ---------- rivais: cada um segue um caminho até ao fim e outro até meio, sorteados no início ---------- */
+// finais que os rivais sabem usar (os outros dependem de saltar, deslizar, amarrar ou pôr armadilhas)
+const ENDS116 = [['soSaida', 'porteiro', 'arrombador', 'estafeta', 'enguia', 'contragolpe', 'casca', 'sobrevivente'], ['maratona', 'perseguidor', 'vento', 'evasao'],
+  ['assassino', 'ceifeiro', 'disfarce', 'fantasma', 'apagado'], ['maoLeve', 'saqueador', 'boticario'], ['duelista', 'muralha', 'reflexo', 'devolver', 'carrasco', 'demolidor', 'sanguinario']];
+const way116 = id => { const w = []; for (let n = node90(id); n; n = n.req && node90(n.req)) w.unshift(n.id); return w; };
+function path116(V) {
+  if (V.path116) return V.path116; const b = (G.ways116 = (G.ways116 ?? RI(0, 4)) + 1) % 5, c = (b + RI(1, 4)) % 5; // roda pelos cinco ramos, para haver de tudo em cada partida
+  return V.path116 = [...way116(pick(ENDS116[b])), ...way116(pick(ENDS116[c])).slice(0, 2)];
+}
 function alloc114(V) {
   const t = {}; let left = V.pts114 ?? PVP114.start;
-  for (const id of BUILDS114[(V.idx || 0) % BUILDS114.length]) { const cost = masters114.some(m => m[1] === id) ? 2 : 1; if (cost > left) continue; t[id] = 1; left -= cost; }
+  for (const id of path116(V)) { const cost = node90(id).cost; if (cost > left) break; t[id] = 1; left -= cost; }
   return t;
 }
-const twoDash114 = e => has114('investida2', e) || has114('vento', e);
+const twoDash114 = e => has114('investida2', e);
+// Com Mão Leve não se ataca enquanto se leva a chave.
+function canHit114() { if (!(carries114(P) && has114('maoLeve'))) return true; if (G.now - (G.noHit114 || -9) > 1.5) { G.noHit114 = G.now; toast('Mão Leve: com a chave não podes atacar.'); SFX.deny(); } return false; }
 const dashReady114 = e => G.now >= (e.escT || 0) || !!e.spare114 && G.now >= e.dashAt114 + .4;
 function dashUse114(e) {
-  const cd = V10.dashCd * (has114('vento', e) ? TREE114.vento.cd : 1), fresh = G.now >= (e.escT || 0);
+  const cd = V10.dashCd * mul116(e, 'dash'), fresh = G.now >= (e.escT || 0);
   e.spare114 = fresh && twoDash114(e); e.escT = (fresh ? G.now : e.escT) + cd; e.dashAt114 = G.now;
 }
-rvEnter = (f => function () {
-  const r = f.apply(this, arguments), V = arguments[1] || G.rival, e = V?.e;
-  if (e && pvp114() && has114('vento', e)) { const m = Math.round(e.maxHp * (1 - TREE114.vento.hp)); e.hp = Math.min(e.hp, m); e.maxHp = V.maxHp = m; V.hp = e.hp; } return r;
-})(rvEnter);
 /* ---------- primeiro golpe em quem não te viu ---------- */
 const light114 = id => ['adaga', 'espada', 'bastao', 'punhos', 'pedraMao'].includes(id);
 const unaware114 = e => !e.boss && (e.rv ? e.rfoe !== P && !rvSees114(e, P) : !!e.sleep && !e.arrest47);
@@ -21601,8 +21725,8 @@ function arm114() {
   for (const [it, off] of [[P.offhand41, true], [P.weaponItem, false]]) if (it && FAM114[it.key]) return { it, off, id: it.key, r: FAM114[it.key].r };
   return null;
 }
-const chargeT114 = () => isBow114(atkId114()) ? V9.chgMin + FAM114[atkId114()].aim * (has114('carga') ? TREE114.charge : 1) : chgT114();
-function aimBow114(p, k) { const F = FAM114[p.id]; if (!F?.aim) return p; p.dmg *= 1 + k * F.more; if (k >= 1) { p.alc += F.far; p.brk114 = true; p.ct = .1; } return p; }
+const chargeT114 = () => isBow114(atkId114()) ? V9.chgMin + FAM114[atkId114()].aim * (has114('carga') ? TREE114.charge : 1) * (has114('franco') ? K116.aim : 1) : chgT114();
+function aimBow114(p, k) { const F = FAM114[p.id]; if (!F?.aim) return p; p.dmg *= (1 + k * F.more) * chgK116(k); if (k >= 1) { p.alc += F.far; p.brk114 = true; p.ct = .1; } return p; }
 
 /* ---------- a mesma conta para jogador, rivais e desenho no chão ---------- */
 function hits114(c, reach, x, z, f, T, r) {
@@ -21740,7 +21864,7 @@ function rivalBlow114(e, d, dx, dz) {
   let kind = e.plan114; if (kind === 'r' && (d < F.r.rv[0] || d > F.r.rv[1])) kind = 'n';
   const r = kind === 'r' ? F.r : null, c = { ...W, ...(kind === 'c' ? F.c : r) }, reach = W.ranged ? W.reach + (kind === 'c' ? F.far || 0 : 0) : c.reach;
   if (W.ranged ? d > reach || !e.los : d > (r ? r.rv[1] : Math.min(reach, e.reach53 + .3))) return false;
-  const base = eDmg(e, e.atk) * (W.ranged ? .8 : 1), full = kind === 'c' ? 1 + (W.ranged ? F.more : ARM114.charge) : r ? r.mul || 1 : 1;
+  const base = eDmg(e, e.atk) * (W.ranged ? .8 : 1), full = kind === 'c' ? (1 + (W.ranged ? F.more : ARM114.charge)) * (has114('demolidor', e) ? 1 + K116.big : 1) : r ? r.mul || 1 : has114('demolidor', e) ? 1 - K116.small : 1;
   const dmg = base * full, fa = Math.atan2(dx, dz), epoch = e.interrupt90, hand = hands90(e)[0], sc = 0xff8a3a, shown = !e.fogHide;
   const wait = Math.max(ARM114.rivalWarn, warn114(dmg / (T.maxHp || 130), r?.wait || W.ct)) + (kind === 'c' ? .35 : 0);
   e.cd = Math.max(e.d.acd / (e.atkSpd || 1), wait + .15); e.casting = wait + .02; e.face = fa; e.plan114 = null; if (r) { e.spc114 = G.now + V18.rmbCd; if (shown) num(e.x, 2.9, e.z, r.n, 'xp'); }
@@ -21833,8 +21957,9 @@ const SND114 = [], SNDIC114 = {
   passos: '<path d="M3 2h3v5H3zM3 8h3v2H3zM9 5h3v5H9zM9 11h3v2H9z"/>', golpe: '<path d="M12 1h2v2L7 10l1 2-1 1-2-2-3 3-1-1 3-3-2-2 1-1 2 1z"/>',
   porta: '<path d="M3 1h9v13H3zM5 3v9h5V3zM8 7h1v2H8z"/>', barulho: '<path d="M2 5h3l4-3v11l-4-3H2zM10 5h1v5h-1zM12 3h1v9h-1z"/>'
 };
+const hearK116 = () => has114('ouvido') ? K116.hear : 1, hearR116 = () => CLEAR114.hear * hearK116();
 function sound114(kind, x, z) {
-  if (!OPT.snd || !G.run || G.over || isCity() || G.lobby) return; const d = Math.hypot(x - P.x, z - P.z); if (d > CLEAR114.hear || d < 1.2) return;
+  if (!OPT.snd || !G.run || G.over || isCity() || G.lobby) return; const d = Math.hypot(x - P.x, z - P.z); if (d > hearR116() || d < 1.2) return;
   const s = SND114.find(o => o.kind === kind && Math.hypot(o.x - x, o.z - z) < 3); if (s) { s.x = x; s.z = z; s.t = G.now; } else SND114.push({ kind, x, z, t: G.now });
 }
 noiseAt = (f => function (x, z, rad) { const r = f.apply(this, arguments); if (rad && Math.hypot(P.x - x, P.z - z) > 1.6 && !fowSeen(x, z)) sound114('barulho', x, z); return r; })(noiseAt);
@@ -21843,7 +21968,7 @@ function updSounds114(dt) {
     G.sndT114 = .3;
     for (const e of EN_L) {
       const q = e.sndAt114, v = q && G.now - q.t < 1 ? Math.hypot(e.x - q.x, e.z - q.z) / Math.max(.05, G.now - q.t) : 0; e.sndAt114 = { x: e.x, z: e.z, t: G.now };
-      if (!e.dead && e.fogHide && !e.tied && v > .6 && v < 14 && dist(P, e) < (v > 2.8 ? CLEAR114.hear : CLEAR114.walk)) sound114('passos', e.x, e.z);
+      if (!e.dead && e.fogHide && !e.tied && v > .6 && v < 14 && dist(P, e) < (v > 2.8 ? hearR116() : CLEAR114.walk * hearK116())) sound114('passos', e.x, e.z);
     }
   }
   for (let i = SND114.length - 1; i >= 0; i--) if (G.now - SND114[i].t > .9 || G.now < SND114[i].t - 1) SND114.splice(i, 1);
@@ -21852,7 +21977,7 @@ function updSounds114(dt) {
   const [cx, cy] = toScreen(P.x, 1, P.z), R0 = Math.min(innerWidth, innerHeight) * .2;
   [...box.children].forEach((el, n) => {
     const s = list[n]; if (!s) { el.style.display = 'none'; return; } const d = Math.hypot(s.x - P.x, s.z - P.z), a = Math.atan2(s.x - P.x, s.z - P.z);
-    el.style.display = 'block'; el.style.left = cx + Math.sin(a) * R0 + 'px'; el.style.top = cy + Math.cos(a) * R0 * .8 + 'px'; el.style.opacity = (.45 + .55 * (1 - d / CLEAR114.hear)) * Math.min(1, (.9 - (G.now - s.t)) / .3 + .2);
+    el.style.display = 'block'; el.style.left = cx + Math.sin(a) * R0 + 'px'; el.style.top = cy + Math.cos(a) * R0 * .8 + 'px'; el.style.opacity = (.45 + .55 * (1 - d / hearR116())) * Math.min(1, (.9 - (G.now - s.t)) / .3 + .2);
     if (el.dataset.k !== s.kind) { el.dataset.k = s.kind; el.firstChild.innerHTML = SNDIC114[s.kind]; } el.lastChild.style.transform = `rotate(${Math.PI / 2 - a}rad) translateX(21px)`;
   });
 }
@@ -22032,13 +22157,13 @@ function updWires115() {
   for (const w of WIRES115.slice()) {
     const d = dist(P, w); if (!w.known && known115(w, d)) { w.known = true; SFX.press(); if (!G.wireHint115) { G.wireHint115 = true; toast(`Viste um arame: agachado, ${keyName114('KeyF')} desarma-o e ficas com ele.`); } drawMini(); }
     w.g.visible = w.known; if (w.known && !w.it) { w.it = { x: w.x, z: w.z, r: .2, near115: WIRE115.reach, g: w.g, name: `Desarmar o arame (agachado, ${armT115()} s)`, act: () => chanStart115(w) }; INTER.push(w.it); }
-    if (d < 4 && !(P.inv > G.now) && !(P.recapEnd114 > G.now) && grounded115(P) && segD(P.x, P.z, w) < P.r * .6 + .12) { trip115(w); continue; }
+    if (d < 4 && !(P.inv > G.now) && !(P.recapEnd114 > G.now) && grounded115(P) && !(has114('pisar') && crouched105(P)) && segD(P.x, P.z, w) < P.r * .6 + .12) { trip115(w); continue; }
     for (const e of rvAlive()) {
       if (e.cellT > 0 || Math.hypot(e.x - w.x, e.z - w.z) > 4 || !grounded115(e)) continue;
       // um rival calmo pode reparar no arame, tal como tu: desarma-o se isso lhe der um ponto ou se tiver Olho treinado; senão passa por cima
       if (!w.notice.has(e)) w.notice.set(e, !e.rfoe && !(e.huntT > 0) && (has114('ver', e) || Math.random() < (e.skill112 ?? .65) * WIRE115.spot));
       const near = segD(e.x, e.z, w); if (w.notice.get(e)) { if (near < 1.2 && !w.by && (has114('ver', e) || goalOpen115('armadilha', e.V))) rivalDisarm115(w, e); continue; }
-      if (near < e.r * .6 + .12) { trip115(w, e); break; }
+      if (near < e.r * .6 + .12 && !(has114('pisar', e) && e.sneak16)) { trip115(w, e); break; }
     }
   }
   // as armadilhas dos rivais desarmam-se da mesma maneira
@@ -22046,17 +22171,17 @@ function updWires115() {
   for (const it of INTER) if (it.near115 && !WIRES115.some(w => w.it === it) && !ETRAPS.some(t => t.it === it)) { INTER = INTER.filter(q => !(q.near115 && !WIRES115.some(w => w.it === q) && !ETRAPS.some(t => t.it === q))); break; }
 }
 function rivalDisarm115(w, e) {
-  w.by = e; const t = WIRE115.t * (has114('armar', e) ? TREE114.arm : 1), hp = e.hp; e.casting = t; if (!e.fogHide) num(e.x, 2.8, e.z, 'A desarmar…', 'miss');
+  w.by = e; const t = WIRE115.t * disarmK116(e), hp = e.hp; e.casting = t; if (!e.fogHide) num(e.x, 2.8, e.z, 'A desarmar…', 'miss');
   after114(t, () => { w.by = null; if (!WIRES115.includes(w) || e.dead || e.stun > 0 || e.hp < hp || dist(e, w) > 2.6) return; dropWire115(w); tone(520, .1, 'triangle', .04, 700); goal114('armadilha', '', e.V); });
 }
 /* ---------- desarmar (jogador) ---------- */
-const armT115 = () => fmtN(WIRE115.t * (has114('armar') ? TREE114.arm : 1));
+const armT115 = () => fmtN(WIRE115.t * disarmK116(P));
 { const el = document.createElement('div'); el.id = 'chan115'; el.hidden = true; el.innerHTML = '<b></b><i><span></span></i><small>Fica agachado e parado</small>'; document.body.appendChild(el);
   const st = document.createElement('style'); st.textContent = '#chan115{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;width:210px;padding:7px 10px;background:rgba(12,8,6,.9);border:2px solid #6e5430;color:#f3d9a1;font:700 14px var(--pxf);text-align:center;pointer-events:none}#chan115[hidden]{display:none}#chan115 i{display:block;height:9px;margin:5px 0 4px;background:#2a2118;border:1px solid #000}#chan115 span{display:block;height:100%;width:0;background:#ffc060}#chan115 small{color:#c9b48c;font-size:12px}'; document.head.appendChild(st); }
 function chanStart115(w) {
   if (CHAN115) return; if (!crouched105(P)) { SFX.deny(); toast(`Agacha-te (${keyName114('ControlLeft')}) para a desarmares.`); return; }
   if (!readyBody90() || stunned23()) return; keysOff(); P.dest = null;
-  CHAN115 = { w, t: 0, dur: WIRE115.t * (has114('armar') ? TREE114.arm : 1), x: P.x, z: P.z, at: G.now, wire: WIRES115.includes(w) };
+  CHAN115 = { w, t: 0, dur: WIRE115.t * disarmK116(P), x: P.x, z: P.z, at: G.now, wire: WIRES115.includes(w) };
   const el = $('chan115'); el.hidden = false; el.firstChild.textContent = CHAN115.wire ? 'A desarmar o arame' : 'A desarmar a armadilha'; SFX.press();
 }
 function chanEnd115(msg) { if (!CHAN115) return; CHAN115 = null; $('chan115').hidden = true; if (msg) { toast(msg); SFX.deny(); } }
@@ -22067,7 +22192,7 @@ function updChan115(dt) {
   C.t += dt; $('chan115').querySelector('span').style.width = Math.min(100, C.t / C.dur * 100) + '%'; if ((C.k = (C.k || 0) - dt) <= 0) { C.k = .35; tone(R(700, 900), .03, 'square', .015); }
   if (C.t < C.dur) return; const w = C.w; chanEnd115();
   if (C.wire) dropWire115(w); else { scene.remove(w.g); ETRAPS.splice(ETRAPS.indexOf(w), 1); if (w.it) INTER = INTER.filter(q => q !== w.it); }
-  const id = C.wire ? 'arame' : 'estacas'; tone(520, .1, 'triangle', .05, 780); emit(w.x, .4, w.z, 10, [0xffd070, 0xe0e0ea], { sp: 2, up: 2, life: .4 }); addSupply34(id, 1, P.x, P.z); num(P.x, 2.9, P.z, C.wire ? '+1 arame' : '+1 estacas', 'coin');
+  const id = C.wire ? 'arame' : 'estacas'; tone(520, .1, 'triangle', .05, 780); emit(w.x, .4, w.z, 10, [0xffd070, 0xe0e0ea], { sp: 2, up: 2, life: .4 }); const got = has114('sabotador') ? 2 : 1; addSupply34(id, got, P.x, P.z); num(P.x, 2.9, P.z, `+${got} ${C.wire ? got > 1 ? 'arames' : 'arame' : 'estacas'}`, 'coin');
   G.disarm115 = (G.disarm115 || 0) + 1; if (goalOpen115('armadilha')) goal114('armadilha', 'Desarmaste uma armadilha'); else toast(`Ficaste com a armadilha: ${C.wire ? 'arame de tropeçar' : 'fosso de estacas'}.`);
 }
 // o arame conhecido ganha ao portão, que fica mesmo ao lado
@@ -22168,9 +22293,9 @@ startFloor = (f => function (n) {
 /* ================= v115 · 3 BUILDS PRONTAS =================
    Quem não quer escolher talentos carrega numa build no menu e os pontos gastam-se sozinhos, por esta ordem. */
 const PLANS115 = {
-  fuga: { n: 'Fuga', c: '#7affc8', d: 'Apanhas as chaves e sais. Abres as saídas em 3 s e vês as quatro no mapa.', bad: 'Lutas pior: −35% de dano.', ids: ['soSaida', 'ligeiro', 'folego', 'solto', 'investida2', 'passos', 'vulto', 'estado', 'saltar'] },
-  furtividade: { n: 'Furtividade', c: '#c3a0f0', d: 'Passas pelos guardas agachado, sem barulho, e atacas quem não te viu.', bad: 'De frente bates menos: −30% de dano.', ids: ['fantasma', 'vulto', 'passos', 'surpresa', 'corpos', 'ligeiro', 'ver', 'folego', 'solto'] },
-  combate: { n: 'Combate', c: '#efa675', d: 'Procuras uma arma e vences os outros. Eliminar um rival cura-te 30%.', bad: 'Ouvem-te de mais longe e não te escondes atrás de móveis.', ids: ['carrasco', 'dano', 'carga', 'defesa', 'interromper', 'surpresa', 'ligeiro', 'folego', 'solto'] }
+  fuga: { n: 'Fuga', c: '#7affc8', d: 'Apanhas as chaves e sais. Abres as saídas em 3 s e vês as quatro no mapa.', bad: 'Lutas pior: −35% de dano.', ids: ['abrir', 'estado', 'soSaida', 'ligeiro', 'fundista'] },
+  furtividade: { n: 'Furtividade', c: '#c3a0f0', d: 'Passas pelos guardas agachado e sem barulho, e escapas se te prenderem.', bad: 'De frente bates menos: −30% de dano.', ids: ['passos', 'penumbra', 'fantasma', 'folego', 'solto'] },
+  combate: { n: 'Combate', c: '#efa675', d: 'Procuras uma arma e vences os outros. Eliminar um rival cura-te 30%.', bad: 'Ouvem-te de mais longe e não te escondes atrás de móveis.', ids: ['dano', 'carga', 'carrasco', 'investida2', 'ritmo'] }
 };
 const plan115 = () => PLANS115[OPT.plan115];
 function autoBuy115() {
@@ -22355,11 +22480,11 @@ function cuffs116(dt) {
     T.x = c.x; T.z = c.z; c.hp = T.hp; c.t += dt;
     if (c.res && c.t >= c.res) {
       c.res = 0; const a = Math.atan2(T.x - e.x, T.z - e.z), go = dashReady114(T) && [0, .7, -.7, 1.4, -1.4].find(o => clearLine(T.x, T.z, T.x + Math.sin(a + o) * V10.dashDist, T.z + Math.cos(a + o) * V10.dashDist, T.r));
-      if (go !== false && go !== undefined) { dashUse114(T); T.inv112 = G.now + V10.dashInv; T.dodge = { ux: Math.sin(a + go), uz: Math.cos(a + go), t: V10.dashDist / 10 }; }
+      if (go !== false && go !== undefined) { dashUse114(T); T.inv112 = G.now + V10.dashInv * (has114('evasao', T) ? K116.inv : 1); T.dodge = { ux: Math.sin(a + go), uz: Math.cos(a + go), t: V10.dashDist / 10 }; }
       else hitEnemy(e, eDmg(T, T.atk), { npc: T });
       continue;
     }
-    if (c.t >= CUFF116.hold) jail116(T);
+    if (c.t >= cuffT116(T)) jail116(T);
   }
 }
 updRival = (f => function (dt) { f.apply(this, arguments); if (pvp114() && WD && !G.over) cuffs116(dt); })(updRival);
@@ -22373,8 +22498,43 @@ newGame = (f => function () { P.cuff116 = null; P.jail116 = false; return f.appl
   const st = document.createElement('style'); st.textContent = '#cuff116{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:6;display:grid;justify-items:center;gap:7px;padding:10px 18px;pointer-events:none;color:#ffe3b0;background:rgba(14,8,6,.92);border:2px solid #c0452e;font:700 18px var(--pxf)}#cuff116[hidden]{display:none}#cuff116 i{display:block;width:260px;height:9px;background:#2a1712;border:1px solid #6e3527}#cuff116 u{display:block;height:100%;width:0;background:#e8705c}#cuff116 span{color:#fff;font:700 16px "Alegreya Sans",sans-serif}'; document.head.appendChild(st);
   updDom = (f => function () {
     f.apply(this, arguments); const c = P.cuff116, on = !!c && !G.over; if (el.hidden === on) el.hidden = !on; if (!on) return;
-    el.children[1].firstChild.style.width = Math.min(100, c.t / CUFF116.hold * 100) + '%'; const t = `${keyName114('ShiftLeft')} ou um golpe no guarda para te soltares`; if (el.lastChild.textContent !== t) el.lastChild.textContent = t;
+    el.children[1].firstChild.style.width = Math.min(100, c.t / cuffT116(P) * 100) + '%'; const t = `${keyName114('ShiftLeft')} ou um golpe no guarda para te soltares`; if (el.lastChild.textContent !== t) el.lastChild.textContent = t;
   })(updDom); }
+
+
+/* ================= v116 · O QUE OS TALENTOS NOVOS FAZEM DURANTE A PARTIDA ================= */
+hitEnemy = (f => function (e, dmg, o = {}) {
+  if (!e || e.dead || o.burnTick || !pvp114()) return f.apply(this, arguments);
+  const A = o.npc === true ? null : o.npc || P; if (A && (A === P || A.rv) && A !== e) dmg *= hitK116(A, e);
+  if (e.rv) dmg *= mul116(e, 'taken'); const hp = e.hp, r = f.call(this, e, dmg, o);
+  if (e.rv && e.hp < hp) e.hurt116 = G.now; return r;
+})(hitEnemy);
+hurtPlayer = (f => function (dmg, sx, sz, src, caster) {
+  if (!G.tgSwap && pvp114()) { const A = src || caster; dmg *= mul116(P, 'taken') * (A?.rv ? hitK116(A, P) : 1); }
+  return f.call(this, dmg, sx, sz, src, caster);
+})(hurtPlayer);
+interrupt90 = (f => function (e) { const r = f.apply(this, arguments); if (!e.boss && has114('interromper')) P.duel116 = G.now + K116.duelT; return r; })(interrupt90);
+dash = (f => function () { const r = f.apply(this, arguments); if (r !== false && P.dsh) P.dashAt116 = G.now; return r; })(dash);
+guardSees = (f => function () { return P.slide55 && has114('porbaixo') ? false : f.apply(this, arguments); })(guardSees);
+killEnemy = (f => function (e) {
+  const live = e && !e.dead && !e.rv && !e.boss, r = f.apply(this, arguments); if (!live || !e.dead || !pvp114()) return r;
+  const K = e.npcKill ? e.lastBy : P; if (!K || K.dead || K !== P && !K.rv) return r;
+  if (has114('ceifeiro', K)) { if (K === P) heal(P.maxHp * K116.reap); else K.hp = Math.min(K.maxHp, K.hp + K.maxHp * K116.reap); }
+  if (has114('disfarce', K)) { K.disg116 = G.now + K116.disgT; if (K === P) toast('Disfarce: durante 15 s demoram o dobro a detetar-te.'); }
+  return r;
+})(killEnemy);
+updRival = (f => function () {
+  f.apply(this, arguments); if (!pvp114() || !WD || G.over) return;
+  for (const T of prisoners114()) {
+    if (T !== P) { // a vida máxima muda quando o rival ganha o talento
+      const k = mul116(T, 'hp'); if ((T.hpK116 || 1) !== k) { const m = Math.round(T.maxHp / (T.hpK116 || 1) * k); T.maxHp = T.V.maxHp = m; T.hp = T.V.hp = Math.min(T.hp, m); T.hpK116 = k; }
+    }
+    const once = T === P ? P : T.V;
+    if (!once.once116 && T.hp > 0 && T.hp < T.maxHp * K116.once && has114('sobrevivente', T)) { once.once116 = true; if (T === P) heal(P.maxHp * K116.onceHeal); else T.hp = Math.min(T.maxHp, T.hp + T.maxHp * K116.onceHeal); if (T === P || !T.fogHide) num(T.x, 3, T.z, 'Ainda não!', 'xp'); }
+  }
+  if (has114('batedor') && G.now >= (P.scout116 || 0)) { P.scout116 = G.now + K116.scoutT; for (const e of rvAlive()) if (dist(e, P) < K116.scout) reveal114(e); }
+})(updRival);
+newGame = (f => function () { Object.assign(P, { once116: false, disg116: 0, duel116: 0, dashAt116: -99, scout116: 0 }); return f.apply(this, arguments); })(newGame);
 
 
 }
