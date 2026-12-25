@@ -9509,7 +9509,7 @@ function furnishCity2(r) {
   if (Math.random() * 100 < V11C.linePct) clothesLine(r);
 }
 /* ================= v11: equilíbrio pedido às 15:30: dá para despistar um alarme e os outros prisioneiros duram mais ================= */
-const V11B = { alarmKnow: 12, alarmKnowPerm: 20, bossDelay: 8, rvMaxFoes: 3, rvRegen: 2.5 };
+const V11B = { alarmKnow: 12, alarmKnowPerm: 20, bossDelay: 8, rvMaxFoes: 1, rvRegen: 2.5 };
 // um rival que foge atira areia/fumo: os guardas que o seguem perdem-lhe o rasto
 function rvShake(e) {
   if (G.now - (e.shakeT || -99) < 25) return; e.shakeT = G.now;
@@ -9519,7 +9519,7 @@ function rvShake(e) {
 function updBal(dt) {
   G.balT = (G.balT || 0) - dt; if (G.balT > 0 || !WD || G.lobby) return; const st = .5; G.balT = st;
   for (const e of rvAlive()) {
-    // no máximo 3 guardas atrás do mesmo prisioneiro; os outros voltam à ronda
+    // v112 · um guarda de cada vez atrás do mesmo prisioneiro; os outros voltam à ronda
     const fs = EN_L.filter(o => !o.dead && !o.boss && foeOf(o) === e).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z));
     fs.slice(V11B.rvMaxFoes).forEach(o => { o.foe = P; o.lost = true; o.lostT = 99; o.lastX = null; });
     // fora de combate o prisioneiro recupera vida, como tu
@@ -17950,7 +17950,7 @@ body:not(.run49) #log49{display:none}`;
       if(has90(it,'Shield')){
         if(def90(I.melee)?.hands===2)return 0;
 
-        return (known90('bloqueio',e)||known90('charge',e))&&(!I.off||has90(it,'ProjectileBlock')&&has90(I.off,'Shield')&&!has90(I.off,'ProjectileBlock'))?4:0;
+        return (!I.off||has90(it,'ProjectileBlock')&&has90(I.off,'Shield')&&!has90(I.off,'ProjectileBlock'))?4:0;
       }
       if (ranged53(it.key)) { const am = AMMO53[it.key], have = I.sup[am] || 0; const cur = I.ranged ? wVal53(I.ranged) : 0; return (wVal53(it) > cur * 1.08) ? (have > 0 ? 3 : 1.2) : 0; }
       return wVal53(it) > wVal53(I.melee) * 1.08 ? 4 : 0;
@@ -18213,6 +18213,7 @@ body:not(.run49) #log49{display:none}`;
       if(!o||o===e||o.dead||o.tied||o.carried||o.fall!=null||o.st==='rise'||o.cellT>0||o.civ)return;
       const player=o===P,d=dist(e,o),provoked=e.hurtBy95===o&&G.now<e.angry95;
       if(d>(carry?2.45:o===holder?14:provoked?11:player?9:o.rv?5.8:8.5))return;
+      if(o.sleep&&!player&&!o.rv&&!provoked&&o.foe!==e&&!ambush112(e,o))return;
       if(o!==holder&&!provoked&&o.foe!==e&&!player){
         if(race&&d>2.65)return;
         if(e.hp<e.maxHp*.55&&d>3.1)return;
@@ -18225,6 +18226,116 @@ body:not(.run49) #log49{display:none}`;
     consider(P);for(const o of EN_L)consider(o);
     return target;
   }
+  // v112 · Sobreviver e duelar como um jogador.
+  const D112={react:[.1,.2],skill:[.5,.85],grudge:60,back:.55,shield:.7,shieldCd:1.8,bait:[.8,1.8]};
+  // O mesmo dash do jogador: distância, recarga e tempo sem levar dano.
+  function dash112(e,ux,uz){
+    if(G.now<(e.escT||0)||e.rootT>0||e.stun>0||e.frz17>G.now||e.dodge)return false;
+    const a=Math.atan2(uz,ux),reach=V10.dashDist;
+    for(const off of [0,.6,-.6,1.2,-1.2]){
+      const x=Math.cos(a+off),z=Math.sin(a+off);
+      if(!clearLine(e.x,e.z,e.x+x*reach,e.z+z*reach,e.r))continue;
+      e.escT=G.now+V10.dashCd;e.inv112=G.now+V10.dashInv;e.dodge={ux:x,uz:z,t:reach/10};
+      if(!e.fogHide){SFX.whoosh();emit(e.x,.3,e.z,10,[0xc8ccd8,0x8a7a68],{solid:true,sp:2.5,up:1,life:.3,sz:.1});}
+      return true;
+    }
+    return false;
+  }
+  // Um guarda calmo só é alvo se estiver sozinho, de costas e perto de um rival armado e inteiro.
+  function ambush112(e,o){
+    if(e.wKey53==='punhos'||e.hp<e.maxHp*.6||o.elite||dist(e,o)>4)return false;
+    if(angD(Math.atan2(e.x-o.x,e.z-o.z),o.face)<1.5)return false;
+    return !EN_L.some(q=>q!==o&&!q.dead&&!q.rv&&!q.ehero&&dist(q,o)<9);
+  }
+  // Se um guarda calmo está a olhar, sai da vista dele e espera que vire a cara.
+  function hide112(e,dt){
+    if(G.alarm>0&&G.alarmTo==='rival')return false;
+    if(e.backT>0&&e.wG&&!e.wG.dead){
+      const w=e.wG,l=dist(e,w)||1;
+      e.backT-=dt;e.mode95='a esconder-se';
+      moveTo(e,e.x+(e.x-w.x)/l*2,e.z+(e.z-w.z)/l*2,e.sp,dt,e.r);
+      if(e.backT<=0){e.waitT=R(.8,1.8);e.roam95=null;}
+      return true;
+    }
+    if(e.waitT>0){
+      e.waitT-=dt;e.mode95='à espera';
+      if(!rvWatched(e))e.waitT=Math.min(e.waitT,.3);
+      return true;
+    }
+    if(rvWatched(e)&&(e.hideN||0)<6){
+      e.hideN=(e.hideN||0)+1;e.backT=R(.6,1.2);
+      return true;
+    }
+    e.hideN=Math.max(0,(e.hideN||0)-dt*.3);
+    return false;
+  }
+  // O golpe que o adversário está a preparar, se houver.
+  function windup112(foe){
+    if(foe!==P)return foe.casting>0||foe.prep90?foe.cd:null;
+    if(P.aw)return P.aw;
+    const s=P.stroke93;
+    return s&&s.age<s.contact?s:null;
+  }
+  // Jogo de pés entre prisioneiros. Devolve null quando é altura de atacar.
+  function duel112(e,dt,foe,range){
+    e.skill112??=R(...D112.skill);
+    const reach=foe===P?atkRange():foe.reach53||1.5,mine=e.melee?e.reach53:6.5;
+    const ux=(e.x-foe.x)/(range||1),uz=(e.z-foe.z)/(range||1),side=e.V.idx%2?1:-1;
+    if(e.block41){
+      if(e.block41.end>G.now){e.face=Math.atan2(-ux,-uz);return .02;}
+      e.block41=null;
+    }
+    const blow=range<reach+1.1?windup112(foe):null;
+    if(blow!=null&&e.blow112!==blow){
+      e.blow112=blow;
+      e.answer112=Math.random()<e.skill112?G.now+R(...D112.react):null;
+    }else if(blow==null&&foe===P)e.blow112=null;
+    // Uma vez por golpe pronto: o adversário entrou no alcance e vai bater.
+    const ready=foe===P?P.atk<=.12&&!P.aw&&!P.stroke93:foe.cd<=.12&&!(foe.casting>0);
+    if(!ready)e.press112=false;
+    else if(!e.press112&&range<reach+.3){
+      e.press112=true;
+      if(Math.random()<e.skill112)e.answer112=G.now;
+    }
+    if(e.answer112!=null&&G.now>=e.answer112){
+      e.answer112=null;
+      const p=variant90('bloqueio',hands90(e),e);
+      if(p.gear90.some(it=>has90(it,'Shield'))&&G.now>=(e.shieldAt112||0)){
+        e.shieldAt112=G.now+D112.shieldCd;e.face=Math.atan2(-ux,-uz);
+        e.mode95='a bloquear';defend90(e,{...p,dur:D112.shield});return .02;
+      }
+      // Desvia-se na diagonal, para ficar ao lado e poder castigar.
+      if(dash112(e,ux*.5-uz*side,uz*.5+ux*side)){e.mode95='a desviar-se';return .1;}
+      e.back112=G.now+.3;
+    }
+    // Aproveita o golpe falhado; se o adversário não ataca, acaba por entrar ele.
+    if(!e.melee)return null;
+    const hurt=e.cd>.12;
+    e.wait112??=G.now+R(...D112.bait);
+    if(!hurt&&!(e.back112>G.now)&&(!ready||G.now>e.wait112)){
+      if(range<mine+.3)e.wait112=null;
+      else if(!ready&&range<mine+V10.dashDist&&range>mine+.8&&Math.random()<e.skill112*dt*4&&dash112(e,-ux,-uz))return .1;
+      return null;
+    }
+    if(range>reach+D112.back+.5)return null;
+    // Fica mesmo fora do alcance, a rodar, e recua a direito se for apertado.
+    const tight=range<reach+D112.back,turn=tight?.35:1,away=tight?1:0;
+    const x=ux*away-uz*side*turn,z=uz*away+ux*side*turn,l=Math.hypot(x,z);
+    e.face=Math.atan2(-ux,-uz);e.cd-=dt;e.gcd=Math.max(0,e.gcd-dt);heroTick(e,dt);
+    for(const a of e.abs)a.acd=Math.max(0,a.acd-dt);
+    const px=e.x,pz=e.z,sp=e.sp*(tight?1:.6)*(e.slowT>0?1-e.slowF:1);
+    moveTo(e,e.x+x/l*2,e.z+z/l*2,sp,dt,e.r);
+    if(Math.hypot(e.x-px,e.z-pz)<sp*dt*.4)e.wait112=0; // encostado à parede: responde
+    e.mode95='a medir distâncias';return .06;
+  }
+  const _hitEnemy112=hitEnemy;
+  hitEnemy=function(e,dmg,o={}){
+    if(e&&e.rv&&e.inv112>G.now&&!o.burnTick){
+      if(!(e.missed112>G.now)&&!e.fogHide)num(e.x,2.4,e.z,'Esquiva','miss');
+      e.missed112=e.inv112;return;
+    }
+    return _hitEnemy112(e,dmg,o);
+  };
   function prison95(e,dt,d){
     const V=e.V,I=V.inv53,L=RL;
     const holder=L?.st==='player'?P:L?.st==='rival'?L.by:null,carry=holder===e;
@@ -18281,8 +18392,19 @@ body:not(.run49) #log49{display:none}`;
     }
     if(!carry&&foe&&!committed&&G.now>(e.restUntil95||0)&&e.hp<e.maxHp*.38&&range<5&&foe.hp>e.hp*.55&&G.now>=(e.nextRetreat95||0)){
       e.retreat95=chooseRoom95(e,true);e.restUntil95=G.now+6;e.nextRetreat95=G.now+13;
+      if(foe===P||foe.rv){
+        e.grudge112={foe,x:foe.x,z:foe.z,until:G.now+D112.grudge};
+        if(dash112(e,e.x-foe.x,e.z-foe.z))return .12;
+      }
       if(I.sup.pedra>0&&G.now>(e.stoneT53||0)&&losT(e.x,e.z,foe.x,foe.z)){
         stoneAt53(e,foe);apply53(e);e.stoneT53=G.now+6;
+      }
+    }
+    if(!carry&&!committed&&foe&&foe!==P&&!foe.rv){
+      const th=rvThreats(e);
+      if((th.length>1||th.length&&(e.wKey53==='punhos'||e.hp<e.maxHp*.5))&&rvEscape(e,th)){
+        e.inv112=G.now+V10.dashInv;
+        e.retreat95=chooseRoom95(e,true);e.restUntil95=G.now+7;e.nextRetreat95=G.now+9;return .12;
       }
     }
     const retreat=!carry&&e.retreat95&&G.now<e.restUntil95;
@@ -18312,6 +18434,10 @@ body:not(.run49) #log49{display:none}`;
       if(!committed&&e.melee&&I.sup.pedra>1&&range>3.5&&range<7&&G.now>(e.stoneT53||0)&&losT(e.x,e.z,foe.x,foe.z)){
         stoneAt53(e,foe);e.stoneT53=G.now+6;
       }
+      if((foe===P||foe.rv)&&!committed){
+        const step=duel112(e,dt,foe,range);
+        if(step!=null)return step;
+      }
       return null;
     }
     if(!foe&&committed){e.casting=0;e.dash=null;e.blink=null;if(e.whirl){scene.remove(e.whirl.ring);e.whirl=null;e.m.b.rotation.y=0;}e.m.g.scale.setScalar(1);}
@@ -18327,11 +18453,17 @@ body:not(.run49) #log49{display:none}`;
     }else if(collect){
       e.mode95=task.kind==='search'?'a revistar':'a recolher equipamento';
       walk95(e,dt,task.obj,task.r);
+    }else if(!race&&!foe&&hide112(e,dt)){
+      // à espera de passar sem ser visto
     }else if(!race&&!foe&&e.hp<e.maxHp*.75&&e.hp>0&&!rvThreats(e).length){
       e.mode95='a recuperar forças';
     }else if(race){
       e.mode95=holder?'a perseguir as chaves':'a caminho das chaves';
       if(walk95(e,dt,holder||L,1.48,1.08)&&!holder&&L.cd<=0&&L.st!=='done'){rvCtx(e);takeRelic('rival');}
+    }else if(e.grudge112&&!e.grudge112.foe.dead&&G.now<e.grudge112.until){
+      // Já recuperou: volta ao sítio da luta para a desforra.
+      e.mode95='à procura da desforra';
+      if(walk95(e,dt,e.grudge112,2))e.grudge112=null;
     }else{
       e.mode95='a explorar';
       if(!e.roam95||G.now>e.roam95.until)e.roam95=chooseRoom95(e,false);
@@ -20724,7 +20856,7 @@ window.__g = { GUER, GUER_IDS, get GTR() { return GTR; }, get SMK() { return SMK
   rvWatched=function(e){const old=STEALTH.view,rank=e&&e.talentsD78&&e.talentsD78.stealth||0;STEALTH.view=old*(1-.04*rank);try{return _rvWatchedD78.apply(this,arguments);}finally{STEALTH.view=old;}};
   const _rivalAID78=rivalAI;
   rivalAI=function(e,dt,d){
-    if(e&&e.rv&&e.V&&e.V.p53){const V=e.V;if(V.levelD78!==Math.max(1,P.lvl,V.earned95||1)){const pct=e.maxHp>0?e.hp/e.maxHp:1;V.levelD78=Math.max(1,P.lvl,V.earned95||1);V.talentsD78=D78_alloc(V.hero,V.levelD78-1,V.idx||0);e.talentsD78=V.talentsD78;e.maxHp=Math.round(PROG.hpBase+(V.levelD78-1)*PROG.hpPerLvl+(V.talentsD78.survive||0)*2);e.hp=Math.max(1,Math.min(e.maxHp,e.maxHp*pct));V.maxHp=e.maxHp;V.hp=e.hp;if(window.__v53&&window.__v53.apply53)window.__v53.apply53(e);}const t=e.talentsD78||D78_ZERO();e.sp=(e.talentBaseSpD78||e.sp)*(1+(t.move||0)*.02+((e.hp/e.maxHp<.35)?(t.escape||0)*.05:0));}
+    if(e&&e.rv&&e.V&&e.V.p53){const V=e.V;if(V.levelD78!==Math.max(1,P.lvl,V.earned95||1)){const pct=e.maxHp>0?e.hp/e.maxHp:1;V.levelD78=Math.max(1,P.lvl,V.earned95||1);V.talentsD78=D78_alloc(V.hero,V.levelD78-1,V.idx||0);e.talentsD78=V.talentsD78;e.maxHp=Math.round(PROG.hpBase+(V.levelD78-1)*PROG.hpPerLvl+(V.talentsD78.survive||0)*2);e.hp=Math.max(1,Math.min(e.maxHp,e.maxHp*pct));V.maxHp=e.maxHp;V.hp=e.hp;if(window.__v53&&window.__v53.apply53)window.__v53.apply53(e);}const t=e.talentsD78||D78_ZERO();e.sp=(e.talentBaseSpD78||e.sp)*((e.rfoe||e.retreat95&&G.now<e.restUntil95)&&!(RL?.by===e)?1.5:1)*(1+(t.move||0)*.02+((e.hp/e.maxHp<.35)?(t.escape||0)*.05:0));}
     return _rivalAID78.apply(this,arguments);
   };
   // Um sorteio por guarda, separado das armas, armadura, munições e tomos.
