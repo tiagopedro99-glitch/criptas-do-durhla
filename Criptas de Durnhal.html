@@ -21931,7 +21931,7 @@ const guard115 = e => !e.rv && !e.dead && !e.tied && !e.boss;
 // um guarda que grita "Alto!", persegue ou dispara contra ti está a ver-te; o que te perdeu o rasto já não conta
 function seen115(who) {
   if (who === P && G.alarm > 0 && G.alarmTo !== 'rival') return true;
-  return EN_L.some(e => guard115(e) && (who === P ? e.arrest47 || !e.sleep && !e.lost && (e.foe || P) === P && !e.arrR64 : e.arrR64?.V?.e === who || !e.sleep && !e.lost && e.foe === who) && dist(e, who) < WING115.near && losT(e.x, e.z, who.x, who.z));
+  return EN_L.some(e => guard115(e) && (who === P ? e.arrest47 || !e.sleep && !e.lost && (e.foe || P) === P && !e.arrR64 : e.arrR64?.V === who || !e.sleep && !e.lost && e.foe === who) && dist(e, who) < WING115.near && losT(e.x, e.z, who.x, who.z));
 }
 const goalOpen115 = (id, V) => { const g = (V || G).goals114 || {}; return !G.tut115 && !g[id] && Object.keys(g).length < PVP114.goals; };
 function wing115(who, S, V) {
@@ -21993,9 +21993,9 @@ function updWires115() {
     if (d < 4 && !(P.inv > G.now) && !(P.recapEnd114 > G.now) && grounded115(P) && segD(P.x, P.z, w) < P.r * .6 + .12) { trip115(w); continue; }
     for (const e of rvAlive()) {
       if (e.cellT > 0 || Math.hypot(e.x - w.x, e.z - w.z) > 4 || !grounded115(e)) continue;
-      // um rival calmo pode reparar no arame, tal como tu: desarma-o se tiver Olho treinado, senão passa por cima
+      // um rival calmo pode reparar no arame, tal como tu: desarma-o se isso lhe der um ponto ou se tiver Olho treinado; senão passa por cima
       if (!w.notice.has(e)) w.notice.set(e, !e.rfoe && !(e.huntT > 0) && (has114('ver', e) || Math.random() < (e.skill112 ?? .65) * WIRE115.spot));
-      const near = segD(e.x, e.z, w); if (w.notice.get(e)) { if (has114('ver', e) && near < 1.2 && !w.by) rivalDisarm115(w, e); continue; }
+      const near = segD(e.x, e.z, w); if (w.notice.get(e)) { if (near < 1.2 && !w.by && (has114('ver', e) || goalOpen115('armadilha', e.V))) rivalDisarm115(w, e); continue; }
       if (near < e.r * .6 + .12) { trip115(w, e); break; }
     }
   }
