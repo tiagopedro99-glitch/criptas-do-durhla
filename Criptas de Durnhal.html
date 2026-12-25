@@ -1131,7 +1131,7 @@ body.lobby #qt13{display:none}
 <div class="ov" id="start" hidden>
   <h1>Criptas de Durnhal</h1>
   <p>O rei Aldric III mandou prender-te sem julgamento. Esta noite, a fechadura da cela cedeu. Nove prisioneiros disputam contigo as chaves do carcereiro-mor. Só um pode sair. Atravessa o portão, chega à cidade e vinga-te do rei.</p>
-  <p>Procura correntes com gancho no arsenal ou na torre do sino. Revista a palha e os caixotes com <kbd>F</kbd> para tentares encontrar corda. Aprende <b>Agarrar</b> na árvore de talentos com <kbd>Y</kbd> e equipa uma corrente, uma corda ou um cinto com o botão direito.</p>
+  <p>Passa pelos guardas sem seres visto, apanha as chaves do carcereiro-mor e leva-as ao portão antes dos outros. Quem leva as chaves larga-as se sofrer 50 de dano dos outros prisioneiros em 4 segundos.</p>
   <h3>Escolhe o teu prisioneiro</h3>
   <div class="cards sm" id="heroes"></div>
   <div id="kit12"></div>
@@ -1370,7 +1370,7 @@ function drawText111(){
   return ' · +'+Math.round(t*drawBonus111()*100)+'% de dano'+(t===1?' · carga completa':'');
 }
 function spendShot111(ammo){
-  if(known90('thrift')&&supplyCount34(ammo)&&Math.random()<.25){num(P.x,2.7,P.z,'Munição poupada','xp');return 'free';}
+  if(known90('thrift')&&supplyCount34(ammo)&&(P.thrift113=(P.thrift113||0)+1)%4===0){num(P.x,2.7,P.z,'Munição poupada','xp');return 'free';}
   return consumeSupply34(ammo,1)&&'spent';
 }
 function secondShot111(p,ang,kind,ammo){
@@ -1896,7 +1896,7 @@ const LEG = {
 const BASES = [{ k: 'ring', n: 'Anel' }, { k: 'amulet', n: 'Amuleto' }, { k: 'boots', n: 'Botas' }, { k: 'gloves', n: 'Luvas' }, { k: 'hood', n: 'Capuz' }, { k: 'belt', n: 'Cinto' }, { k: 'orb', n: 'Orbe' }];
 const TERRA = { earthHp: 45, stoneHp: 130, graniteHp: 320, crackHp: 30, raisedHp: 70, floorHp: 20, bedChance: 35, bedPart: 45, earthPct: 30, granitePct: 20 };
 const AIV = { vision: 11, sight: 12, track: 2.5, forget: 7, fleeHp: 25, fleeChance: 50, fleeT: 3, dodge: 35, dodgeLow: 70, dodgeAtk: 20, bigHit: 30, swing: .45, dmgMult: 140, restPct: 4, restTo: 80 };
-const RELIC = { carrySlow: 15, knock: 25, rivalGo: 75, rivalBoss: 1.2, bossHurt: 3, xp: 100, rageSpd: 72, rageTrack: 1.5, rageAtk: 120, doorBash: 2.5 };
+const RELIC = { carrySlow: 8, hold: 50, holdT: 4, rivalGo: 75, rivalBoss: 1.2, bossHurt: 3, xp: 100, rageSpd: 72, rageTrack: 1.5, rageAtk: 120, doorBash: 2.5 };
 const STEALTH = { pFov: 110, pNear: 2.6, fov: 100, view: 10, near: 2.2, spotNear: .7, spotFar: 2.4, awDecay: 22, search: 6, shout: 7, patrolPct: 60, roamPct: 35, calmSpd: 45, sneak: 250, alertSpot: 15, alertGain: 6, alertDecay: 4, quietT: 3, alarmT: 32, afterAlarm: 50, carry: 160, noiseAtk: 5, noiseCast: 8, noiseHit: 6, noiseBreak: 8, noiseGate: 6 };
 const PICK = { wSpell: 36, wRune: 30, wItem: 34, lvlUp: 40, atkPct: 8, rarLvl: 2, rarFloor: 6, chest: 15, trial: 20, rival: 25, boss: 40, relic: 60 };
 const FORT = { rooms: 26, roomsRnd: 4, roomsFloor: 1, gridX: 6, gridY: 4, monMult: 30, yardPct: 22, lPct: 30, colPct: 28, wallPct: 30 };
@@ -3054,17 +3054,20 @@ function genMap(F) {
   while (rooms.size < target && tries++ < 4000) {
     const r = pick([...rooms.values()]), dk = pick(Object.keys(DIRS)), [dx, dy] = DIRS[dk], nx = r.x + dx, ny = r.y + dy;
     if (rooms.has(key(nx, ny)) || Math.abs(nx) > FORT.gridX || Math.abs(ny) > FORT.gridY) continue;
-    const n = nb(nx, ny); if (n > 2 || (n === 2 && Math.random() > .35)) continue;
+    const n = nb(nx, ny); if (n > 2 || (n === 2 && Math.random() > (F === 1 ? .7 : .35))) continue;
     rooms.set(key(nx, ny), { x: nx, y: ny, par: OPP[dk] });
   }
   const all = [...rooms.values()];
   all.forEach(r => { r.type = 'normal'; r.doors = {}; r.cracks = {}; r.gates = []; });
   all.forEach(r => { if (!r.par) return; const p = rooms.get(key(r.x + DIRS[r.par][0], r.y + DIRS[r.par][1])); r.doors[r.par] = true; p.doors[OPP[r.par]] = true; });
   all.forEach(r => { for (const d in DIRS) { const n = rooms.get(key(r.x + DIRS[d][0], r.y + DIRS[d][1])); if (n && !r.doors[d]) r.cracks[d] = { broken: false }; } });
-  const st = rooms.get(key(0, 0)), q = [st]; st.dist = 0;
+  const plan113 = F === 1 ? planPrison113(rooms, key, all) : null;
+  if (F === 1 && !plan113) return null; // este desenho não dá uma partida justa: o gerador tenta outro
+  const st = plan113 ? plan113.exit : rooms.get(key(0, 0)), q = [st]; st.dist = 0;
   while (q.length) { const r = q.shift(); for (const d in r.doors) { const n = rooms.get(key(r.x + DIRS[d][0], r.y + DIRS[d][1])); if (n && n.dist == null) { n.dist = r.dist + 1; q.push(n); } } }
   const ends = () => all.filter(r => r.type === 'normal' && r !== st && Object.keys(r.doors).length === 1).sort((a, b) => b.dist - a.dist);
-  const boss = ends()[0] || all.filter(r => r !== st).sort((a, b) => b.dist - a.dist)[0]; boss.type = 'boss';
+  if (plan113) addPlannedCells113(rooms, key, all, plan113);
+  const boss = plan113?.boss || ends()[0] || all.filter(r => r !== st).sort((a, b) => b.dist - a.dist)[0]; boss.type = 'boss';
   for (const d in boss.cracks) { const n = rooms.get(key(boss.x + DIRS[d][0], boss.y + DIRS[d][1])); delete n.cracks[OPP[d]]; } boss.cracks = {};
   const near = all.filter(r => r.type === 'normal' && r.dist >= 1 && r.dist <= 2).sort((a, b) => Object.keys(a.doors).length - Object.keys(b.doors).length);
   if (near[0]) near[0].type = 'trial';
@@ -3073,7 +3076,7 @@ function genMap(F) {
   const thirdTrial = all.filter(r => r.type === 'normal' && r !== st && r.dist >= 2 && r !== boss && r !== tre).sort((a, b) => b.dist - a.dist)[0]; if (thirdTrial && Math.random() < .9) thirdTrial.type = 'trial';
   // sala de fusão: no máximo uma por piso, de itens ou de runas, e nem todos os pisos a têm
   if (false) { const fo = all.filter(r => r.type === 'normal' && r.dist >= 2).sort((a, b) => Object.keys(a.doors).length - Object.keys(b.doors).length)[0]; if (fo) fo.type = Math.random() < .5 ? 'forge' : 'runeforge'; }
-  if (F === 1) addCells(rooms, key, all, st);
+  if (plan113) plan113.fronts.forEach(r => r.type = 'normal');
   if (F === 2) addHouses(rooms, key, all, st);
   st.type = 'start';
   assignPois(all, st, F);
@@ -3899,7 +3902,15 @@ function takeRelic(who) {
   raiseAlarm(who === 'player' ? 'player' : 'rival', true, true); G.relicSeen = true;
   relicHud(); drawMini(); rvHud();
 }
-// quem leva o molho de chaves pode deixá-lo cair quando leva um golpe
+// v113 · A chave cai quando os outros prisioneiros dão 50 de dano a quem a leva em 4 s. Não há sorte.
+let keyHits113 = [];
+function keyHit113(who, x, z, dmg) {
+  keyHits113 = keyHits113.filter(h => h.who === who && h.run === RL && G.now - h.t < RELIC.holdT && G.now >= h.t);
+  keyHits113.push({ who, run: RL, t: G.now, dmg });
+  const sum = Math.round(keyHits113.reduce((s, h) => s + h.dmg, 0));
+  if (sum >= RELIC.hold) { keyHits113 = []; dropRelic(x, z); }
+  else num(x, 2.9, z, `Chave ${sum}/${RELIC.hold}`, 'coin');
+}
 function dropRelic(x, z) {
   const L = RL; if (!L) return; let tx = x, tz = z;
   for (let k = 0; k < 12; k++) { const a = R(0, 6.28), dd = R(1.2, 2.2), cx = x + Math.cos(a) * dd, cz = z + Math.sin(a) * dd; if (okAt(cx, cz, .4) && !voidAt(cx, cz)) { tx = cx; tz = cz; break; } }
@@ -4255,14 +4266,14 @@ function hitEnemy(e, dmg, o = {}) {
   else if (!o.burnTick && !e.boss && Math.random() < .5) noiseAt(e.x, e.z, STEALTH.noiseHit);
   if (!o.burnTick && !e.rv) { const at = npc ? (npc.rv ? npc : null) : (o.npc ? null : P); if (at === P && G.civDisg > 0) civDisgEnd('Atacaste: o disfarce caiu.'); if (at === P && P.form && !P.form.rev) formReveal('Atacaste: o disfarce de animal já não engana ninguém até voltares ao normal.'); if (at) allyAlert(e, at); }
   if (e.evaE && !o.burnTick && Math.random() < e.evaE) { num(e.x, 2.2, e.z, 'Esquiva', 'miss'); return; }
-  const p = o.p, crit = !o.burnTick && !o.noCrit && Math.random() < .05 + ST.crit / 100 + (p ? p.crit : 0);
+  const p = o.p, crit = !o.burnTick && !o.noCrit && Math.random() < (e.rv ? 0 : .05) + ST.crit / 100 + (p ? p.crit : 0);
   if (ST.hunter && !o.burnTick && !o.npc && e.hp > e.maxHp * PASR.hunterHp / 100) dmg *= 1 + ST.hunter / 100;
   if (crit) dmg *= 2 + ST.critd / 100; dmg = Math.max(1, Math.round(dmg * (e.boss && e.stunned ? 1.5 : 1) * (e.boss && e.armor && !e.stunned ? 1 - e.armor*armor106(e,p) : 1) * (e.arm ? 1 - e.arm*armor106(e,p) : 1)));
   if (e.shMax) { e.shT = G.now; if (e.sh > 0) { const a = Math.min(e.sh, dmg); e.sh -= a; dmg -= a; if (dmg <= 0) { e.flash = .05; num(e.x, 2.3, e.z, 'Escudo', 'miss'); return; } } }
   e.hp -= dmg;
   if(dmg>0&&o.arrow110)embedArrow110(o.arrow110,e);
   e.flash = .1; e.lastHit = G.now; if (e.boss && e.onHurt) e.onHurt(dmg);
-  if (e.rv && RL && RL.st === 'rival' && RL.by===e && !o.burnTick && (dmg >= e.maxHp * .06 || crit) && Math.random() * 100 < RELIC.knock) dropRelic(e.x, e.z);
+  if (e.rv && RL && RL.st === 'rival' && RL.by===e && !o.burnTick && (!npc && !o.npc || npc?.rv)) keyHit113(e, e.x, e.z, dmg);
   aiHurt(e, dmg);
   const nc = e.boss ? nearestCircle(e, P.x, P.z) : null, c = e.boss ? (nc ? nc.c : { x: e.x || 0, z: e.z || 0, y: 1 }) : { x: e.x, z: e.z, y: 1.3 };
   num(c.x, (c.y || 1) + .9, c.z, dmg, o.burnTick ? 'burn' : crit ? 'crit' : '');
@@ -4335,7 +4346,7 @@ function hurtPlayer(dmg, sx, sz, src, caster) {
   dmg = Math.max(1, Math.round(dmg * (1 - ST.arm / 100) * (P.buff ? 1 - P.buff.arm : 1)));
   P.shT = G.now;
   if (P.sh > 0) { const a = Math.min(P.sh, dmg); P.sh -= a; dmg -= a; num(P.x + .4, 2.5, P.z, 'Escudo -' + a, 'miss'); emit(P.x, 1, P.z, 8, [0x7ab8ff, 0xffffff], { sp: 3, up: 2, life: .3 }); if (P.bub) P.bub.material.opacity = .45; if (dmg <= 0) { P.inv = G.now + .25; SFX.miss(); return false; } }
-  P.hp -= dmg; P.inv = G.now + .35; P.restT = 0; if (RL && RL.st === 'player' && ce && ce.rv && Math.random() * 100 < RELIC.knock) dropRelic(P.x, P.z); num(P.x, 2.2, P.z, '-' + dmg, 'pl'); SFX.hurt(); shake(.28); hitStop(.05);
+  P.hp -= dmg; P.inv = G.now + .35; P.restT = 0; if (RL && RL.st === 'player' && ce && ce.rv) keyHit113(P, P.x, P.z, dmg); num(P.x, 2.2, P.z, '-' + dmg, 'pl'); SFX.hurt(); shake(.28); hitStop(.05);
   const h = $('hurt'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 80);
   emit(P.x, 1, P.z, 12, [0xb01020, 0x600810], { solid: true, sp: 4, up: 4, sz: .1 });
   if (src && ST.thorns && !src.dead) { hitEnemy(src, dmg * ST.thorns / 100, { noCrit: true }); emit(src.x, 1, src.z, 6, 0xd0b080, { sp: 3, life: .3 }); }
@@ -4951,7 +4962,7 @@ const moves104={
  bastao:['Concussão','Interrompe a preparação de habilidades e atordoa por 1,4 s.','rect',2.65,1.55,5,0xfaca77,{width:1.4,stun:1.4,interrupt:true}],
  escudo:['Queda defensiva','Repele inimigos próximos e mantém a defesa frontal durante a recuperação.','circle',2.5,1.35,16,0x7ad5ff,{guard:135}],
  motim:['Muralha','Derruba os inimigos à frente e trava projéteis frontais na descida.','cone',3.05,1.45,12,0x80eaff,{arc:2.55,down:1.35,guard:160}],
- pedraMao:['Esmagamento','Golpe na cabeça com 55% de probabilidade de atordoar por 1,2 s.','cone',1.85,1.75,6,0xecc78f,{arc:1.32}],
+ pedraMao:['Esmagamento','Golpe na cabeça que atordoa durante 0,65 s.','cone',1.85,1.75,6,0xecc78f,{arc:1.32}],
  cadeira:['Quebra-costas','Esmaga o alvo e deixa cair a cadeira, que perde 1 PV.','cone',2.8,1.95,12,0xf4bc8a,{arc:1.85,stun:.55}],
  tabuleiro:['Ricochete','Salta entre dois alvos e cai no chão. Volta a apanhá-lo com F.','tray',9,2.1,6,0xffd988],
  fisga:['Pedra cadente','Dispara uma pedra que atordoa por 1,6 s na zona de impacto.','zone',9,1.5,5,0xffdb94,{radius:.95,ammo:'pedra',cost:1,stun:1.6}],
@@ -5259,7 +5270,7 @@ function after104(a,e){
  if(a.root){e.kx=e.kz=e.kSlam=0;e.rootT=Math.max(e.rootT||0,a.root);e.sw=null;num(e.x,2.6,e.z,'Preso · 1,5 s','pois')}
  if(a.interrupt){e.interrupt90=(e.interrupt90||0)+1;e.sw=e.sp23=e.wind=e.aim=e.prep90=e.leap=null;e.casting=0;e.cd=Math.max(e.cd||0,a.stun)}
  if(a.stun)e.stun=Math.max(e.stun||0,a.stun);
- if(a.id==='pedraMao'&&Math.random()<.55){e.stun=Math.max(e.stun||0,1.2);num(e.x,2.65,e.z,'Atordoado','crit')}
+ if(a.id==='pedraMao'){e.stun=Math.max(e.stun||0,.65);num(e.x,2.65,e.z,'Atordoado','crit')}
 }
 function hit104(a,e,x,z,shot=false,crit=false,arrow110=null){
  if(!valid104(e)||a.hit.has(e))return;
@@ -7051,7 +7062,7 @@ function populateWorld() {
   MAP.list.forEach(r => {
     if (r.type === 'trial') { vaultChamp(r); return; }
     if (r.type !== 'normal') return;
-    const area = clamp(r.hw * r.hd / 90, .75, 1.35), n = Math.min(Math.round((5 + r.dist * .9 + (G.floor - 1) * 1.5 + R(0, 2)) * area * PROG.monMult / 100 * FORT.monMult / 100), PROG.monCap);
+    const area = clamp(r.hw * r.hd / 90, .75, 1.35), n = Math.min(Math.round((5 + (G.floor === 1 ? Math.min(r.dist, FAIR113.guardDist) : r.dist) * .9 + (G.floor - 1) * 1.5 + R(0, 2)) * area * PROG.monMult / 100 * FORT.monMult / 100), PROG.monCap);
     const el = (Math.random() * 100 < PROG.eliteBase + PROG.elitePerFloor * (G.floor - 1) ? 1 : 0) + (G.floor >= 3 && Math.random() < .35 ? 1 : 0);
     const pool = POI[r.poi]?.pool|| (r.dist <= 1 && G.floor === 1 ? F.pool1 : (r.dist <= 1 ? F.pool1.concat(F.pool2) : F.pool2));
     let big = 0, sup = 0;
@@ -7090,7 +7101,7 @@ function applyFloorLook() {
   $('flName').textContent = `Piso ${G.floor} · ${F.n}`;
 }
 function placeStart() {
-  const cells = MAP.list.filter(r => r.type === 'cell'); G.pCell = cells.length ? cells.slice().sort((a, b) => b.dist - a.dist)[RI(0, Math.min(3, cells.length - 1))] : null;
+  const cells = MAP.list.filter(r => r.type === 'cell'); G.pCell = cells.length ? pick(cells) : null; // v113: calha-te qualquer cela, como aos outros
   const s = MAP.start, r = G.pCell || s; ROOM = r; r.visited = true;
   MAP.list.forEach(c => { if (c.type === 'cell' || c.type === 'house') c.gates.forEach(closeGateNow); });
   P.x = r.cx; P.z = r.cz + (G.pCell ? .6 : 2); P.safe = { x: P.x, z: P.z }; P.model.g.position.set(P.x, 0, P.z); G.cam.set(P.x, 0, P.z);
@@ -8797,6 +8808,54 @@ function distance98(start,rooms,key,limit=999){
  }
  return ds;
 }
+/* v113 · Partida justa: a prisão deixa de ser uma árvore sem voltas.
+   1) abre passagens entre salas vizinhas para criar ciclos (há sempre outro caminho para fugir ou flanquear);
+   2) põe a chave numa sala com várias entradas e as dez celas a uma distância parecida dela;
+   3) afasta a saída da chave. Devolve null se o desenho não cumprir, e o gerador faz outro. */
+const FAIR113 = { loops: 14, minCycle: 4, band: 1.3, spacing: 4, guardDist: 4, minKey: 150, maxKey: 330, exitFar: 200, stepX: 30.8, stepY: 25, keyDoors: 2 };
+function planPrison113(rooms, key, all) {
+  const C = FAIR113, nb = (r, d) => rooms.get(key(r.x + DIRS[d][0], r.y + DIRS[d][1]));
+  const steps = s => { const m = new Map([[s, 0]]), q = [s]; for (const a of q) for (const d in a.doors) { const b = nb(a, d); if (!m.has(b)) { m.set(b, m.get(a) + 1); q.push(b); } } return m; };
+  const metres = s => { // caminho mais curto em metros aproximados (as salas são mais largas do que fundas)
+    const m = new Map([[s, 0]]), q = [s];
+    while (q.length) { q.sort((a, b) => m.get(a) - m.get(b)); const a = q.shift(); for (const d in a.doors) { const b = nb(a, d), v = m.get(a) + (DIRS[d][0] ? C.stepX : C.stepY); if (v < (m.get(b) ?? 1e9)) { m.set(b, v); q.push(b); } } }
+    return m;
+  };
+  for (let n = 0; n < C.loops; n++) {
+    let best = null, most = C.minCycle - 2;
+    for (const a of all) for (const d in a.cracks) { const k = steps(a).get(nb(a, d)); if (k > most) { most = k; best = [a, d]; } }
+    if (!best) break;
+    const [a, d] = best, b = nb(a, d); delete a.cracks[d]; delete b.cracks[OPP[d]]; a.doors[d] = true; b.doors[OPP[d]] = true;
+  }
+  const spots = [];
+  for (const r of all) for (const d in DIRS) { const x = r.x + DIRS[d][0], y = r.y + DIRS[d][1]; if (Math.abs(x) <= FORT.gridX && Math.abs(y) <= FORT.gridY && !rooms.has(key(x, y))) spots.push({ r, x, y, d }); }
+  const S = new Map(all.map(r => [r, steps(r)])); let win = null;
+  for (const boss of all) {
+    if (Object.keys(boss.doors).length < C.keyDoors) continue;
+    const db = metres(boss), far = spots.filter(p => p.r !== boss).map(p => ({ ...p, m: db.get(p.r) }));
+    for (let lo = C.minKey; lo * C.band <= C.maxKey; lo += 20) {
+      const pool = far.filter(p => p.m >= lo && p.m <= lo * C.band), cells = [], used = new Set();
+      while (cells.length < 10) {
+        let ch = null, sc = -1;
+        for (const p of pool) { if (used.has(key(p.x, p.y))) continue; const k = cells.length ? Math.min(...cells.map(c => S.get(c.r).get(p.r))) : 9; if (k < C.spacing) continue; const v = k + Math.random(); if (v > sc) { sc = v; ch = p; } }
+        if (!ch) break; cells.push(ch); used.add(key(ch.x, ch.y));
+      }
+      if (cells.length < 10) continue;
+      const ms = cells.map(c => c.m), ratio = Math.max(...ms) / Math.min(...ms) - Object.keys(boss.doors).length * .05; // empate: prefere a sala da chave com mais entradas
+      if (win && ratio >= win.ratio) continue;
+      const exits = all.filter(r => r !== boss && db.get(r) >= C.exitFar && !cells.some(c => S.get(c.r).get(r) < 3)).sort((a, b) => (Object.keys(b.doors).length > 1) - (Object.keys(a.doors).length > 1) || db.get(b) - db.get(a)); // de preferência com mais de uma entrada, para não se guardar a saída num só corredor
+      if (exits.length) win = { boss, cells, exit: exits[0], ratio };
+    }
+  }
+  return win;
+}
+function addPlannedCells113(rooms, key, all, plan) {
+  plan.fronts = plan.cells.map(c => c.r);
+  for (const { r, x, y, d } of plan.cells) {
+    const c = { x, y, par: OPP[d], type: 'cell', doors: { [OPP[d]]: true }, cracks: {}, gates: [], dist: r.dist + 1 };
+    r.doors[d] = true; r.type = 'front113'; rooms.set(key(x, y), c); all.push(c); // só fica reservada enquanto se escolhem as salas especiais
+  }
+}
 function addCells(rooms,key,all,st){
  const entries=[];
  for(const r of all){
@@ -10336,7 +10395,7 @@ const chance = (sk, dc) => clamp(Math.round((21 - (dc - modSum(sk))) / 20 * 100)
 
 /* ---------- 4. moedas e inspiração ---------- */
 function coinHud() {
-  const el = $('coin13'); if (!el) return; const show = G.run && !G.lobby;
+  const el = $('coin13'); if (!el) return; const show = G.run && !G.lobby && isCity(); // v113: moedas e inspiração só servem na cidade
   el.hidden = !show; if (show) el.innerHTML = `<i class="cn"></i>${G.coins || 0} moedas <i class="ip"></i>${G.insp || 0} inspiração`;
 }
 function addCoins(n, x, z, why) { if (!n) return; G.coins = Math.max(0, (G.coins || 0) + n); coinHud(); if (x != null) num(x, 2.6, z, (n > 0 ? '+' : '') + n + ' moedas', 'coin'); if (n > 0) tone(1320, .06, 'square', .03, null, 0), tone(1760, .08, 'square', .03, null, .06); if (why) toast(why); }
@@ -14942,7 +15001,7 @@ genMap = (f => function (F) {
   const prev98={...FORT};let M;
   try{
     Object.assign(FORT,{rooms:76,gridX:10,gridY:8});
-    do { M=f(F); } while(M.list.filter(r=>r.type==='cell').length!==10);
+    do { M=f(F); } while(!M);
   }finally{Object.assign(FORT,prev98)}
   M.list.forEach(r => {
     if (r.type !== 'normal') return;
@@ -21090,7 +21149,7 @@ const nodes90=[
   [0,'drawPierce','Ponta perfurante','Com a carga completa, o tiro atravessa mais um alvo. A besta já atravessa todos, por isso causa mais 20% de dano.','seta','draw'],
   [0,'quick','Mão rápida','Dispara arcos, bestas e fisgas 22% mais depressa.','luvas'],
   [0,'double','Tiro duplo','Cada tiro normal dispara outro logo a seguir, com 45% do dano. Gasta uma segunda seta ou pedra. Não se aplica a tiros carregados.','arco','quick'],
-  [0,'thrift','Munição poupada','Cada tiro normal ou carregado tem 25% de probabilidade de não gastar munição.','seta','quick'],
+  [0,'thrift','Munição poupada','Em cada quatro tiros normais ou carregados, o quarto não gasta munição.','seta','quick'],
   [0,'long','Olho de falcão','Os tiros causam mais 4% de dano por cada metro acima de 5 m, até +28%.','arcoLongo'],
   [0,'unseen','Tiro furtivo','Os tiros causam mais 35% de dano a guardas que ainda não te detetaram.','besta','long'],
   [0,'cripple','Tiro nas pernas','Os tiros abrandam o alvo em 25% durante 2 s.','botas'],
@@ -21414,7 +21473,7 @@ tipItem=function(it,ground){
   }
   if(pile94(it)){
     const count=hands90().filter(stone94).length,idx=itemSlot93('pedra');
-    return '<b>Pedra</b><small>'+supplyCount34('pedra')+' no inventário · '+count+' em uso</small>15 de dano base por murro · punho vazio 12. No ar, Esmagamento tem 55% de probabilidade de atordoar. Com Duas armas podes usar duas pedras.<br>O arremesso e a fisga gastam uma pedra por disparo.'+(idx>=0?'<br>Atirar pedra · '+KEYS[idx]:'')+'<em>'+(ground?'F para apanhar':stoneHint94())+'</em>';
+    return '<b>Pedra</b><small>'+supplyCount34('pedra')+' no inventário · '+count+' em uso</small>15 de dano base por murro · punho vazio 12. No ar, Esmagamento atordoa 0,65 s. Com Duas armas podes usar duas pedras.<br>O arremesso e a fisga gastam uma pedra por disparo.'+(idx>=0?'<br>Atirar pedra · '+KEYS[idx]:'')+'<em>'+(ground?'F para apanhar':stoneHint94())+'</em>';
   }
   if(it.kind==='supply'&&stock93(it.id)){
     const slot=itemSlot93(it.id);
