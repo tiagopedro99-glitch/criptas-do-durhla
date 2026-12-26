@@ -17829,7 +17829,7 @@ function capt119(e, dt, walk) {
   let to = null, mode = '';
   if (I.sup.passe > 0 && !C.open || C.open && there && !inside && e.V.knows119) { to = { x: C.x, z: C.z }; mode = 'a caminho da sala do capitão'; }
   else if (!C.sold && e.V.knows119 && (I.coins98 || 0) >= CAPT119.price && g && !g.dead && !g.mad119 && !refuse119(e)) { to = g; mode = 'a subornar um guarda'; }
-  if (!to) { e.t119 = 0; return false; } if (!e.t119) e.t119 = G.now; if (G.now - e.t119 > 45) { e.t119 = 0; e.skip119 = G.now + 40; return false; }
+  if (!to) { e.t119 = 0; return false; } if (!e.t119) e.t119 = G.now; if (G.now - e.t119 > 45) { e.t119 = 0; e.skip119 = G.now + 240; return false; }
   e.mode95 = mode; if (walk(e, dt, to, to === g ? 1.6 : 1.2)) { if (to === g) bribe119(e); else if (inside && !there) e.V.knows119 = false; } return true;
 }
 
